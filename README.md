@@ -64,10 +64,13 @@ Together these give a real schema, migrations, background jobs, backups and a re
 
 ## Run locally
 
-Requirements: Java 21, Node 26+.
+Requirements: Java 21, Node 26+, Docker.
 
 ```bash
-# Backend (http://localhost:8080)
+# Database (PostgreSQL on :5432)
+docker compose up -d --wait
+
+# Backend (http://localhost:8080), applies Flyway migrations on startup
 ./mvnw spring-boot:run
 
 # Frontend (http://localhost:4200), in a second terminal
