@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: maven
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       maven:
         patterns: ["*"]
@@ -11,34 +11,40 @@ updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
-      angular:
-        patterns: ["@angular/*", "@angular-devkit/*"]
       npm:
         patterns: ["*"]
-        exclude-patterns: ["@angular/*", "@angular-devkit/*"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directories: ["/", "/frontend"]
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+    groups:
+      docker:
+        patterns: ["*"]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+    groups:
+      docker-compose:
+        patterns: ["*"]

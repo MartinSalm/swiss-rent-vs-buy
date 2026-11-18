@@ -2,19 +2,23 @@
 
 ## What was done
 
-`.github/dependabot.yml`: every week, Dependabot checks for new versions and opens pull requests for:
+`.github/dependabot.yml`: **once a month**, Dependabot checks for new versions and opens **one grouped pull request per area**:
 - Maven dependencies (`pom.xml`)
-- npm dependencies (`frontend/package.json`), with Angular packages grouped together
+- npm dependencies (`frontend/package.json`)
 - GitHub Actions versions (`ci.yml`)
-- Base images in both `Dockerfile`s and in `compose.yaml`
+- Base images in both `Dockerfile`s
+- Images in `compose.yaml`
 
-Each Dependabot PR runs the CI, so you see immediately whether an update breaks something.
+So at most 5 PRs a month, each reviewable in a few minutes. Each Dependabot PR runs the CI, so you see immediately whether an update breaks something.
+
+### Why monthly and grouped, not "check everything every 6 months"
+Updating rarely feels like less work, but it piles up: after 6 months you get dozens of updates at once, several major versions, breaking changes mixed together, and no way to tell which one broke the build. Security fixes also wait 6 months. A monthly, grouped rhythm keeps the effort small and regular, which is what large teams do.
 
 ## Why it matters
 
 - **Security**: most vulnerabilities in real projects come from outdated dependencies, not from your own code.
 - **Small, frequent updates** are easy to review and to roll back. Updating two years of dependencies at once is a project of its own.
-- **Grouping** (`groups:`) bundles related updates into one PR (e.g. all `@angular/*` packages must move together), so there's less noise.
+- **Grouping** (`groups:`) bundles all updates of an area into one PR (e.g. all `@angular/*` packages must move together anyway), so there's less noise.
 
 ## What is ignored, and why
 
