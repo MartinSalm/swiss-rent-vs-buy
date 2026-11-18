@@ -16,6 +16,16 @@ Each Dependabot PR runs the CI, so you see immediately whether an update breaks 
 - **Small, frequent updates** are easy to review and to roll back. Updating two years of dependencies at once is a project of its own.
 - **Grouping** (`groups:`) bundles related updates into one PR (e.g. all `@angular/*` packages must move together), so there's less noise.
 
+## What is ignored, and why
+
+The first Dependabot run opened two PRs that had to be refused:
+- **TypeScript 6 → 7**: CI failed at `npm ci` with `ERESOLVE`, because `@angular/build` 22 requires `typescript >=6.0 <6.1`. Angular decides which TypeScript it supports, and `ng update` moves both together. → TypeScript minor and major updates are ignored.
+- **`eclipse-temurin` 21 → 25 (runtime image)**: the build stage still compiles with JDK 21. Changing the Java version is a project decision (pom, CI, both Dockerfiles at once). → Major Docker image updates are ignored.
+
+The same rule protects `postgres:18`: a new Postgres major version **cannot read the data files of the previous one**, so it needs a planned migration (dump/restore or `pg_upgrade`), never a blind bump.
+
+**Rule: automate patch and minor updates; plan major upgrades.**
+
 ## Reviewing a Dependabot PR
 
 1. Check that CI is green.
