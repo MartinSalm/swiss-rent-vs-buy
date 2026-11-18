@@ -62,6 +62,22 @@ Together these give a real schema, migrations, background jobs, backups and a re
 
 **Open decision:** go with the backtesting angle, or switch to a project that is naturally data-heavy (for example, the AoE4 stats idea).
 
+## Run locally
+
+Requirements: Java 21, Node 26+.
+
+```bash
+# Backend (http://localhost:8080)
+./mvnw spring-boot:run
+
+# Frontend (http://localhost:4200), in a second terminal
+cd frontend
+npm install
+npm start
+```
+
+The Angular dev server proxies `/api` and `/actuator` to the backend (see `frontend/proxy.conf.json`).
+
 ## Learning log
 
 This project is also a DevOps learning exercise. Each significant step is explained in [docs/learning/](docs/learning/README.md): what was done, why, key commands and pitfalls.
