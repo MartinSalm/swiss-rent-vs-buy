@@ -15,5 +15,25 @@ services:
       timeout: 3s
       retries: 10
 
+  backend:
+    profiles: [app]
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-rentvsbuy}
+      DB_USERNAME: ${DB_USERNAME:-rentvsbuy}
+      DB_PASSWORD: ${DB_PASSWORD:-rentvsbuy}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: [app]
+    build: ./frontend
+    ports:
+      - "8000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   postgres-data:

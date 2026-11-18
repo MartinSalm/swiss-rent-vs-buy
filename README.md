@@ -81,6 +81,15 @@ npm start
 
 The Angular dev server proxies `/api` and `/actuator` to the backend (see `frontend/proxy.conf.json`).
 
+### Full stack in containers
+
+```bash
+docker compose --profile app up -d --build --wait   # http://localhost:8000
+docker compose --profile app down
+```
+
+nginx serves the Angular build and reverse-proxies `/api` to the backend.
+
 ## Learning log
 
 This project is also a DevOps learning exercise. Each significant step is explained in [docs/learning/](docs/learning/README.md): what was done, why, key commands and pitfalls.
