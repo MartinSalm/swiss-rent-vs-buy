@@ -90,10 +90,6 @@ docker compose --profile app down
 
 nginx serves the Angular build and reverse-proxies `/api` to the backend.
 
-## Learning log
-
-This project is also a DevOps learning exercise. Each significant step is explained in [docs/learning/](docs/learning/README.md): what was done, why, key commands and pitfalls.
-
 ## Tech stack
 
 - Spring Boot (calculation engine and API)
