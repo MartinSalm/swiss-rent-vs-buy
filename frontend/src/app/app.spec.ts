@@ -19,27 +19,30 @@ describe('App', () => {
   it('should render the title', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    httpMock.match('/api/parameters?canton=VD');
     httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toContain('Rent or buy?');
+    expect(page.querySelector('h1')?.textContent).toContain('Louer ou acheter ?');
   });
 
   it('should show backend up when health is UP', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    httpMock.match('/api/parameters?canton=VD');
     httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('.status')?.textContent).toContain('Backend: up');
+    expect(page.querySelector('.status')?.textContent).toContain('Serveur : disponible');
   });
 
   it('should show backend down when health call fails', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    httpMock.match('/api/parameters?canton=VD');
     httpMock.expectOne('/actuator/health').flush('', { status: 503, statusText: 'Unavailable' });
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('.status')?.textContent).toContain('Backend: down');
+    expect(page.querySelector('.status')?.textContent).toContain('Serveur : indisponible');
   });
 });

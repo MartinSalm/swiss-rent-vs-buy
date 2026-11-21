@@ -1,0 +1,147 @@
+<section class="card">
+  <h2>Votre achat <span class="canton">Canton de Vaud</span></h2>
+  <div class="inputs">
+    <label>
+      Prix du bien (CHF)
+      <input
+        type="number"
+        min="0"
+        step="1000"
+        [ngModel]="price()"
+        (ngModelChange)="price.set($event); recalculate()"
+      />
+    </label>
+    <label>
+      Fonds propres (CHF)
+      <input
+        type="number"
+        min="0"
+        step="1000"
+        [ngModel]="ownFunds()"
+        (ngModelChange)="ownFunds.set($event); recalculate()"
+      />
+    </label>
+    <label>
+      dont 2e pilier (CHF)
+      <input
+        type="number"
+        min="0"
+        step="1000"
+        [ngModel]="pillar2Funds()"
+        (ngModelChange)="pillar2Funds.set($event); recalculate()"
+      />
+    </label>
+    <label>
+      Revenu brut annuel (CHF)
+      <input
+        type="number"
+        min="0"
+        step="1000"
+        [ngModel]="grossAnnualIncome()"
+        (ngModelChange)="grossAnnualIncome.set($event); recalculate()"
+      />
+    </label>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Frais d'achat</h2>
+  <p class="hint">Décochez ce qui ne vous concerne pas et adaptez les taux si besoin.</p>
+  <ul class="factors">
+    @for (factor of costFactors(); track factor.code) {
+      <li [attr.data-code]="factor.code" [class.disabled]="!factor.enabled">
+        <input
+          type="checkbox"
+          [attr.aria-label]="factor.label"
+          [ngModel]="factor.enabled"
+          (ngModelChange)="updateCostFactor(factor.code, { enabled: $event })"
+        />
+        <span class="label">
+          {{ factor.label }}
+          @if (factor.sourceUrl) {
+            <a [href]="factor.sourceUrl" target="_blank" rel="noopener">source</a>
+          } @else {
+            <small>à renseigner</small>
+          }
+        </span>
+        <span class="rate">
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            [attr.aria-label]="factor.label + ' en %'"
+            [ngModel]="factor.percent"
+            (ngModelChange)="updateCostFactor(factor.code, { percent: $event })"
+          />
+          % {{ factor.basis }}
+        </span>
+        <span class="amount">{{ formatCurrency(costAmount(factor.code)) }}</span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Règles bancaires</h2>
+  <ul class="rules">
+    @for (rule of bankRules(); track rule.code) {
+      <li>
+        <span class="label">
+          {{ rule.label }}
+          @if (rule.sourceUrl) {
+            <a [href]="rule.sourceUrl" target="_blank" rel="noopener">source</a>
+          }
+        </span>
+        <span class="rate">
+          <input
+            type="number"
+            min="0"
+            [step]="rule.unit === 'years' ? 1 : 0.1"
+            [attr.aria-label]="rule.label"
+            [ngModel]="rule.displayValue"
+            (ngModelChange)="updateBankRule(rule.code, $event)"
+          />
+          {{ rule.unit === 'percent' ? '%' : 'ans' }}
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="card result">
+  <h2>Résultat</h2>
+  @if (errorMessage(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+  @if (analysis(); as result) {
+    <p class="verdict" [class.ok]="result.affordable">
+      {{ result.affordable ? '✓ Achat finançable' : '✗ Achat non finançable' }}
+    </p>
+    <dl>
+      <dt>Total des frais d'achat</dt>
+      <dd class="total-costs">{{ formatCurrency(result.totalCosts) }}</dd>
+      <dt>Hypothèque</dt>
+      <dd>{{ formatCurrency(result.mortgage) }}</dd>
+      <dt>Amortissement annuel</dt>
+      <dd>{{ formatCurrency(result.annualAmortization) }}</dd>
+      <dt>Charges théoriques annuelles</dt>
+      <dd>{{ formatCurrency(result.annualTheoreticalCost) }}</dd>
+    </dl>
+    <ul class="checks">
+      @for (check of result.checks; track check.code) {
+        <li [class.ok]="check.passed">
+          <span>{{ check.passed ? '✓' : '✗' }} {{ checkLabels[check.code] }}</span>
+          <span>
+            {{ formatCheckValue(check.code, check.actual) }}
+            {{ check.code === 'INCOME_RATIO' ? '≤' : '≥' }}
+            {{ formatCheckValue(check.code, check.required) }}
+          </span>
+        </li>
+      }
+    </ul>
+  }
+  <p class="disclaimer">
+    Estimation indicative basée sur les règles officielles citées, sans valeur de conseil financier.
+    Chaque banque applique ses propres critères.
+  </p>
+</section>
