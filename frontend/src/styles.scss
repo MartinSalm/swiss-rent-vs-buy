@@ -11,6 +11,33 @@
   --success: #15803d;
   --danger: #c62828;
   --swiss: #d52b1e;
+  --on-primary: #ffffff;
+}
+
+@mixin dark-palette {
+  color-scheme: dark;
+  --bg: #0e1615;
+  --surface: #15201e;
+  --text: #e4eeec;
+  --muted: #9aaca9;
+  --border: #25322f;
+  --chip: #26332f;
+  --primary: #2bb5a6;
+  --primary-soft: #11302c;
+  --success: #15803d;
+  --danger: #c62828;
+  --swiss: #ff5a4e;
+  --on-primary: #062b27;
+}
+
+:root[data-theme='dark'] {
+  @include dark-palette;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-palette;
+  }
 }
 
 body {

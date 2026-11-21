@@ -1,12 +1,13 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PurchaseForm } from './purchase/purchase-form';
+import { ThemeToggle } from './theme-toggle';
 
 type BackendStatus = 'checking' | 'up' | 'down';
 
 @Component({
   selector: 'app-root',
-  imports: [PurchaseForm],
+  imports: [PurchaseForm, ThemeToggle],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
