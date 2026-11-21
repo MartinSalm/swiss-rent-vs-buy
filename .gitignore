@@ -37,3 +37,6 @@ build/
 
 ### Local learning notes ###
 docs/learning/
+
+### Local design docs (specs, plans) ###
+docs/superpowers/

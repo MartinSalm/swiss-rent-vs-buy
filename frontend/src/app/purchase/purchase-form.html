@@ -1,0 +1,196 @@
+<div class="layout">
+  <div class="inputs">
+    <section class="card">
+      <h2><span class="step">1</span> Votre projet</h2>
+      <app-amount-slider
+        id="price"
+        label="Prix du logement"
+        prefix="CHF"
+        [min]="100000"
+        [max]="5000000"
+        [step]="10000"
+        [(value)]="price"
+      />
+      <app-amount-slider
+        id="own-funds"
+        label="Votre apport (fonds propres)"
+        hint="L'argent que vous mettez vous-même dans l'achat : épargne, titres, donation, 3e pilier… La banque prête le reste."
+        prefix="CHF"
+        [min]="0"
+        [max]="price()"
+        [step]="5000"
+        [(value)]="ownFunds"
+      />
+      <app-amount-slider
+        id="income"
+        label="Revenu brut annuel du ménage"
+        hint="Le total des salaires avant impôts et charges sociales, par an, de toutes les personnes qui achètent."
+        prefix="CHF"
+        [min]="30000"
+        [max]="600000"
+        [step]="5000"
+        [(value)]="grossAnnualIncome"
+      />
+
+      <label class="switch">
+        <input
+          type="checkbox"
+          [checked]="usesPillar2()"
+          (change)="usesPillar2.set($any($event.target).checked)"
+        />
+        <span class="track"></span>
+        J'utilise une partie de mon 2e pilier (caisse de pension)
+        <app-info-tip
+          text="Vous pouvez retirer de l'argent de votre caisse de pension pour acheter votre logement principal, mais une partie de l'apport doit venir d'autres économies."
+        />
+      </label>
+      @if (usesPillar2()) {
+        <app-amount-slider
+          id="pillar2"
+          label="Dont 2e pilier"
+          prefix="CHF"
+          [min]="0"
+          [max]="ownFunds()"
+          [step]="5000"
+          [(value)]="pillar2Funds"
+        />
+      }
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> Frais d'achat</h2>
+      <p class="hint">
+        Payés une seule fois, en plus du prix. Décochez ce qui ne vous concerne pas.
+      </p>
+      <ul class="factors">
+        @for (factor of costFactors(); track factor.code) {
+          <li [attr.data-code]="factor.code" [class.off]="!factor.enabled">
+            <label class="switch compact">
+              <input
+                type="checkbox"
+                [checked]="factor.enabled"
+                [attr.aria-label]="factor.label"
+                (change)="toggleCostFactor(factor.code, $any($event.target).checked)"
+              />
+              <span class="track"></span>
+            </label>
+            <span class="name">
+              {{ factor.label }}
+              <app-info-tip [text]="factor.hint" />
+              @if (!factor.sourceUrl) {
+                <small class="todo">à renseigner</small>
+              }
+            </span>
+            <span class="rate">
+              <input
+                type="text"
+                inputmode="decimal"
+                placeholder="—"
+                [attr.aria-label]="factor.label + ' en pourcent'"
+                [value]="formatRate(factor.percent)"
+                (change)="typeCostRate(factor.code, $any($event.target).value)"
+              />
+              <span class="unit">% {{ factor.basis }}</span>
+            </span>
+            <span class="amount">{{ formatCurrency(costAmount(factor.code)) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span> Entretien du logement</h2>
+      <app-amount-slider
+        id="maintenance"
+        label="Entretien estimé par an"
+        hint="Réparations, rénovations, chauffage, assurance du bâtiment… La valeur proposée est celle utilisée par les banques pour un logement récent. Un bien ancien coûte souvent plus."
+        suffix="% du prix"
+        [min]="0"
+        [max]="3"
+        [step]="0.1"
+        [decimals]="1"
+        [note]="maintenanceNote()"
+        [(value)]="maintenancePercent"
+      />
+    </section>
+  </div>
+
+  <aside class="summary">
+    <section class="card result">
+      <h2>Résultat</h2>
+      @if (errorMessage(); as message) {
+        <p class="error">{{ message }}</p>
+      }
+      @if (analysis(); as result) {
+        <p class="verdict" [class.ok]="result.affordable">
+          {{
+            result.affordable ? 'La banque devrait accepter' : 'La banque refuserait probablement'
+          }}
+        </p>
+        <dl>
+          <dt>Frais d'achat à payer</dt>
+          <dd class="total-costs">{{ formatCurrency(result.totalCosts) }}</dd>
+          <dt>
+            Montant emprunté
+            <app-info-tip text="L'hypothèque : le prix moins votre apport." />
+          </dt>
+          <dd>{{ formatCurrency(result.mortgage) }}</dd>
+          <dt>
+            Remboursement obligatoire
+            <app-info-tip
+              text="Montant à rembourser chaque année pendant les 15 premières années (amortissement)."
+            />
+          </dt>
+          <dd>{{ formatCurrency(result.annualAmortization) }} / an</dd>
+          <dt>
+            Coût annuel selon la banque
+            <app-info-tip
+              text="Intérêts au taux de sécurité + entretien + remboursement. C'est le chiffre que la banque compare à votre revenu, pas ce que vous paierez réellement."
+            />
+          </dt>
+          <dd>{{ formatCurrency(result.annualTheoreticalCost) }} / an</dd>
+        </dl>
+        <ul class="checks">
+          @for (check of result.checks; track check.code) {
+            @if (check.code !== 'HARD_EQUITY' || usesPillar2()) {
+              <li [class.ok]="check.passed">
+                <span class="mark">{{ check.passed ? '✓' : '✗' }}</span>
+                <span class="text">
+                  {{ checkLabels[check.code] }}
+                  <small>
+                    {{ formatCheckValue(check.code, check.actual) }}
+                    ({{ check.code === 'INCOME_RATIO' ? 'max.' : 'min.' }}
+                    {{ formatCheckValue(check.code, check.required) }})
+                  </small>
+                </span>
+              </li>
+            }
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="card rules">
+      <h2>Comment la banque décide</h2>
+      <ul>
+        @for (rule of bankRuleExplanations(); track rule.title) {
+          <li>
+            <span class="rule-value">{{ rule.value }}</span>
+            <span>
+              <strong>{{ rule.title }}</strong>
+              <span class="rule-text">{{ rule.text }}</span>
+              @if (rule.sourceUrl) {
+                <a [href]="rule.sourceUrl" target="_blank" rel="noopener">source officielle</a>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <p class="disclaimer">
+      Estimation indicative basée sur les règles officielles citées, sans valeur de conseil
+      financier. Chaque banque applique ses propres critères.
+    </p>
+  </aside>
+</div>

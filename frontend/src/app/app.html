@@ -1,30 +1,20 @@
 <main class="page">
   <header class="hero">
-    <p class="eyebrow">Switzerland · 2029 tax reform ready</p>
-    <h1>Rent or buy?</h1>
+    <div class="topbar">
+      <p class="eyebrow">Suisse · Canton de Vaud</p>
+      <app-theme-toggle />
+    </div>
+    <h1>Louer ou acheter ?</h1>
     <p class="lead">
-      Compare renting and buying a home in Switzerland with real affordability rules,
-      cantonal costs and the end of the imputed rental value in 2029.
+      Estimez les frais d'achat et vérifiez si votre achat respecte les règles de financement
+      appliquées par les banques suisses.
     </p>
   </header>
 
-  <section class="features">
-    <article>
-      <h2>Swiss rules</h2>
-      <p>Bank affordability test, minimum own funds, pillar 2 and 3a.</p>
-    </article>
-    <article>
-      <h2>Cantonal costs</h2>
-      <p>Notary and land registry fees, property gains tax.</p>
-    </article>
-    <article>
-      <h2>Two tax regimes</h2>
-      <p>Before and after the 2029 imputed rental value reform.</p>
-    </article>
-  </section>
+  <app-purchase-form />
 
   <footer class="status">
     <span [class]="'dot ' + backendStatus()"></span>
-    Backend: {{ backendStatus() }}
+    Serveur : {{ statusLabels[backendStatus()] }}
   </footer>
 </main>

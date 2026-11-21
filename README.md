@@ -119,6 +119,7 @@ Recommending financial products can raise regulatory questions in Switzerland. H
 - [ ] Decide between backtesting and a data-heavy project
 - [ ] Research existing Swiss calculators
 - [ ] Check historical data sources and their licensing (SNB, Federal Statistical Office)
-- [ ] Verify official figures (2029 reform, own funds, pillar 2 limits, notional rate, cantonal fees)
+- [x] Verify own funds, pillar 2 limit, notional rate and Vaud purchase fees (sources in `V3__seed_vaud_and_national_parameters.sql`)
+- [ ] Verify the 2029 reform figures and Genève fees
 - [ ] Define the calculation model (inputs, outputs, formulas)
 - [ ] Set up the project skeleton (Spring Boot, Postgres, Docker Compose)

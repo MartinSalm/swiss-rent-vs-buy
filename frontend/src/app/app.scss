@@ -1,15 +1,22 @@
 .page {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 64px 16px;
+  padding: 40px 16px;
 }
 
 .hero {
-  margin-bottom: 48px;
+  margin-bottom: 32px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 .eyebrow {
-  color: var(--accent);
+  color: var(--swiss);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -25,29 +32,6 @@ h1 {
   font-size: 1.15rem;
   color: var(--muted);
   max-width: 640px;
-}
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-
-  article {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-  }
-
-  h2 {
-    font-size: 1.05rem;
-    margin: 0 0 8px;
-  }
-
-  p {
-    margin: 0;
-    color: var(--muted);
-  }
 }
 
 .status {
@@ -66,10 +50,10 @@ h1 {
   background: var(--muted);
 
   &.up {
-    background: #2e9e5b;
+    background: var(--success);
   }
 
   &.down {
-    background: var(--accent);
+    background: var(--danger);
   }
 }
