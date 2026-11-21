@@ -1,77 +1,45 @@
-import { BankRules } from './purchase-api';
-
 export interface CostFactorDefinition {
   code: string;
   label: string;
+  hint: string;
   basis: string;
 }
 
-export interface BankRuleDefinition {
-  code: string;
-  field: keyof BankRules;
-  label: string;
-  unit: 'percent' | 'years';
-}
-
 export const COST_FACTOR_DEFINITIONS: CostFactorDefinition[] = [
-  { code: 'TRANSFER_TAX_CANTONAL_RATE', label: 'Droit de mutation cantonal', basis: 'du prix' },
-  { code: 'TRANSFER_TAX_COMMUNAL_RATE', label: 'Droit de mutation communal', basis: 'du prix' },
-  { code: 'LAND_REGISTRY_FEE_RATE', label: 'Émolument du registre foncier', basis: 'du prix' },
+  {
+    code: 'TRANSFER_TAX_CANTONAL_RATE',
+    label: "Impôt sur l'achat – canton",
+    hint: 'Taxe payée une seule fois au canton quand un bien change de propriétaire (appelée « droit de mutation »).',
+    basis: 'du prix',
+  },
+  {
+    code: 'TRANSFER_TAX_COMMUNAL_RATE',
+    label: "Impôt sur l'achat – commune",
+    hint: "Part du même impôt qui revient à la commune. Chaque commune fixe son taux, au maximum la moitié de l'impôt cantonal. Adaptez-le à votre commune.",
+    basis: 'du prix',
+  },
+  {
+    code: 'LAND_REGISTRY_FEE_RATE',
+    label: 'Inscription comme propriétaire',
+    hint: 'Frais officiels pour inscrire votre nom au registre foncier, le registre public qui indique à qui appartient chaque bien.',
+    basis: 'du prix',
+  },
   {
     code: 'MORTGAGE_NOTE_FEE_RATE',
-    label: 'Inscription de la cédule hypothécaire',
-    basis: "de l'hypothèque",
-  },
-  { code: 'NOTARY_FEE_RATE', label: 'Frais de notaire', basis: 'du prix' },
-];
-
-export const BANK_RULE_DEFINITIONS: BankRuleDefinition[] = [
-  {
-    code: 'MIN_OWN_FUNDS_RATE',
-    field: 'minOwnFundsRate',
-    label: 'Fonds propres minimaux',
-    unit: 'percent',
+    label: 'Garantie pour la banque',
+    hint: 'Frais pour créer la « cédule hypothécaire », le document qui donne le logement en garantie à la banque. Souvent inutile si vous reprenez celle du vendeur : décochez alors.',
+    basis: 'du montant emprunté',
   },
   {
-    code: 'MIN_HARD_EQUITY_RATE',
-    field: 'minHardEquityRate',
-    label: 'Fonds propres hors 2e pilier',
-    unit: 'percent',
-  },
-  {
-    code: 'NOTIONAL_INTEREST_RATE',
-    field: 'notionalInterestRate',
-    label: 'Taux théorique',
-    unit: 'percent',
-  },
-  {
-    code: 'MAINTENANCE_RATE',
-    field: 'maintenanceRate',
-    label: "Frais d'entretien annuels",
-    unit: 'percent',
-  },
-  {
-    code: 'MAX_INCOME_RATIO',
-    field: 'maxIncomeRatio',
-    label: 'Part maximale du revenu',
-    unit: 'percent',
-  },
-  {
-    code: 'AMORTIZATION_TARGET_LTV',
-    field: 'amortizationTargetLtv',
-    label: "Objectif d'amortissement",
-    unit: 'percent',
-  },
-  {
-    code: 'AMORTIZATION_YEARS',
-    field: 'amortizationYears',
-    label: "Durée d'amortissement",
-    unit: 'years',
+    code: 'NOTARY_FEE_RATE',
+    label: 'Notaire',
+    hint: "Le notaire rédige et fait signer l'acte de vente. Son tarif dépend du prix : demandez un devis et indiquez le taux ici.",
+    basis: 'du prix',
   },
 ];
 
 export const CHECK_LABELS: Record<string, string> = {
-  OWN_FUNDS: "Fonds propres (minimum + frais d'achat)",
-  HARD_EQUITY: 'Fonds propres hors 2e pilier',
-  INCOME_RATIO: 'Charges théoriques / revenu brut',
+  OWN_FUNDS: 'Votre apport couvre le minimum et les frais',
+  HARD_EQUITY: 'Assez d’apport hors 2e pilier',
+  INCOME_RATIO: 'Le coût annuel reste supportable',
 };

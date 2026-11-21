@@ -5,6 +5,9 @@
   --muted: #5f6368;
   --border: #e3e3e3;
   --accent: #d52b1e;
+  --primary: #2f5bd3;
+  --success: #1f8a4c;
+  --chip: #eceef2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -15,6 +18,9 @@
     --muted: #a0a0a0;
     --border: #2c2c2c;
     --accent: #ff5a4e;
+    --primary: #6d8cff;
+    --success: #4cc27f;
+    --chip: #2e3138;
   }
 }
 

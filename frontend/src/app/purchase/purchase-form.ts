@@ -1,15 +1,10 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { catchError, debounceTime, EMPTY, Subject, switchMap } from 'rxjs';
 import { BankRules, Parameter, PurchaseAnalysis, PurchaseApi, PurchaseInput } from './purchase-api';
-import {
-  BANK_RULE_DEFINITIONS,
-  BankRuleDefinition,
-  CHECK_LABELS,
-  COST_FACTOR_DEFINITIONS,
-  CostFactorDefinition,
-} from './parameter-labels';
+import { CHECK_LABELS, COST_FACTOR_DEFINITIONS, CostFactorDefinition } from './parameter-labels';
+import { AmountSlider } from './amount-slider';
+import { InfoTip } from './info-tip';
 
 const CANTON_CODE = 'VD';
 const ANALYSIS_DEBOUNCE_MS = 300;
@@ -21,14 +16,16 @@ interface CostFactorState extends CostFactorDefinition {
   sourceUrl: string | null;
 }
 
-interface BankRuleState extends BankRuleDefinition {
-  displayValue: number | null;
+interface BankRuleExplanation {
+  title: string;
+  value: string;
+  text: string;
   sourceUrl: string | null;
 }
 
 @Component({
   selector: 'app-purchase-form',
-  imports: [FormsModule],
+  imports: [AmountSlider, InfoTip],
   templateUrl: './purchase-form.html',
   styleUrl: './purchase-form.scss',
 })
@@ -36,26 +33,89 @@ export class PurchaseForm implements OnInit {
   private readonly purchaseApi = inject(PurchaseApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly inputChanges = new Subject<PurchaseInput>();
+  private readonly parametersByCode = signal(new Map<string, Parameter>());
 
   protected readonly checkLabels = CHECK_LABELS;
   protected readonly price = signal(1_000_000);
   protected readonly ownFunds = signal(250_000);
-  protected readonly pillar2Funds = signal(50_000);
+  protected readonly usesPillar2 = signal(false);
+  protected readonly pillar2Funds = signal(0);
   protected readonly grossAnnualIncome = signal(200_000);
+  protected readonly maintenancePercent = signal<number>(0);
   protected readonly costFactors = signal<CostFactorState[]>([]);
-  protected readonly bankRules = signal<BankRuleState[]>([]);
   protected readonly analysis = signal<PurchaseAnalysis | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly loaded = signal(false);
+
+  protected readonly maintenanceNote = computed(
+    () =>
+      `Soit environ ${this.formatCurrency((this.price() * this.maintenancePercent()) / 100)} par an.`,
+  );
+
+  protected readonly bankRuleExplanations = computed<BankRuleExplanation[]>(() => {
+    const minOwnFunds = this.parametersByCode().get('MIN_OWN_FUNDS_RATE');
+    const minHardEquity = this.parametersByCode().get('MIN_HARD_EQUITY_RATE');
+    const notionalRate = this.parametersByCode().get('NOTIONAL_INTEREST_RATE');
+    const maxIncomeRatio = this.parametersByCode().get('MAX_INCOME_RATIO');
+    const amortizationTarget = this.parametersByCode().get('AMORTIZATION_TARGET_LTV');
+    const amortizationYears = this.parametersByCode().get('AMORTIZATION_YEARS');
+    if (
+      !minOwnFunds ||
+      !minHardEquity ||
+      !notionalRate ||
+      !maxIncomeRatio ||
+      !amortizationTarget ||
+      !amortizationYears
+    ) {
+      return [];
+    }
+    return [
+      {
+        title: 'Apport minimum',
+        value: formatPercent(minOwnFunds.value),
+        text: `Vous apportez au moins ${formatPercent(minOwnFunds.value)} du prix avec votre propre argent, plus tous les frais d'achat.`,
+        sourceUrl: minOwnFunds.sourceUrl,
+      },
+      {
+        title: 'Apport hors 2e pilier',
+        value: formatPercent(minHardEquity.value),
+        text: `Au moins ${formatPercent(minHardEquity.value)} du prix doit venir de votre épargne, pas de votre caisse de pension.`,
+        sourceUrl: minHardEquity.sourceUrl,
+      },
+      {
+        title: 'Taux de sécurité',
+        value: formatPercent(notionalRate.value),
+        text: `Même si les taux actuels sont plus bas, la banque vérifie que vous pourriez payer avec un taux de ${formatPercent(notionalRate.value)}, au cas où ils remonteraient.`,
+        sourceUrl: notionalRate.sourceUrl,
+      },
+      {
+        title: 'Part maximale du revenu',
+        value: formatPercent(maxIncomeRatio.value),
+        text: `Le coût annuel calculé par la banque (intérêts au taux de sécurité, entretien et remboursement) ne doit pas dépasser ${formatPercent(maxIncomeRatio.value)} de votre revenu brut.`,
+        sourceUrl: maxIncomeRatio.sourceUrl,
+      },
+      {
+        title: 'Remboursement obligatoire',
+        value: `${amortizationYears.value} ans`,
+        text: `En ${amortizationYears.value} ans, vous remboursez l'emprunt jusqu'à ce qu'il ne dépasse plus ${formatFraction(amortizationTarget.value)} du prix. Le reste peut rester emprunté sans limite de durée.`,
+        sourceUrl: amortizationTarget.sourceUrl,
+      },
+    ];
+  });
 
   private readonly currencyFormat = new Intl.NumberFormat('fr-CH', {
     style: 'currency',
     currency: 'CHF',
     maximumFractionDigits: 0,
   });
-  private readonly percentFormat = new Intl.NumberFormat('fr-CH', {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
+
+  constructor() {
+    effect(() => {
+      if (this.loaded()) {
+        this.inputChanges.next(this.buildInput());
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.inputChanges
@@ -65,7 +125,9 @@ export class PurchaseForm implements OnInit {
           this.purchaseApi.analyse(input).pipe(
             catchError(() => {
               this.analysis.set(null);
-              this.errorMessage.set('Calcul impossible : vérifiez les valeurs saisies.');
+              this.errorMessage.set(
+                'Calcul impossible : vérifiez les montants et les taux saisis.',
+              );
               return EMPTY;
             }),
           ),
@@ -80,28 +142,23 @@ export class PurchaseForm implements OnInit {
     this.purchaseApi.loadParameters(CANTON_CODE).subscribe({
       next: (parameters) => {
         this.applyDefaults(parameters);
-        this.recalculate();
+        this.loaded.set(true);
       },
       error: () => this.errorMessage.set('Impossible de charger les paramètres du canton.'),
     });
   }
 
-  protected updateCostFactor(code: string, changes: Partial<CostFactorState>): void {
-    this.costFactors.update((factors) =>
-      factors.map((factor) => (factor.code === code ? { ...factor, ...changes } : factor)),
-    );
-    this.recalculate();
+  protected toggleCostFactor(code: string, enabled: boolean): void {
+    this.updateCostFactor(code, { enabled });
   }
 
-  protected updateBankRule(code: string, displayValue: number | null): void {
-    this.bankRules.update((rules) =>
-      rules.map((rule) => (rule.code === code ? { ...rule, displayValue } : rule)),
-    );
-    this.recalculate();
-  }
-
-  protected recalculate(): void {
-    this.inputChanges.next(this.buildInput());
+  protected typeCostRate(code: string, rawValue: string): void {
+    const normalized = rawValue.trim().replace(',', '.');
+    const percent = normalized === '' ? null : Number(normalized);
+    if (percent !== null && (Number.isNaN(percent) || percent < 0)) {
+      return;
+    }
+    this.updateCostFactor(code, { percent, enabled: percent !== null });
   }
 
   protected costAmount(code: string): number {
@@ -112,14 +169,28 @@ export class PurchaseForm implements OnInit {
     return this.currencyFormat.format(amount);
   }
 
+  protected formatRate(percent: number | null): string {
+    if (percent === null) {
+      return '';
+    }
+    return new Intl.NumberFormat('fr-CH', { maximumFractionDigits: 4 }).format(percent);
+  }
+
   protected formatCheckValue(code: string, value: number): string {
-    return code === 'INCOME_RATIO'
-      ? this.percentFormat.format(value)
-      : this.currencyFormat.format(value);
+    return code === 'INCOME_RATIO' ? formatPercent(value) : this.formatCurrency(value);
+  }
+
+  private updateCostFactor(code: string, changes: Partial<CostFactorState>): void {
+    this.costFactors.update((factors) =>
+      factors.map((factor) => (factor.code === code ? { ...factor, ...changes } : factor)),
+    );
   }
 
   private applyDefaults(parameters: Parameter[]): void {
     const parametersByCode = new Map(parameters.map((parameter) => [parameter.code, parameter]));
+    this.parametersByCode.set(parametersByCode);
+    const maintenance = parametersByCode.get('MAINTENANCE_RATE');
+    this.maintenancePercent.set(maintenance ? toPercent(maintenance.value) : 0);
     this.costFactors.set(
       COST_FACTOR_DEFINITIONS.map((definition) => {
         const parameter = parametersByCode.get(definition.code);
@@ -131,30 +202,24 @@ export class PurchaseForm implements OnInit {
         };
       }),
     );
-    this.bankRules.set(
-      BANK_RULE_DEFINITIONS.map((definition) => {
-        const parameter = parametersByCode.get(definition.code);
-        let displayValue: number | null = null;
-        if (parameter) {
-          displayValue =
-            definition.unit === 'percent' ? toPercent(parameter.value) : parameter.value;
-        }
-        return { ...definition, displayValue, sourceUrl: parameter?.sourceUrl ?? null };
-      }),
-    );
   }
 
   private buildInput(): PurchaseInput {
-    const bankRules = Object.fromEntries(
-      this.bankRules().map((rule) => [
-        rule.field,
-        rule.unit === 'percent' ? toFraction(rule.displayValue) : rule.displayValue,
-      ]),
-    ) as unknown as BankRules;
+    const parametersByCode = this.parametersByCode();
+    const valueOf = (code: string): number => parametersByCode.get(code)?.value ?? NaN;
+    const bankRules: BankRules = {
+      minOwnFundsRate: valueOf('MIN_OWN_FUNDS_RATE'),
+      minHardEquityRate: valueOf('MIN_HARD_EQUITY_RATE'),
+      amortizationTargetLtv: valueOf('AMORTIZATION_TARGET_LTV'),
+      amortizationYears: valueOf('AMORTIZATION_YEARS'),
+      notionalInterestRate: valueOf('NOTIONAL_INTEREST_RATE'),
+      maintenanceRate: toFraction(this.maintenancePercent()) ?? NaN,
+      maxIncomeRatio: valueOf('MAX_INCOME_RATIO'),
+    };
     return {
       price: this.price(),
       ownFunds: this.ownFunds(),
-      pillar2Funds: this.pillar2Funds(),
+      pillar2Funds: this.usesPillar2() ? this.pillar2Funds() : 0,
       grossAnnualIncome: this.grossAnnualIncome(),
       costFactors: this.costFactors().map((factor) => ({
         code: factor.code,
@@ -175,4 +240,18 @@ function toFraction(percent: number | null): number | null {
     return null;
   }
   return Number((percent / 100).toFixed(PERCENT_PRECISION + 2));
+}
+
+function formatPercent(fraction: number): string {
+  return new Intl.NumberFormat('fr-CH', { style: 'percent', maximumFractionDigits: 1 }).format(
+    fraction,
+  );
+}
+
+function formatFraction(fraction: number): string {
+  const knownFractions: Record<string, string> = {
+    '0.666667': 'deux tiers (2/3)',
+    '0.5': 'la moitié',
+  };
+  return knownFractions[fraction.toString()] ?? formatPercent(fraction);
 }
