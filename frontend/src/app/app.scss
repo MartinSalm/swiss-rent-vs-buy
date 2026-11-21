@@ -9,7 +9,7 @@
 }
 
 .eyebrow {
-  color: var(--accent);
+  color: var(--swiss);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -43,10 +43,10 @@ h1 {
   background: var(--muted);
 
   &.up {
-    background: #2e9e5b;
+    background: var(--success);
   }
 
   &.down {
-    background: var(--accent);
+    background: var(--danger);
   }
 }
