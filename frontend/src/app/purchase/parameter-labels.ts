@@ -51,6 +51,7 @@ export interface AssumptionDefinition {
   field: 'mortgageInterestRate' | 'homeGrowthRate' | 'rentGrowthRate' | 'etfReturnRate' | 'pillar2InterestRate' | 'maintenanceRate';
   label: string;
   hint: string;
+  note?: string;
   min: number;
   max: number;
 }
@@ -69,6 +70,7 @@ export const ASSUMPTION_DEFINITIONS: AssumptionDefinition[] = [
     field: 'homeGrowthRate',
     label: 'Hausse des prix des logements',
     hint: 'De combien la valeur du logement augmente en moyenne chaque année.',
+    note: 'Les prix varient fortement selon les périodes et peuvent baisser plusieurs années de suite : testez une hausse plus faible, voire une baisse, pour un scénario prudent.',
     min: -3,
     max: 8,
   },

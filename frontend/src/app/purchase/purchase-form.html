@@ -211,6 +211,9 @@
               </button>
             }
           </p>
+          @if (assumption.note; as note) {
+            <p class="hint">{{ note }}</p>
+          }
         }
       }
     </section>
@@ -235,8 +238,10 @@
         }
         <app-comparison-chart [years]="comparisonResult.years" />
         <p class="hint">
-          Patrimoine net chaque année : valeur du logement moins l'hypothèque (acheter), placements et
-          2e pilier (louer). Estimation sans impôts. Hypothèses modifiables.
+          Patrimoine net chaque année. Acheter : valeur du logement moins l'hypothèque. Louer : placements
+          et 2e pilier ; chaque année, le locataire place ce que la propriété aurait coûté en plus, ou
+          puise dans ses placements si son loyer coûte davantage. Estimation sans impôts. Hypothèses
+          modifiables.
         </p>
       }
     </section>
