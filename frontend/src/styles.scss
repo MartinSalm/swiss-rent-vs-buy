@@ -68,3 +68,13 @@ body {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}

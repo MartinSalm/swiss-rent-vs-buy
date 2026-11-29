@@ -85,8 +85,8 @@ export const ASSUMPTION_DEFINITIONS: AssumptionDefinition[] = [
   {
     code: 'ETF_RETURN_RATE',
     field: 'etfReturnRate',
-    label: 'Rendement des placements (ETF monde)',
-    hint: "Rendement annuel moyen historique des actions mondiales depuis 1994 : indice MSCI World en francs, dividendes réinvestis, avant frais du fonds et impôts. MSCI le publie en comparaison sur la fiche « MSCI World ex Switzerland (CHF) », ligne « MSCI World ». Les années réelles varient fortement autour de cette moyenne.",
+    label: 'Rendement des placements (ETF)',
+    hint: '',
     min: -2,
     max: 12,
   },
@@ -105,5 +105,24 @@ export const ASSUMPTION_DEFINITIONS: AssumptionDefinition[] = [
     hint: "Réparations, rénovations, assurance du bâtiment… payés chaque année par le propriétaire. Un bien ancien ou à rénover demande souvent davantage. Le locataire n'a pas ces frais : ils sont compris dans le loyer.",
     min: 0,
     max: 3,
+  },
+];
+
+export interface EtfIndexOption {
+  code: string;
+  label: string;
+  hint: string;
+}
+
+export const ETF_INDEX_OPTIONS: EtfIndexOption[] = [
+  {
+    code: 'ETF_RETURN_RATE',
+    label: 'MSCI World (actions mondiales)',
+    hint: "Rendement annuel moyen historique depuis 1994 : indice MSCI World en francs, dividendes réinvestis, avant frais du fonds et impôts. MSCI le publie en comparaison sur la fiche « MSCI World ex Switzerland (CHF) », ligne « MSCI World ». Les années réelles varient fortement autour de cette moyenne.",
+  },
+  {
+    code: 'SP500_RETURN_RATE',
+    label: 'S&P 500 (actions américaines)',
+    hint: "Rendement annuel moyen historique depuis 1994, calculé à partir des cours et dividendes du S&P 500 publiés par Robert Shiller, convertis en francs au cours de la BNS. Dividendes bruts : un peu plus favorable que le MSCI World (net). Uniquement des entreprises américaines, avec le risque du dollar. Les années réelles varient fortement autour de cette moyenne.",
   },
 ];

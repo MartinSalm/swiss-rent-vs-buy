@@ -181,8 +181,24 @@
         [step]="1"
         [(value)]="horizonYears"
       />
-      @for (assumption of assumptions(); track assumption.code) {
+      @for (assumption of assumptions(); track assumption.field) {
         @if (assumption.code !== 'PILLAR2_INTEREST_RATE' || usesPillar2()) {
+          @if (assumption.field === 'etfReturnRate') {
+            <label class="etf-index" for="etf-index">
+              Placements du locataire
+              <select
+                id="etf-index"
+                [value]="etfIndexCode()"
+                (change)="selectEtfIndex($any($event.target).value)"
+              >
+                @for (option of etfIndexOptions; track option.code) {
+                  <option [value]="option.code" [selected]="option.code === etfIndexCode()">
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
           <app-amount-slider
             [id]="assumption.code"
             [label]="assumption.label"
@@ -192,8 +208,8 @@
             [max]="assumption.max"
             [step]="0.1"
             [decimals]="2"
-            [value]="assumptionPercents()[assumption.code]"
-            (valueChange)="setAssumption(assumption.code, $event)"
+            [value]="assumptionPercents()[assumption.field]"
+            (valueChange)="setAssumption(assumption.field, $event)"
           />
           <p class="hint assumption-source">
             Valeur proposée : {{ formatRate(assumption.defaultPercent) }} %.
@@ -201,11 +217,11 @@
               <span class="private">estimation privée</span>
             }
             <a [href]="assumption.sourceUrl" target="_blank" rel="noopener">source</a>
-            @if (assumptionPercents()[assumption.code] !== assumption.defaultPercent) {
+            @if (assumptionPercents()[assumption.field] !== assumption.defaultPercent) {
               <button
                 type="button"
                 class="link"
-                (click)="setAssumption(assumption.code, assumption.defaultPercent)"
+                (click)="setAssumption(assumption.field, assumption.defaultPercent)"
               >
                 Revenir à {{ formatRate(assumption.defaultPercent) }} %
               </button>

@@ -16,6 +16,7 @@ import {
   CHECK_LABELS,
   COST_FACTOR_DEFINITIONS,
   CostFactorDefinition,
+  ETF_INDEX_OPTIONS,
   NOTARY_FEE_CODE,
 } from './parameter-labels';
 import { ComparisonChart } from './comparison-chart';
@@ -77,8 +78,30 @@ export class PurchaseForm implements OnInit {
   protected readonly horizonYears = signal(25);
   protected readonly showSurfaceHelper = signal(false);
   protected readonly surfaceM2 = signal<number | null>(null);
-  protected readonly assumptions = signal<AssumptionState[]>([]);
+  protected readonly etfIndexOptions = ETF_INDEX_OPTIONS;
+  protected readonly etfIndexCode = signal(ETF_INDEX_OPTIONS[0].code);
   protected readonly assumptionPercents = signal<Record<string, number>>({});
+  protected readonly assumptions = computed<AssumptionState[]>(() =>
+    ASSUMPTION_DEFINITIONS.flatMap((definition) => {
+      const etfIndex = ETF_INDEX_OPTIONS.find((option) => option.code === this.etfIndexCode());
+      const isEtf = definition.field === 'etfReturnRate' && etfIndex !== undefined;
+      const code = isEtf ? etfIndex.code : definition.code;
+      const parameter = this.parametersByCode().get(code);
+      if (!parameter) {
+        return [];
+      }
+      return [
+        {
+          ...definition,
+          code,
+          hint: isEtf ? etfIndex.hint : definition.hint,
+          defaultPercent: toPercent(parameter.value),
+          sourceUrl: parameter.sourceUrl,
+          privateSource: parameter.sourceKind === 'PRIVATE',
+        },
+      ];
+    }),
+  );
   protected readonly costFactors = signal<CostFactorState[]>([]);
   protected readonly comparison = signal<ComparisonResponse | null>(null);
   protected readonly analysis = computed(() => this.comparison()?.purchase ?? null);
@@ -212,8 +235,16 @@ export class PurchaseForm implements OnInit {
     });
   }
 
-  protected setAssumption(code: string, percent: number): void {
-    this.assumptionPercents.update((percents) => ({ ...percents, [code]: percent }));
+  protected setAssumption(field: string, percent: number): void {
+    this.assumptionPercents.update((percents) => ({ ...percents, [field]: percent }));
+  }
+
+  protected selectEtfIndex(code: string): void {
+    this.etfIndexCode.set(code);
+    const etfAssumption = this.assumptions().find((assumption) => assumption.field === 'etfReturnRate');
+    if (etfAssumption) {
+      this.setAssumption(etfAssumption.field, etfAssumption.defaultPercent);
+    }
   }
 
   protected typeSurface(rawValue: string): void {
@@ -284,23 +315,10 @@ export class PurchaseForm implements OnInit {
   private applyParameters(parameters: Parameter[]): void {
     const parametersByCode = new Map(parameters.map((parameter) => [parameter.code, parameter]));
     this.parametersByCode.set(parametersByCode);
-    const assumptions = ASSUMPTION_DEFINITIONS.flatMap((definition) => {
-      const parameter = parametersByCode.get(definition.code);
-      if (!parameter) {
-        return [];
-      }
-      return [
-        {
-          ...definition,
-          defaultPercent: toPercent(parameter.value),
-          sourceUrl: parameter.sourceUrl,
-          privateSource: parameter.sourceKind === 'PRIVATE',
-        },
-      ];
-    });
-    this.assumptions.set(assumptions);
     this.assumptionPercents.set(
-      Object.fromEntries(assumptions.map((assumption) => [assumption.code, assumption.defaultPercent])),
+      Object.fromEntries(
+        this.assumptions().map((assumption) => [assumption.field, assumption.defaultPercent]),
+      ),
     );
     this.costFactors.set(
       COST_FACTOR_DEFINITIONS.map((definition) => {
@@ -317,10 +335,8 @@ export class PurchaseForm implements OnInit {
 
   private buildInput(): ComparisonInput {
     const percents = this.assumptionPercents();
-    const fractionOf = (field: keyof ComparisonAssumptions): number => {
-      const definition = ASSUMPTION_DEFINITIONS.find((assumption) => assumption.field === field);
-      return toFraction(definition ? (percents[definition.code] ?? null) : null) ?? NaN;
-    };
+    const fractionOf = (field: keyof ComparisonAssumptions): number =>
+      toFraction(percents[field] ?? null) ?? NaN;
     return {
       purchase: this.buildPurchaseInput(),
       monthlyRent: this.monthlyRent(),
