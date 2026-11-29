@@ -313,3 +313,12 @@ dl {
   color: var(--muted);
   font-size: 0.75rem;
 }
+
+.surface {
+  display: grid;
+  gap: 8px;
+}
+
+.assumption-source {
+  margin-top: -6px;
+}

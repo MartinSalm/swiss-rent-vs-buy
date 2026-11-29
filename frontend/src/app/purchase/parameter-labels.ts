@@ -45,3 +45,63 @@ export const CHECK_LABELS: Record<string, string> = {
   HARD_EQUITY: 'Assez d’apport hors 2e pilier',
   INCOME_RATIO: 'Le coût annuel reste supportable',
 };
+
+export interface AssumptionDefinition {
+  code: string;
+  field: 'mortgageInterestRate' | 'homeGrowthRate' | 'rentGrowthRate' | 'etfReturnRate' | 'pillar2InterestRate' | 'maintenanceRate';
+  label: string;
+  hint: string;
+  min: number;
+  max: number;
+}
+
+export const ASSUMPTION_DEFINITIONS: AssumptionDefinition[] = [
+  {
+    code: 'MORTGAGE_INTEREST_RATE',
+    field: 'mortgageInterestRate',
+    label: 'Taux hypothécaire',
+    hint: "Le taux d'intérêt réel de votre hypothèque, payé chaque année sur le montant emprunté.",
+    min: 0,
+    max: 6,
+  },
+  {
+    code: 'HOME_PRICE_GROWTH_RATE',
+    field: 'homeGrowthRate',
+    label: 'Hausse des prix des logements',
+    hint: 'De combien la valeur du logement augmente en moyenne chaque année.',
+    min: -3,
+    max: 8,
+  },
+  {
+    code: 'RENT_GROWTH_RATE',
+    field: 'rentGrowthRate',
+    label: 'Hausse des loyers',
+    hint: 'De combien le loyer augmente en moyenne chaque année.',
+    min: -2,
+    max: 6,
+  },
+  {
+    code: 'ETF_RETURN_RATE',
+    field: 'etfReturnRate',
+    label: 'Rendement des placements (ETF monde)',
+    hint: "Rendement annuel moyen historique des actions mondiales depuis 1994 : indice MSCI World en francs, dividendes réinvestis, avant frais du fonds et impôts. MSCI le publie en comparaison sur la fiche « MSCI World ex Switzerland (CHF) », ligne « MSCI World ». Les années réelles varient fortement autour de cette moyenne.",
+    min: -2,
+    max: 12,
+  },
+  {
+    code: 'PILLAR2_INTEREST_RATE',
+    field: 'pillar2InterestRate',
+    label: 'Intérêt du 2e pilier',
+    hint: "Si vous louez, l'argent du 2e pilier reste dans votre caisse de pension et rapporte au moins ce taux.",
+    min: 0,
+    max: 5,
+  },
+  {
+    code: 'MAINTENANCE_RATE',
+    field: 'maintenanceRate',
+    label: 'Entretien du logement',
+    hint: "Réparations, rénovations, assurance du bâtiment… payés chaque année par le propriétaire. Un bien ancien ou à rénover demande souvent davantage. Le locataire n'a pas ces frais : ils sont compris dans le loyer.",
+    min: 0,
+    max: 3,
+  },
+];

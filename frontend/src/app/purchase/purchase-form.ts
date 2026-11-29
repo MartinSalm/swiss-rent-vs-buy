@@ -1,24 +1,48 @@
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, EMPTY, Subject, switchMap } from 'rxjs';
-import { BankRules, Parameter, PurchaseAnalysis, PurchaseApi, PurchaseInput } from './purchase-api';
 import {
+  BankRules,
+  ComparisonAssumptions,
+  ComparisonInput,
+  ComparisonResponse,
+  Parameter,
+  PurchaseApi,
+  PurchaseInput,
+} from './purchase-api';
+import {
+  ASSUMPTION_DEFINITIONS,
+  AssumptionDefinition,
   CHECK_LABELS,
   COST_FACTOR_DEFINITIONS,
   CostFactorDefinition,
   NOTARY_FEE_CODE,
 } from './parameter-labels';
+import { ComparisonChart } from './comparison-chart';
 import { AmountSlider } from './amount-slider';
 import { InfoTip } from './info-tip';
 
 const CANTON_CODE = 'VD';
 const ANALYSIS_DEBOUNCE_MS = 300;
 const PERCENT_PRECISION = 6;
+const PRICE_ROUNDING = 10_000;
+const RENT_ROUNDING = 50;
 
 interface CostFactorState extends CostFactorDefinition {
   enabled: boolean;
   percent: number | null;
   sourceUrl: string | null;
+}
+
+interface AssumptionState extends AssumptionDefinition {
+  defaultPercent: number;
+  sourceUrl: string;
+  privateSource: boolean;
+}
+
+interface SurfaceEstimate {
+  pricePerM2: Parameter;
+  rentPerM2: Parameter;
 }
 
 interface BankRuleExplanation {
@@ -30,14 +54,14 @@ interface BankRuleExplanation {
 
 @Component({
   selector: 'app-purchase-form',
-  imports: [AmountSlider, InfoTip],
+  imports: [AmountSlider, InfoTip, ComparisonChart],
   templateUrl: './purchase-form.html',
   styleUrl: './purchase-form.scss',
 })
 export class PurchaseForm implements OnInit {
   private readonly purchaseApi = inject(PurchaseApi);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly inputChanges = new Subject<PurchaseInput>();
+  private readonly inputChanges = new Subject<ComparisonInput>();
   private readonly parametersByCode = signal(new Map<string, Parameter>());
 
   protected readonly checkLabels = CHECK_LABELS;
@@ -49,23 +73,47 @@ export class PurchaseForm implements OnInit {
   protected readonly usesPillar2 = signal(false);
   protected readonly pillar2Funds = signal(0);
   protected readonly grossAnnualIncome = signal(200_000);
-  protected readonly maintenancePercent = signal<number>(0);
+  protected readonly monthlyRent = signal(2_500);
+  protected readonly horizonYears = signal(25);
+  protected readonly showSurfaceHelper = signal(false);
+  protected readonly surfaceM2 = signal<number | null>(null);
+  protected readonly assumptions = signal<AssumptionState[]>([]);
+  protected readonly assumptionPercents = signal<Record<string, number>>({});
   protected readonly costFactors = signal<CostFactorState[]>([]);
-  protected readonly analysis = signal<PurchaseAnalysis | null>(null);
+  protected readonly comparison = signal<ComparisonResponse | null>(null);
+  protected readonly analysis = computed(() => this.comparison()?.purchase ?? null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly loaded = signal(false);
 
-  protected readonly maintenanceNote = computed(
-    () =>
-      `Soit environ ${this.formatCurrency((this.price() * this.maintenancePercent()) / 100)} par an.`,
-  );
+  protected readonly surfaceEstimate = computed<SurfaceEstimate | null>(() => {
+    const pricePerM2 = this.parametersByCode().get('MARKET_PRICE_PER_M2');
+    const rentPerM2 = this.parametersByCode().get('MARKET_RENT_PER_M2_MONTHLY');
+    return pricePerM2 && rentPerM2 ? { pricePerM2, rentPerM2 } : null;
+  });
 
-  protected readonly maintenanceDefault = computed(() => {
-    const maintenance = this.parametersByCode().get('MAINTENANCE_RATE');
-    if (!maintenance) {
+  protected readonly verdict = computed(() => {
+    const comparison = this.comparison();
+    if (!comparison) {
       return null;
     }
-    return { percent: toPercent(maintenance.value), sourceUrl: maintenance.sourceUrl };
+    const lastYear = comparison.years[comparison.years.length - 1];
+    const difference = Math.abs(lastYear.buyerNetWorth - lastYear.renterNetWorth);
+    if (comparison.crossingYear === null) {
+      return {
+        buyWins: false,
+        title: `Louer reste plus avantageux sur ${lastYear.year} ans`,
+        detail: `Après ${lastYear.year} ans, louer et placer laisse environ ${this.formatCurrency(difference)} de plus.`,
+      };
+    }
+    const title =
+      comparison.crossingYear === 0
+        ? `Acheter est plus avantageux dès le départ`
+        : `Acheter devient plus avantageux après ${comparison.crossingYear} ans`;
+    return {
+      buyWins: true,
+      title,
+      detail: `Après ${lastYear.year} ans, acheter laisse environ ${this.formatCurrency(difference)} de plus.`,
+    };
   });
 
   protected readonly bankRuleExplanations = computed<BankRuleExplanation[]>(() => {
@@ -138,9 +186,9 @@ export class PurchaseForm implements OnInit {
       .pipe(
         debounceTime(ANALYSIS_DEBOUNCE_MS),
         switchMap((input) =>
-          this.purchaseApi.analyse(input).pipe(
+          this.purchaseApi.compare(input).pipe(
             catchError(() => {
-              this.analysis.set(null);
+              this.comparison.set(null);
               this.errorMessage.set(
                 'Calcul impossible : vérifiez les montants et les taux saisis.',
               );
@@ -150,9 +198,9 @@ export class PurchaseForm implements OnInit {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((purchaseAnalysis) => {
+      .subscribe((comparison) => {
         this.errorMessage.set(null);
-        this.analysis.set(purchaseAnalysis);
+        this.comparison.set(comparison);
       });
 
     this.purchaseApi.loadParameters(CANTON_CODE).subscribe({
@@ -162,6 +210,25 @@ export class PurchaseForm implements OnInit {
       },
       error: () => this.errorMessage.set('Impossible de charger les paramètres du canton.'),
     });
+  }
+
+  protected setAssumption(code: string, percent: number): void {
+    this.assumptionPercents.update((percents) => ({ ...percents, [code]: percent }));
+  }
+
+  protected typeSurface(rawValue: string): void {
+    const surface = Number(rawValue.trim().replace(',', '.'));
+    this.surfaceM2.set(Number.isFinite(surface) && surface > 0 ? surface : null);
+  }
+
+  protected applySurfaceEstimate(): void {
+    const estimate = this.surfaceEstimate();
+    const surface = this.surfaceM2();
+    if (!estimate || surface === null) {
+      return;
+    }
+    this.price.set(roundTo(surface * estimate.pricePerM2.value, PRICE_ROUNDING));
+    this.monthlyRent.set(roundTo(surface * estimate.rentPerM2.value, RENT_ROUNDING));
   }
 
   protected toggleCostFactor(code: string, enabled: boolean): void {
@@ -217,8 +284,24 @@ export class PurchaseForm implements OnInit {
   private applyParameters(parameters: Parameter[]): void {
     const parametersByCode = new Map(parameters.map((parameter) => [parameter.code, parameter]));
     this.parametersByCode.set(parametersByCode);
-    const maintenance = parametersByCode.get('MAINTENANCE_RATE');
-    this.maintenancePercent.set(maintenance ? toPercent(maintenance.value) : 0);
+    const assumptions = ASSUMPTION_DEFINITIONS.flatMap((definition) => {
+      const parameter = parametersByCode.get(definition.code);
+      if (!parameter) {
+        return [];
+      }
+      return [
+        {
+          ...definition,
+          defaultPercent: toPercent(parameter.value),
+          sourceUrl: parameter.sourceUrl,
+          privateSource: parameter.sourceKind === 'PRIVATE',
+        },
+      ];
+    });
+    this.assumptions.set(assumptions);
+    this.assumptionPercents.set(
+      Object.fromEntries(assumptions.map((assumption) => [assumption.code, assumption.defaultPercent])),
+    );
     this.costFactors.set(
       COST_FACTOR_DEFINITIONS.map((definition) => {
         const parameter = parametersByCode.get(definition.code);
@@ -232,7 +315,28 @@ export class PurchaseForm implements OnInit {
     );
   }
 
-  private buildInput(): PurchaseInput {
+  private buildInput(): ComparisonInput {
+    const percents = this.assumptionPercents();
+    const fractionOf = (field: keyof ComparisonAssumptions): number => {
+      const definition = ASSUMPTION_DEFINITIONS.find((assumption) => assumption.field === field);
+      return toFraction(definition ? (percents[definition.code] ?? null) : null) ?? NaN;
+    };
+    return {
+      purchase: this.buildPurchaseInput(),
+      monthlyRent: this.monthlyRent(),
+      horizonYears: this.horizonYears(),
+      assumptions: {
+        mortgageInterestRate: fractionOf('mortgageInterestRate'),
+        homeGrowthRate: fractionOf('homeGrowthRate'),
+        rentGrowthRate: fractionOf('rentGrowthRate'),
+        etfReturnRate: fractionOf('etfReturnRate'),
+        pillar2InterestRate: fractionOf('pillar2InterestRate'),
+        maintenanceRate: fractionOf('maintenanceRate'),
+      },
+    };
+  }
+
+  private buildPurchaseInput(): PurchaseInput {
     const parametersByCode = this.parametersByCode();
     const valueOf = (code: string): number => parametersByCode.get(code)?.value ?? NaN;
     const bankRules: BankRules = {
@@ -241,7 +345,7 @@ export class PurchaseForm implements OnInit {
       amortizationTargetLtv: valueOf('AMORTIZATION_TARGET_LTV'),
       amortizationYears: valueOf('AMORTIZATION_YEARS'),
       notionalInterestRate: valueOf('NOTIONAL_INTEREST_RATE'),
-      maintenanceRate: toFraction(this.maintenancePercent()) ?? NaN,
+      maintenanceRate: valueOf('MAINTENANCE_RATE'),
       maxIncomeRatio: valueOf('MAX_INCOME_RATIO'),
     };
     return {
@@ -259,6 +363,10 @@ export class PurchaseForm implements OnInit {
       bankRules,
     };
   }
+}
+
+function roundTo(amount: number, step: number): number {
+  return Math.round(amount / step) * step;
 }
 
 function toPercent(fraction: number): number {

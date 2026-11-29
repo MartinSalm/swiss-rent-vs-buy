@@ -75,9 +75,9 @@ export class AmountSlider {
   });
 
   protected onTyped(rawValue: string): void {
-    const normalized = rawValue.replace(/[\s’'’]/g, '').replace(',', '.');
+    const normalized = rawValue.replace(/[\s’'’]/g, '').replace('−', '-').replace(',', '.');
     const typedNumber = Number(normalized);
-    if (normalized === '' || Number.isNaN(typedNumber) || typedNumber < 0) {
+    if (normalized === '' || Number.isNaN(typedNumber) || typedNumber < this.min()) {
       this.value.set(this.value());
       return;
     }

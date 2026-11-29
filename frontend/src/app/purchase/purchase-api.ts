@@ -5,8 +5,9 @@ import { Observable } from 'rxjs';
 export interface Parameter {
   code: string;
   value: number;
-  unit: 'RATE' | 'YEARS';
+  unit: 'RATE' | 'YEARS' | 'CHF';
   sourceUrl: string;
+  sourceKind: 'OFFICIAL' | 'PRIVATE';
 }
 
 export interface CostFactor {
@@ -59,6 +60,39 @@ export interface PurchaseAnalysis {
   affordable: boolean;
 }
 
+export interface ComparisonAssumptions {
+  mortgageInterestRate: number;
+  homeGrowthRate: number;
+  rentGrowthRate: number;
+  etfReturnRate: number;
+  pillar2InterestRate: number;
+  maintenanceRate: number;
+}
+
+export interface ComparisonInput {
+  purchase: PurchaseInput;
+  monthlyRent: number;
+  horizonYears: number;
+  assumptions: ComparisonAssumptions;
+}
+
+export interface ComparisonYear {
+  year: number;
+  buyerNetWorth: number;
+  renterNetWorth: number;
+  buyerHomeEquity: number;
+  buyerPortfolio: number;
+  renterPortfolio: number;
+  buyerAnnualCost: number;
+  renterAnnualRent: number;
+}
+
+export interface ComparisonResponse {
+  purchase: PurchaseAnalysis;
+  years: ComparisonYear[];
+  crossingYear: number | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PurchaseApi {
   private readonly http = inject(HttpClient);
@@ -67,7 +101,7 @@ export class PurchaseApi {
     return this.http.get<Parameter[]>(`/api/parameters?canton=${cantonCode}`);
   }
 
-  analyse(input: PurchaseInput): Observable<PurchaseAnalysis> {
-    return this.http.post<PurchaseAnalysis>('/api/purchase-analysis', input);
+  compare(input: ComparisonInput): Observable<ComparisonResponse> {
+    return this.http.post<ComparisonResponse>('/api/comparison', input);
   }
 }
