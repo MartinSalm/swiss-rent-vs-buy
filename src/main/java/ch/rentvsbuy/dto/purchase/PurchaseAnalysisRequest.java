@@ -20,7 +20,7 @@ public record PurchaseAnalysisRequest(
 		@NotNull List<@Valid @NotNull CostFactorRequest> costFactors,
 		@NotNull @Valid BankRulesRequest bankRules) {
 
-	static final String MAX_AMOUNT = "1000000000";
+	public static final String MAX_AMOUNT = "1000000000";
 
 	@AssertTrue
 	public boolean isPillar2WithinOwnFunds() {
