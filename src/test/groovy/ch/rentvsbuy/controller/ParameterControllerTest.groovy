@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @Import(TestcontainersConfiguration)
 @SpringBootTest
 @AutoConfigureMockMvc
-class ParameterControllerSpec extends Specification {
+class ParameterControllerTest extends Specification {
 
     @Autowired
     MockMvc mockMvc
@@ -30,14 +30,19 @@ class ParameterControllerSpec extends Specification {
 
         where:
         query                         || status | count
-        "canton=VD&date=2026-11-21"   || 200    | 11
-        "canton=vd&date=2026-11-21"   || 200    | 11
+        "canton=VD&date=2026-11-21"   || 200    | 12
+        "canton=vd&date=2026-11-21"   || 200    | 12
         "canton=VD&date=2012-01-01"   || 200    | 0
     }
 
     def "returns 404 for an unknown canton"() {
         expect:
         mockMvc.perform(get("/api/parameters?canton=XX")).andReturn().response.status == 404
+    }
+
+    def "returns 404 for a commune outside the canton"() {
+        expect:
+        mockMvc.perform(get("/api/parameters?canton=VD&commune=999999")).andReturn().response.status == 404
     }
 
     def "defaults to today when no date is given"() {

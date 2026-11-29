@@ -8,7 +8,7 @@ import ch.rentvsbuy.dto.purchase.PurchaseAnalysisResponse
 
 import spock.lang.Specification
 
-class PurchaseAnalysisServiceSpec extends Specification {
+class PurchaseAnalysisServiceTest extends Specification {
 
     static final BankRulesRequest DEFAULT_BANK_RULES = new BankRulesRequest(
             0.20, 0.10, 0.666667, 15, 0.05, 0.008, 0.33)

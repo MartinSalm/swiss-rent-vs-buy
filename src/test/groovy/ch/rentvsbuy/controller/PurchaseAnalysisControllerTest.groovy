@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 @WebMvcTest(PurchaseAnalysisController)
 @Import(PurchaseAnalysisService)
-class PurchaseAnalysisControllerSpec extends Specification {
+class PurchaseAnalysisControllerTest extends Specification {
 
     @Autowired
     MockMvc mockMvc
