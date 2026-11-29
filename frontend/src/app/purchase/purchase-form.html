@@ -60,7 +60,8 @@
     <section class="card">
       <h2><span class="step">2</span> Frais d'achat</h2>
       <p class="hint">
-        Payés une seule fois, en plus du prix. Décochez ce qui ne vous concerne pas.
+        Payés une seule fois, en plus du prix, avec votre apport : la banque ne les finance pas. Les
+        taux officiels s'appliquent automatiquement. Décochez ce qui ne vous concerne pas.
       </p>
       <ul class="factors">
         @for (factor of costFactors(); track factor.code) {
@@ -77,20 +78,35 @@
             <span class="name">
               {{ factor.label }}
               <app-info-tip [text]="factor.hint" />
-              @if (!factor.sourceUrl) {
-                <small class="todo">à renseigner</small>
+              @if (sourceUrlOf(factor); as sourceUrl) {
+                <a class="source" [href]="sourceUrl" target="_blank" rel="noopener">source</a>
               }
             </span>
             <span class="rate">
-              <input
-                type="text"
-                inputmode="decimal"
-                placeholder="—"
-                [attr.aria-label]="factor.label + ' en pourcent'"
-                [value]="formatRate(factor.percent)"
-                (change)="typeCostRate(factor.code, $any($event.target).value)"
-              />
-              <span class="unit">% {{ factor.basis }}</span>
+              @if (factor.code === notaryFeeCode) {
+                @if (showNotaryQuote()) {
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Montant du devis"
+                    aria-label="Montant du devis du notaire en francs"
+                    [value]="notaryQuote() ?? ''"
+                    (change)="typeNotaryQuote($any($event.target).value)"
+                  />
+                  <span class="unit">CHF</span>
+                  <button type="button" class="link" (click)="useOfficialNotaryTariff()">
+                    Tarif officiel
+                  </button>
+                } @else {
+                  <span class="unit">{{ factor.basis }}</span>
+                  <button type="button" class="link" (click)="showNotaryQuote.set(true)">
+                    J'ai un devis
+                  </button>
+                }
+              } @else {
+                <span>{{ formatRate(factor.percent) }} %</span>
+                <span class="unit">{{ factor.basis }}</span>
+              }
             </span>
             <span class="amount">{{ formatCurrency(costAmount(factor.code)) }}</span>
           </li>
@@ -103,7 +119,7 @@
       <app-amount-slider
         id="maintenance"
         label="Entretien estimé par an"
-        hint="Réparations, rénovations, chauffage, assurance du bâtiment… La valeur proposée est celle utilisée par les banques pour un logement récent. Un bien ancien coûte souvent plus."
+        hint="Réparations, rénovations, chauffage, assurance du bâtiment… Ce montant s'ajoute chaque année aux intérêts et au remboursement."
         suffix="% du prix"
         [min]="0"
         [max]="3"
@@ -112,6 +128,24 @@
         [note]="maintenanceNote()"
         [(value)]="maintenancePercent"
       />
+      @if (maintenanceDefault(); as maintenanceDefault) {
+        <p class="hint">
+          Valeur proposée : {{ formatRate(maintenanceDefault.percent) }} % du prix par an. C'est la
+          moyenne que les banques retiennent pour vérifier votre budget, valable pour un logement en
+          bon état. Un bien ancien ou à rénover demande souvent davantage : augmentez le curseur si
+          c'est votre cas.
+          <a [href]="maintenanceDefault.sourceUrl" target="_blank" rel="noopener">source officielle</a>
+          @if (maintenancePercent() !== maintenanceDefault.percent) {
+            <button
+              type="button"
+              class="link"
+              (click)="maintenancePercent.set(maintenanceDefault.percent)"
+            >
+              Revenir à {{ formatRate(maintenanceDefault.percent) }} %
+            </button>
+          }
+        </p>
+      }
     </section>
   </div>
 
@@ -132,7 +166,7 @@
           <dd class="total-costs">{{ formatCurrency(result.totalCosts) }}</dd>
           <dt>
             Montant emprunté
-            <app-info-tip text="L'hypothèque : le prix moins votre apport." />
+            <app-info-tip text="L'hypothèque : le prix moins ce qui reste de votre apport une fois les frais d'achat payés." />
           </dt>
           <dd>{{ formatCurrency(result.mortgage) }}</dd>
           <dt>

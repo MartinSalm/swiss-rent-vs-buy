@@ -1,3 +1,5 @@
+export const NOTARY_FEE_CODE = 'NOTARY_FEE';
+
 export interface CostFactorDefinition {
   code: string;
   label: string;
@@ -15,7 +17,7 @@ export const COST_FACTOR_DEFINITIONS: CostFactorDefinition[] = [
   {
     code: 'TRANSFER_TAX_COMMUNAL_RATE',
     label: "Impôt sur l'achat – commune",
-    hint: "Part du même impôt qui revient à la commune. Chaque commune fixe son taux, au maximum la moitié de l'impôt cantonal. Adaptez-le à votre commune.",
+    hint: "Part du même impôt qui revient à la commune. Chaque commune fixe son taux, au maximum la moitié de l'impôt cantonal. Le taux affiché est ce maximum, appliqué par presque toutes les communes vaudoises.",
     basis: 'du prix',
   },
   {
@@ -31,10 +33,10 @@ export const COST_FACTOR_DEFINITIONS: CostFactorDefinition[] = [
     basis: 'du montant emprunté',
   },
   {
-    code: 'NOTARY_FEE_RATE',
+    code: NOTARY_FEE_CODE,
     label: 'Notaire',
-    hint: "Le notaire rédige et fait signer l'acte de vente. Son tarif dépend du prix : demandez un devis et indiquez le taux ici.",
-    basis: 'du prix',
+    hint: "Le notaire rédige et fait signer l'acte de vente. Montant calculé selon le tarif officiel des notaires vaudois (TVA comprise), pour une vente simple. Les débours et le travail de préparation ne sont pas inclus : demandez un devis.",
+    basis: 'tarif officiel vaudois',
   },
 ];
 

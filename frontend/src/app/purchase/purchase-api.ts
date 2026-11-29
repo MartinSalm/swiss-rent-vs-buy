@@ -13,6 +13,7 @@ export interface CostFactor {
   code: string;
   enabled: boolean;
   rate: number | null;
+  amount: number | null;
 }
 
 export interface BankRules {
@@ -26,6 +27,7 @@ export interface BankRules {
 }
 
 export interface PurchaseInput {
+  cantonCode: string;
   price: number;
   ownFunds: number;
   pillar2Funds: number;
@@ -37,6 +39,7 @@ export interface PurchaseInput {
 export interface CostLine {
   code: string;
   amount: number;
+  sourceUrl: string | null;
 }
 
 export interface AffordabilityCheck {
