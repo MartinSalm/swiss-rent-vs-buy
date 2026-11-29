@@ -80,8 +80,6 @@ export interface ComparisonYear {
   year: number;
   buyerNetWorth: number;
   renterNetWorth: number;
-  buyerHomeEquity: number;
-  buyerPortfolio: number;
   renterPortfolio: number;
   buyerAnnualCost: number;
   renterAnnualRent: number;

@@ -21,13 +21,12 @@ public class ComparisonCalculator {
 		ComparisonAssumptions assumptions = input.assumptions();
 		BigDecimal homeValue = input.price();
 		BigDecimal mortgage = input.mortgage();
-		BigDecimal buyerPortfolio = BigDecimal.ZERO;
 		BigDecimal renterPortfolio = input.ownFunds().subtract(input.pillar2Funds());
 		BigDecimal renterPillar2 = input.pillar2Funds();
 		BigDecimal yearlyRent = input.monthlyRent().multiply(MONTHS_PER_YEAR);
 
 		List<ComparisonYear> years = new ArrayList<>();
-		years.add(toYear(0, homeValue, mortgage, buyerPortfolio, renterPortfolio, renterPillar2,
+		years.add(toYear(0, homeValue, mortgage, renterPortfolio, renterPillar2,
 				BigDecimal.ZERO, BigDecimal.ZERO));
 
 		for (int year = 1; year <= input.horizonYears(); year++) {
@@ -42,13 +41,10 @@ public class ComparisonCalculator {
 
 			mortgage = mortgage.subtract(amortization);
 			homeValue = grow(homeValue, assumptions.homeGrowthRate());
-			buyerPortfolio = grow(buyerPortfolio, assumptions.etfReturnRate())
-					.add(costDifference.negate().max(BigDecimal.ZERO));
-			renterPortfolio = grow(renterPortfolio, assumptions.etfReturnRate())
-					.add(costDifference.max(BigDecimal.ZERO));
+			renterPortfolio = grow(renterPortfolio, assumptions.etfReturnRate()).add(costDifference);
 			renterPillar2 = grow(renterPillar2, assumptions.pillar2InterestRate());
 
-			years.add(toYear(year, homeValue, mortgage, buyerPortfolio, renterPortfolio, renterPillar2,
+			years.add(toYear(year, homeValue, mortgage, renterPortfolio, renterPillar2,
 					buyerCost, yearlyRent));
 			yearlyRent = grow(yearlyRent, assumptions.rentGrowthRate());
 		}
@@ -73,14 +69,12 @@ public class ComparisonCalculator {
 		return amount.multiply(BigDecimal.ONE.add(rate)).setScale(INTERNAL_SCALE, RoundingMode.HALF_UP);
 	}
 
-	private static ComparisonYear toYear(int year, BigDecimal homeValue, BigDecimal mortgage, BigDecimal buyerPortfolio,
+	private static ComparisonYear toYear(int year, BigDecimal homeValue, BigDecimal mortgage,
 			BigDecimal renterPortfolio, BigDecimal renterPillar2, BigDecimal buyerCost, BigDecimal rent) {
 		BigDecimal homeEquity = homeValue.subtract(mortgage);
 		return new ComparisonYear(year,
-				toFrancs(homeEquity.add(buyerPortfolio)),
-				toFrancs(renterPortfolio.add(renterPillar2)),
 				toFrancs(homeEquity),
-				toFrancs(buyerPortfolio),
+				toFrancs(renterPortfolio.add(renterPillar2)),
 				toFrancs(renterPortfolio),
 				toFrancs(buyerCost),
 				toFrancs(rent));
