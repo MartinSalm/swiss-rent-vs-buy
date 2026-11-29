@@ -37,7 +37,7 @@ class ParameterRepositoryTest extends Specification {
                 "MORTGAGE_NOTE_FEE_RATE", "NOTIONAL_INTEREST_RATE", "TRANSFER_TAX_CANTONAL_RATE",
                 "TRANSFER_TAX_COMMUNAL_RATE", "VAT_RATE", "MORTGAGE_INTEREST_RATE", "HOME_PRICE_GROWTH_RATE",
                 "RENT_GROWTH_RATE", "ETF_RETURN_RATE", "PILLAR2_INTEREST_RATE", "MARKET_PRICE_PER_M2",
-                "MARKET_RENT_PER_M2_MONTHLY"] as Set
+                "MARKET_RENT_PER_M2_MONTHLY", "SP500_RETURN_RATE"] as Set
         valuesByCode["TRANSFER_TAX_CANTONAL_RATE"] == 0.022
         valuesByCode["MAINTENANCE_RATE"] == 0.008
         parameters.every { it.sourceUrl().startsWith("https://") }
@@ -77,7 +77,7 @@ class ParameterRepositoryTest extends Specification {
         List<Parameter> parameters = parameterRepository.findApplicable("GE", null, VERIFICATION_DATE)
 
         then:
-        parameters.size() == 13
+        parameters.size() == 14
         parameters.every { it.cantonCode() == null }
     }
 
@@ -87,7 +87,7 @@ class ParameterRepositoryTest extends Specification {
                 .collectEntries { [it.code(), it] }
 
         then:
-        ["ETF_RETURN_RATE", "HOME_PRICE_GROWTH_RATE", "MARKET_PRICE_PER_M2", "MARKET_RENT_PER_M2_MONTHLY"].every {
+        ["ETF_RETURN_RATE", "SP500_RETURN_RATE", "HOME_PRICE_GROWTH_RATE", "MARKET_PRICE_PER_M2", "MARKET_RENT_PER_M2_MONTHLY"].every {
             parametersByCode[it].sourceKind() == "PRIVATE"
         }
         ["MORTGAGE_INTEREST_RATE", "RENT_GROWTH_RATE", "PILLAR2_INTEREST_RATE", "MIN_OWN_FUNDS_RATE"].every {
@@ -95,6 +95,7 @@ class ParameterRepositoryTest extends Specification {
         }
         parametersByCode["MARKET_PRICE_PER_M2"].unit() == "CHF"
         parametersByCode["PILLAR2_INTEREST_RATE"].value() == 0.0125
+        parametersByCode["SP500_RETURN_RATE"].value() == 0.0929
     }
 
     def "growth defaults cover the same 1994-2026 period as the ETF return"() {
