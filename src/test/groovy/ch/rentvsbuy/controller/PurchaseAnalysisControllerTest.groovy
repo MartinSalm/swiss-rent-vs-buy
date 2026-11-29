@@ -38,7 +38,7 @@ class PurchaseAnalysisControllerTest extends Specification {
 
         then:
         response.status == 200
-        new JsonSlurper().parseText(response.contentAsString).totalCosts == 35_625
+        new JsonSlurper().parseText(response.contentAsString).totalCosts == 35_679
     }
 
     def "rejects #description with 400"() {

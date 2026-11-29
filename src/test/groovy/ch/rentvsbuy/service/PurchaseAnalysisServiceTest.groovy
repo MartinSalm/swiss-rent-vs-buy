@@ -30,18 +30,26 @@ class PurchaseAnalysisServiceTest extends Specification {
         PurchaseAnalysisResponse analysis = purchaseAnalysisService.analyse(input(250_000, 50_000, 200_000, defaultCostFactors()))
 
         then:
-        analysis.costLines()*.amount() == [22_000, 11_000, 1_500, 1_125, 0]
-        analysis.totalCosts() == 35_625
-        analysis.mortgage() == 750_000
-        analysis.annualAmortization() == 5_556
-        analysis.annualTheoreticalCost() == 51_056
-        check(analysis, "OWN_FUNDS").required() == 235_625
+        analysis.costLines()*.amount() == [22_000, 11_000, 1_500, 1_179, 0]
+        analysis.totalCosts() == 35_679
+        analysis.mortgage() == 785_679
+        analysis.annualAmortization() == 7_934
+        analysis.annualTheoreticalCost() == 55_218
+        check(analysis, "OWN_FUNDS").required() == 235_679
         check(analysis, "OWN_FUNDS").passed()
         check(analysis, "HARD_EQUITY").required() == 100_000
         check(analysis, "HARD_EQUITY").actual() == 200_000
-        check(analysis, "INCOME_RATIO").actual() == 0.2553
+        check(analysis, "INCOME_RATIO").actual() == 0.2761
         check(analysis, "INCOME_RATIO").passed()
         analysis.affordable()
+    }
+
+    def "purchase costs paid from own funds increase the mortgage"() {
+        when:
+        PurchaseAnalysisResponse analysis = purchaseAnalysisService.analyse(input(250_000, 0, 200_000, defaultCostFactors()))
+
+        then:
+        analysis.mortgage() == 1_000_000 - (250_000 - analysis.totalCosts())
     }
 
     def "own funds #ownFunds and income #income give mortgage #mortgage, amortization #amortization, affordable #affordable"() {
@@ -55,19 +63,19 @@ class PurchaseAnalysisServiceTest extends Specification {
 
         where:
         ownFunds  | income  || mortgage | amortization | affordable
-        250_000   | 200_000 || 750_000  | 5_556        | true
+        250_000   | 200_000 || 785_679  | 7_934        | true
         1_100_000 | 50_000  || 0        | 0            | true
-        250_000   | 100_000 || 750_000  | 5_556        | false
-        150_000   | 200_000 || 850_000  | 12_222       | false
+        250_000   | 100_000 || 785_679  | 7_934        | false
+        150_000   | 200_000 || 885_829  | 14_611       | false
     }
 
-    def "disabling communal tax changes total costs to 24_625"() {
+    def "disabling communal tax changes total costs to 24_662"() {
         given:
         List<CostFactorRequest> costFactors = defaultCostFactors()
         costFactors[1] = new CostFactorRequest("TRANSFER_TAX_COMMUNAL_RATE", false, 0.011, null)
 
         expect:
-        purchaseAnalysisService.analyse(input(250_000, 50_000, 200_000, costFactors)).totalCosts() == 24_625
+        purchaseAnalysisService.analyse(input(250_000, 50_000, 200_000, costFactors)).totalCosts() == 24_662
     }
 
     def "computes the notary fee from the official tariff when no quote is given"() {
@@ -78,7 +86,7 @@ class PurchaseAnalysisServiceTest extends Specification {
         1 * notaryFeeService.saleFee("VD", 1_000_000) >> new NotaryFee(3_108, NOTARY_SOURCE)
         notaryLine(analysis).amount() == 3_108
         notaryLine(analysis).sourceUrl() == NOTARY_SOURCE
-        analysis.totalCosts() == 38_733
+        analysis.totalCosts() == 38_791
     }
 
     def "uses the notary quote #quote without computing the tariff"() {
