@@ -2,7 +2,12 @@ import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, EMPTY, Subject, switchMap } from 'rxjs';
 import { BankRules, Parameter, PurchaseAnalysis, PurchaseApi, PurchaseInput } from './purchase-api';
-import { CHECK_LABELS, COST_FACTOR_DEFINITIONS, CostFactorDefinition } from './parameter-labels';
+import {
+  CHECK_LABELS,
+  COST_FACTOR_DEFINITIONS,
+  CostFactorDefinition,
+  NOTARY_FEE_CODE,
+} from './parameter-labels';
 import { AmountSlider } from './amount-slider';
 import { InfoTip } from './info-tip';
 
@@ -36,6 +41,9 @@ export class PurchaseForm implements OnInit {
   private readonly parametersByCode = signal(new Map<string, Parameter>());
 
   protected readonly checkLabels = CHECK_LABELS;
+  protected readonly notaryFeeCode = NOTARY_FEE_CODE;
+  protected readonly notaryQuote = signal<number | null>(null);
+  protected readonly showNotaryQuote = signal(false);
   protected readonly price = signal(1_000_000);
   protected readonly ownFunds = signal(250_000);
   protected readonly usesPillar2 = signal(false);
@@ -51,6 +59,14 @@ export class PurchaseForm implements OnInit {
     () =>
       `Soit environ ${this.formatCurrency((this.price() * this.maintenancePercent()) / 100)} par an.`,
   );
+
+  protected readonly maintenanceDefault = computed(() => {
+    const maintenance = this.parametersByCode().get('MAINTENANCE_RATE');
+    if (!maintenance) {
+      return null;
+    }
+    return { percent: toPercent(maintenance.value), sourceUrl: maintenance.sourceUrl };
+  });
 
   protected readonly bankRuleExplanations = computed<BankRuleExplanation[]>(() => {
     const minOwnFunds = this.parametersByCode().get('MIN_OWN_FUNDS_RATE');
@@ -141,7 +157,7 @@ export class PurchaseForm implements OnInit {
 
     this.purchaseApi.loadParameters(CANTON_CODE).subscribe({
       next: (parameters) => {
-        this.applyDefaults(parameters);
+        this.applyParameters(parameters);
         this.loaded.set(true);
       },
       error: () => this.errorMessage.set('Impossible de charger les paramètres du canton.'),
@@ -152,13 +168,25 @@ export class PurchaseForm implements OnInit {
     this.updateCostFactor(code, { enabled });
   }
 
-  protected typeCostRate(code: string, rawValue: string): void {
-    const normalized = rawValue.trim().replace(',', '.');
-    const percent = normalized === '' ? null : Number(normalized);
-    if (percent !== null && (Number.isNaN(percent) || percent < 0)) {
+  protected typeNotaryQuote(rawValue: string): void {
+    const normalized = rawValue.trim().replace(/[\s']/g, '').replace(',', '.');
+    const quote = normalized === '' ? null : Number(normalized);
+    if (quote !== null && (Number.isNaN(quote) || quote < 0)) {
       return;
     }
-    this.updateCostFactor(code, { percent, enabled: percent !== null });
+    this.notaryQuote.set(quote);
+  }
+
+  protected useOfficialNotaryTariff(): void {
+    this.notaryQuote.set(null);
+    this.showNotaryQuote.set(false);
+  }
+
+  protected sourceUrlOf(factor: CostFactorState): string | null {
+    if (factor.code === NOTARY_FEE_CODE) {
+      return this.analysis()?.costLines.find((line) => line.code === factor.code)?.sourceUrl ?? null;
+    }
+    return factor.sourceUrl;
   }
 
   protected costAmount(code: string): number {
@@ -186,7 +214,7 @@ export class PurchaseForm implements OnInit {
     );
   }
 
-  private applyDefaults(parameters: Parameter[]): void {
+  private applyParameters(parameters: Parameter[]): void {
     const parametersByCode = new Map(parameters.map((parameter) => [parameter.code, parameter]));
     this.parametersByCode.set(parametersByCode);
     const maintenance = parametersByCode.get('MAINTENANCE_RATE');
@@ -196,7 +224,7 @@ export class PurchaseForm implements OnInit {
         const parameter = parametersByCode.get(definition.code);
         return {
           ...definition,
-          enabled: parameter !== undefined,
+          enabled: parameter !== undefined || definition.code === NOTARY_FEE_CODE,
           percent: parameter ? toPercent(parameter.value) : null,
           sourceUrl: parameter?.sourceUrl ?? null,
         };
@@ -217,6 +245,7 @@ export class PurchaseForm implements OnInit {
       maxIncomeRatio: valueOf('MAX_INCOME_RATIO'),
     };
     return {
+      cantonCode: CANTON_CODE,
       price: this.price(),
       ownFunds: this.ownFunds(),
       pillar2Funds: this.usesPillar2() ? this.pillar2Funds() : 0,
@@ -225,6 +254,7 @@ export class PurchaseForm implements OnInit {
         code: factor.code,
         enabled: factor.enabled,
         rate: toFraction(factor.percent),
+        amount: factor.code === NOTARY_FEE_CODE ? this.notaryQuote() : null,
       })),
       bankRules,
     };

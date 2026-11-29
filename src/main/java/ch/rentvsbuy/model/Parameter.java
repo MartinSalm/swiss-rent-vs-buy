@@ -8,6 +8,7 @@ public record Parameter(
 		BigDecimal value,
 		String unit,
 		String cantonCode,
+		Integer communeBfsNumber,
 		LocalDate effectiveFrom,
 		String sourceUrl) {
 }

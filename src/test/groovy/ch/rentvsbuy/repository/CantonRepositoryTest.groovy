@@ -8,7 +8,7 @@ import spock.lang.Specification
 
 @Import(TestcontainersConfiguration)
 @SpringBootTest
-class CantonRepositorySpec extends Specification {
+class CantonRepositoryTest extends Specification {
 
     @Autowired
     CantonRepository cantonRepository

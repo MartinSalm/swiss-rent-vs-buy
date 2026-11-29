@@ -10,11 +10,14 @@ import java.math.BigDecimal;
 public record CostFactorRequest(
 		@NotBlank String code,
 		boolean enabled,
-		@PositiveOrZero @DecimalMax("1") BigDecimal rate) {
+		@PositiveOrZero @DecimalMax(value = "1", inclusive = false) BigDecimal rate,
+		@PositiveOrZero @DecimalMax(PurchaseAnalysisRequest.MAX_AMOUNT) BigDecimal amount) {
+
+	public static final String NOTARY_FEE_CODE = "NOTARY_FEE";
 
 	@AssertTrue
 	public boolean isRateProvidedWhenEnabled() {
-		return !enabled || rate != null;
+		return !enabled || rate != null || amount != null || NOTARY_FEE_CODE.equals(code);
 	}
 
 }

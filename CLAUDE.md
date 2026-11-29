@@ -32,5 +32,5 @@ Toujours mettre des accolades (if/else/for), meme pour une seule ligne.
 Ne pas inventer de chemins, noms de fonctions ou endpoints.
 Nommage explicite des variables, jamais de noms génériques comme "result".
 Si la cause d'un bug est incertaine : le dire. Ne pas deviner ou inventer des fallbacks
-Tests backend en Spock (Groovy), dans src/test/groovy, nommés *Spec. Pas de JUnit Jupiter.
+Tests backend en Spock (Groovy), dans src/test/groovy, nommés *Test (ex. CommuneControllerTest). Pas de JUnit Jupiter.
 Aucun taux ou seuil métier en dur dans le code : données versionnées en base, avec source officielle.

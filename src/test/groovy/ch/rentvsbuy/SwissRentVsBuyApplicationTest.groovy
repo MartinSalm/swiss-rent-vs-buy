@@ -8,7 +8,7 @@ import spock.lang.Specification
 
 @Import(TestcontainersConfiguration)
 @SpringBootTest
-class SwissRentVsBuyApplicationSpec extends Specification {
+class SwissRentVsBuyApplicationTest extends Specification {
 
     @Autowired
     JdbcTemplate jdbcTemplate

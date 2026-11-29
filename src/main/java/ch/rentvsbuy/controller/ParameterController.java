@@ -24,8 +24,9 @@ public class ParameterController {
 	@GetMapping
 	public List<Parameter> findApplicable(
 			@RequestParam String canton,
+			@RequestParam(required = false) Integer commune,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-		return parameterService.findApplicable(canton, date);
+		return parameterService.findApplicable(canton, commune, date);
 	}
 
 }
