@@ -26,7 +26,7 @@ class ParameterServiceTest extends Specification {
 
     def "normalises the canton code and uses the given date"() {
         given:
-        Parameter parameter = new Parameter("MAINTENANCE_RATE", 0.008, "RATE", null, null, LocalDate.of(2025, 5, 22), "https://example.test")
+        Parameter parameter = new Parameter("MAINTENANCE_RATE", 0.008, "RATE", null, null, LocalDate.of(2025, 5, 22), "https://example.test", "OFFICIAL")
 
         when:
         List<Parameter> parameters = parameterService.findApplicable("vd", null, VERIFICATION_DATE)
