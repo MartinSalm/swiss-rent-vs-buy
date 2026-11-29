@@ -87,14 +87,30 @@ class ParameterRepositoryTest extends Specification {
                 .collectEntries { [it.code(), it] }
 
         then:
-        ["ETF_RETURN_RATE", "MARKET_PRICE_PER_M2", "MARKET_RENT_PER_M2_MONTHLY"].every {
+        ["ETF_RETURN_RATE", "HOME_PRICE_GROWTH_RATE", "MARKET_PRICE_PER_M2", "MARKET_RENT_PER_M2_MONTHLY"].every {
             parametersByCode[it].sourceKind() == "PRIVATE"
         }
-        ["MORTGAGE_INTEREST_RATE", "HOME_PRICE_GROWTH_RATE", "RENT_GROWTH_RATE", "PILLAR2_INTEREST_RATE", "MIN_OWN_FUNDS_RATE"].every {
+        ["MORTGAGE_INTEREST_RATE", "RENT_GROWTH_RATE", "PILLAR2_INTEREST_RATE", "MIN_OWN_FUNDS_RATE"].every {
             parametersByCode[it].sourceKind() == "OFFICIAL"
         }
         parametersByCode["MARKET_PRICE_PER_M2"].unit() == "CHF"
         parametersByCode["PILLAR2_INTEREST_RATE"].value() == 0.0125
+    }
+
+    def "growth defaults cover the same 1994-2026 period as the ETF return"() {
+        when:
+        Map<String, BigDecimal> currentRates = growthRatesOn(LocalDate.of(2026, 11, 29))
+        Map<String, BigDecimal> previousRates = growthRatesOn(LocalDate.of(2026, 11, 28))
+
+        then:
+        currentRates == [HOME_PRICE_GROWTH_RATE: 0.01815, RENT_GROWTH_RATE: 0.01296]
+        previousRates == [HOME_PRICE_GROWTH_RATE: 0.03831, RENT_GROWTH_RATE: 0.0296]
+    }
+
+    private Map<String, BigDecimal> growthRatesOn(LocalDate date) {
+        parameterRepository.findApplicable("VD", null, date)
+                .findAll { it.code() in ["HOME_PRICE_GROWTH_RATE", "RENT_GROWTH_RATE"] }
+                .collectEntries { [it.code(), it.value()] }
     }
 
     def "raises the pillar 2 interest rate from 2027"() {
