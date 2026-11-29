@@ -1,5 +1,7 @@
 package ch.rentvsbuy.controller
 
+import ch.rentvsbuy.repository.CantonRepository
+import ch.rentvsbuy.service.NotaryFeeService
 import ch.rentvsbuy.service.PurchaseAnalysisService
 
 import groovy.json.JsonOutput
@@ -10,6 +12,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.test.web.servlet.MockMvc
+import org.spockframework.spring.SpringBean
 import spock.lang.Specification
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -20,6 +23,14 @@ class PurchaseAnalysisControllerTest extends Specification {
 
     @Autowired
     MockMvc mockMvc
+
+    @SpringBean
+    NotaryFeeService notaryFeeService = Stub()
+
+    @SpringBean
+    CantonRepository cantonRepository = Stub() {
+        existsByCode("VD") >> true
+    }
 
     def "returns the analysis for a valid request"() {
         when:
@@ -43,6 +54,8 @@ class PurchaseAnalysisControllerTest extends Specification {
         "a huge price"            | [price: new BigDecimal("1e100000000")]
         "a rate above 100%"       | [cantonalRate: 1.5]
         "an enabled empty rate"   | [cantonalRate: null]
+        "a missing canton"        | [cantonCode: null]
+        "a negative notary quote" | [notaryAmount: -1]
     }
 
     private MockHttpServletResponse postAnalysis(Map body) {
@@ -53,8 +66,9 @@ class PurchaseAnalysisControllerTest extends Specification {
     }
 
     private static Map request(Map overrides = [:]) {
-        Map values = [price: 1_000_000, pillar2Funds: 50_000, cantonalRate: 0.022, maxIncomeRatio: 0.33] + overrides
+        Map values = [cantonCode: "VD", price: 1_000_000, pillar2Funds: 50_000, cantonalRate: 0.022, maxIncomeRatio: 0.33, notaryAmount: 0] + overrides
         [
+                cantonCode       : values.cantonCode,
                 price            : values.price,
                 ownFunds         : 250_000,
                 pillar2Funds     : values.pillar2Funds,
@@ -64,7 +78,7 @@ class PurchaseAnalysisControllerTest extends Specification {
                         [code: "TRANSFER_TAX_COMMUNAL_RATE", enabled: true, rate: 0.011],
                         [code: "LAND_REGISTRY_FEE_RATE", enabled: true, rate: 0.0015],
                         [code: "MORTGAGE_NOTE_FEE_RATE", enabled: true, rate: 0.0015],
-                        [code: "NOTARY_FEE_RATE", enabled: false, rate: null]],
+                        [code: "NOTARY_FEE", enabled: true, rate: null, amount: values.notaryAmount]],
                 bankRules        : [
                         minOwnFundsRate      : 0.20, minHardEquityRate: 0.10, amortizationTargetLtv: 0.666667,
                         amortizationYears    : 15, notionalInterestRate: 0.05, maintenanceRate: 0.008,
