@@ -10,5 +10,6 @@ public record Parameter(
 		String cantonCode,
 		Integer communeBfsNumber,
 		LocalDate effectiveFrom,
-		String sourceUrl) {
+		String sourceUrl,
+		String sourceKind) {
 }

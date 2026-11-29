@@ -66,7 +66,7 @@ class NotaryFeeServiceTest extends Specification {
     }
 
     private static Parameter vatRate(BigDecimal rate) {
-        new Parameter("VAT_RATE", rate, "RATE", null, null, LocalDate.of(2024, 1, 1), "https://vat.test")
+        new Parameter("VAT_RATE", rate, "RATE", null, null, LocalDate.of(2024, 1, 1), "https://vat.test", "OFFICIAL")
     }
 
 }

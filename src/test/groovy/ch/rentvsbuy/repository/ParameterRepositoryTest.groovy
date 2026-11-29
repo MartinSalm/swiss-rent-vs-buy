@@ -35,7 +35,9 @@ class ParameterRepositoryTest extends Specification {
                 "AMORTIZATION_TARGET_LTV", "AMORTIZATION_YEARS", "LAND_REGISTRY_FEE_RATE",
                 "MAINTENANCE_RATE", "MAX_INCOME_RATIO", "MIN_HARD_EQUITY_RATE", "MIN_OWN_FUNDS_RATE",
                 "MORTGAGE_NOTE_FEE_RATE", "NOTIONAL_INTEREST_RATE", "TRANSFER_TAX_CANTONAL_RATE",
-                "TRANSFER_TAX_COMMUNAL_RATE", "VAT_RATE"] as Set
+                "TRANSFER_TAX_COMMUNAL_RATE", "VAT_RATE", "MORTGAGE_INTEREST_RATE", "HOME_PRICE_GROWTH_RATE",
+                "RENT_GROWTH_RATE", "ETF_RETURN_RATE", "PILLAR2_INTEREST_RATE", "MARKET_PRICE_PER_M2",
+                "MARKET_RENT_PER_M2_MONTHLY", "SP500_RETURN_RATE"] as Set
         valuesByCode["TRANSFER_TAX_CANTONAL_RATE"] == 0.022
         valuesByCode["MAINTENANCE_RATE"] == 0.008
         parameters.every { it.sourceUrl().startsWith("https://") }
@@ -75,8 +77,47 @@ class ParameterRepositoryTest extends Specification {
         List<Parameter> parameters = parameterRepository.findApplicable("GE", null, VERIFICATION_DATE)
 
         then:
-        parameters.size() == 8
+        parameters.size() == 14
         parameters.every { it.cantonCode() == null }
+    }
+
+    def "returns the comparison assumptions with their source kind"() {
+        when:
+        Map<String, Parameter> parametersByCode = parameterRepository.findApplicable("VD", null, LocalDate.of(2026, 11, 29))
+                .collectEntries { [it.code(), it] }
+
+        then:
+        ["ETF_RETURN_RATE", "SP500_RETURN_RATE", "HOME_PRICE_GROWTH_RATE", "MARKET_PRICE_PER_M2", "MARKET_RENT_PER_M2_MONTHLY"].every {
+            parametersByCode[it].sourceKind() == "PRIVATE"
+        }
+        ["MORTGAGE_INTEREST_RATE", "RENT_GROWTH_RATE", "PILLAR2_INTEREST_RATE", "MIN_OWN_FUNDS_RATE"].every {
+            parametersByCode[it].sourceKind() == "OFFICIAL"
+        }
+        parametersByCode["MARKET_PRICE_PER_M2"].unit() == "CHF"
+        parametersByCode["PILLAR2_INTEREST_RATE"].value() == 0.0125
+        parametersByCode["SP500_RETURN_RATE"].value() == 0.0929
+    }
+
+    def "growth defaults cover the same 1994-2026 period as the ETF return"() {
+        when:
+        Map<String, BigDecimal> currentRates = growthRatesOn(LocalDate.of(2026, 11, 29))
+        Map<String, BigDecimal> previousRates = growthRatesOn(LocalDate.of(2026, 11, 28))
+
+        then:
+        currentRates == [HOME_PRICE_GROWTH_RATE: 0.01815, RENT_GROWTH_RATE: 0.01296]
+        previousRates == [HOME_PRICE_GROWTH_RATE: 0.03831, RENT_GROWTH_RATE: 0.0296]
+    }
+
+    private Map<String, BigDecimal> growthRatesOn(LocalDate date) {
+        parameterRepository.findApplicable("VD", null, date)
+                .findAll { it.code() in ["HOME_PRICE_GROWTH_RATE", "RENT_GROWTH_RATE"] }
+                .collectEntries { [it.code(), it.value()] }
+    }
+
+    def "raises the pillar 2 interest rate from 2027"() {
+        expect:
+        parameterRepository.findApplicable("VD", null, LocalDate.of(2027, 1, 1))
+                .find { it.code() == "PILLAR2_INTEREST_RATE" }.value() == 0.02
     }
 
     def "uses the commune row over the canton row"() {

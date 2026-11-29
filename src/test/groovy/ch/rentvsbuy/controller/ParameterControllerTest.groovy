@@ -30,8 +30,8 @@ class ParameterControllerTest extends Specification {
 
         where:
         query                         || status | count
-        "canton=VD&date=2026-11-21"   || 200    | 12
-        "canton=vd&date=2026-11-21"   || 200    | 12
+        "canton=VD&date=2026-11-21"   || 200    | 20
+        "canton=vd&date=2026-11-21"   || 200    | 20
         "canton=VD&date=2012-01-01"   || 200    | 0
     }
 

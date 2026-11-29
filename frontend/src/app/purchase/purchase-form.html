@@ -1,20 +1,11 @@
 <div class="layout">
   <div class="inputs">
     <section class="card">
-      <h2><span class="step">1</span> Votre projet</h2>
-      <app-amount-slider
-        id="price"
-        label="Prix du logement"
-        prefix="CHF"
-        [min]="100000"
-        [max]="5000000"
-        [step]="10000"
-        [(value)]="price"
-      />
+      <h2><span class="step">1</span> Votre situation</h2>
       <app-amount-slider
         id="own-funds"
-        label="Votre apport (fonds propres)"
-        hint="L'argent que vous mettez vous-même dans l'achat : épargne, titres, donation, 3e pilier… La banque prête le reste."
+        label="Votre épargne disponible (fonds propres)"
+        hint="L'argent que vous mettriez dans l'achat : épargne, titres, donation, 3e pilier… Si vous restez locataire, c'est cet argent qui est placé."
         prefix="CHF"
         [min]="0"
         [max]="price()"
@@ -55,10 +46,72 @@
           [(value)]="pillar2Funds"
         />
       }
+      <app-amount-slider
+        id="rent"
+        label="Loyer mensuel d'un logement comparable"
+        hint="Le loyer d'un logement semblable à celui que vous achèteriez (même taille, même région). Si le logement acheté ressemble au vôtre, indiquez votre loyer actuel."
+        prefix="CHF"
+        [min]="500"
+        [max]="10000"
+        [step]="50"
+        [(value)]="monthlyRent"
+      />
     </section>
 
     <section class="card">
-      <h2><span class="step">2</span> Frais d'achat</h2>
+      <h2><span class="step">2</span> Le logement</h2>
+      <app-amount-slider
+        id="price"
+        label="Prix du logement"
+        prefix="CHF"
+        [min]="100000"
+        [max]="5000000"
+        [step]="10000"
+        [(value)]="price"
+      />
+      @if (surfaceEstimate(); as estimate) {
+        @if (showSurfaceHelper()) {
+          <div class="surface">
+            <label for="surface">Surface habitable</label>
+            <span class="rate">
+              <input
+                id="surface"
+                type="text"
+                inputmode="decimal"
+                placeholder="ex. 100"
+                [value]="surfaceM2() ?? ''"
+                (input)="typeSurface($any($event.target).value)"
+              />
+              <span class="unit">m²</span>
+            </span>
+            <button
+              type="button"
+              class="link"
+              [disabled]="surfaceM2() === null"
+              (click)="applySurfaceEstimate()"
+            >
+              Estimer le prix et le loyer
+            </button>
+            <p class="warning">
+              Estimation privée : moyenne cantonale pour un appartement
+              ({{ formatCurrency(estimate.pricePerM2.value) }} le m² à l'achat,
+              {{ formatCurrency(estimate.rentPerM2.value) }} le m² par mois en location). Les prix
+              varient fortement selon la commune et l'état du bien.
+              <a [href]="estimate.pricePerM2.sourceUrl" target="_blank" rel="noopener">source prix</a>
+              ·
+              <a [href]="estimate.rentPerM2.sourceUrl" target="_blank" rel="noopener">source loyer</a>
+            </p>
+          </div>
+        } @else {
+          <button type="button" class="link" (click)="showSurfaceHelper.set(true)">
+            Je ne connais pas le prix : estimer à partir de la surface
+          </button>
+        }
+      }
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span> Frais d'achat</h2>
       <p class="hint">
         Payés une seule fois, en plus du prix, avec votre apport : la banque ne les finance pas. Les
         taux officiels s'appliquent automatiquement. Décochez ce qui ne vous concerne pas.
@@ -115,46 +168,102 @@
     </section>
 
     <section class="card">
-      <h2><span class="step">3</span> Entretien du logement</h2>
+      <h2><span class="step">4</span> Hypothèses</h2>
+      <p class="hint">
+        Valeurs proposées à partir de sources publiques. Modifiez-les pour tester d'autres scénarios.
+      </p>
       <app-amount-slider
-        id="maintenance"
-        label="Entretien estimé par an"
-        hint="Réparations, rénovations, chauffage, assurance du bâtiment… Ce montant s'ajoute chaque année aux intérêts et au remboursement."
-        suffix="% du prix"
-        [min]="0"
-        [max]="3"
-        [step]="0.1"
-        [decimals]="1"
-        [note]="maintenanceNote()"
-        [(value)]="maintenancePercent"
+        id="horizon"
+        label="Durée de la comparaison"
+        suffix="ans"
+        [min]="1"
+        [max]="50"
+        [step]="1"
+        [(value)]="horizonYears"
       />
-      @if (maintenanceDefault(); as maintenanceDefault) {
-        <p class="hint">
-          Valeur proposée : {{ formatRate(maintenanceDefault.percent) }} % du prix par an. C'est la
-          moyenne que les banques retiennent pour vérifier votre budget, valable pour un logement en
-          bon état. Un bien ancien ou à rénover demande souvent davantage : augmentez le curseur si
-          c'est votre cas.
-          <a [href]="maintenanceDefault.sourceUrl" target="_blank" rel="noopener">source officielle</a>
-          @if (maintenancePercent() !== maintenanceDefault.percent) {
-            <button
-              type="button"
-              class="link"
-              (click)="maintenancePercent.set(maintenanceDefault.percent)"
-            >
-              Revenir à {{ formatRate(maintenanceDefault.percent) }} %
-            </button>
+      @for (assumption of assumptions(); track assumption.field) {
+        @if (assumption.code !== 'PILLAR2_INTEREST_RATE' || usesPillar2()) {
+          @if (assumption.field === 'etfReturnRate') {
+            <label class="etf-index" for="etf-index">
+              Placements du locataire
+              <select
+                id="etf-index"
+                [value]="etfIndexCode()"
+                (change)="selectEtfIndex($any($event.target).value)"
+              >
+                @for (option of etfIndexOptions; track option.code) {
+                  <option [value]="option.code" [selected]="option.code === etfIndexCode()">
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+            </label>
           }
-        </p>
+          <app-amount-slider
+            [id]="assumption.code"
+            [label]="assumption.label"
+            [hint]="assumption.hint"
+            suffix="% par an"
+            [min]="assumption.min"
+            [max]="assumption.max"
+            [step]="0.1"
+            [decimals]="2"
+            [value]="assumptionPercents()[assumption.field]"
+            (valueChange)="setAssumption(assumption.field, $event)"
+          />
+          <p class="hint assumption-source">
+            Valeur proposée : {{ formatRate(assumption.defaultPercent) }} %.
+            @if (assumption.privateSource) {
+              <span class="private">estimation privée</span>
+            }
+            <a [href]="assumption.sourceUrl" target="_blank" rel="noopener">source</a>
+            @if (assumptionPercents()[assumption.field] !== assumption.defaultPercent) {
+              <button
+                type="button"
+                class="link"
+                (click)="setAssumption(assumption.field, assumption.defaultPercent)"
+              >
+                Revenir à {{ formatRate(assumption.defaultPercent) }} %
+              </button>
+            }
+          </p>
+          @if (assumption.note; as note) {
+            <p class="hint">{{ note }}</p>
+          }
+        }
       }
     </section>
   </div>
 
   <aside class="summary">
     <section class="card result">
-      <h2>Résultat</h2>
+      <h2>Louer ou acheter ?</h2>
       @if (errorMessage(); as message) {
         <p class="error">{{ message }}</p>
       }
+      @if (comparison(); as comparisonResult) {
+        @if (verdict(); as verdictText) {
+          <p class="verdict" [class.ok]="verdictText.buyWins">{{ verdictText.title }}</p>
+          <p class="hint">{{ verdictText.detail }}</p>
+        }
+        @if (!comparisonResult.purchase.affordable) {
+          <p class="warning">
+            Attention : avec ces montants, la banque refuserait probablement de financer l'achat (voir
+            ci-dessous).
+          </p>
+        }
+        <app-comparison-chart [years]="comparisonResult.years" />
+        <p class="hint">
+          Patrimoine net chaque année. Acheter : valeur du logement moins l'hypothèque. Louer : placements
+          et 2e pilier ; chaque année, le locataire place ce que la propriété aurait coûté en plus, ou
+          puise dans ses placements si son loyer coûte davantage. Estimation sans impôts. Hypothèses
+          modifiables.
+        </p>
+      }
+    </section>
+
+    <section class="card result">
+      <h2>Ce que dirait la banque</h2>
       @if (analysis(); as result) {
         <p class="verdict" [class.ok]="result.affordable">
           {{

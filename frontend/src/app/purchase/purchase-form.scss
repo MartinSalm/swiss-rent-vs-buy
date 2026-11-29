@@ -313,3 +313,22 @@ dl {
   color: var(--muted);
   font-size: 0.75rem;
 }
+
+.surface {
+  display: grid;
+  gap: 8px;
+}
+
+.assumption-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: -6px;
+}
+
+.etf-index {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}

@@ -7,6 +7,7 @@
   --border: #e7e2da;
   --chip: #efebe5;
   --primary: #0f766e;
+  --rent: #b45309;
   --primary-soft: #e8f4f2;
   --success: #15803d;
   --danger: #c62828;
@@ -23,6 +24,7 @@
   --border: #25322f;
   --chip: #26332f;
   --primary: #2bb5a6;
+  --rent: #f59e0b;
   --primary-soft: #11302c;
   --success: #15803d;
   --danger: #c62828;
@@ -46,4 +48,33 @@ body {
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+}
+
+.warning {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--rent);
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.private {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--rent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
 }
