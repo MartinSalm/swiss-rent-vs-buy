@@ -1,0 +1,184 @@
+import { Translations } from './translations';
+
+export const it: Translations = {
+  meta: {
+    title: 'Affittare o comprare? – Svizzera',
+  },
+  header: {
+    eyebrow: 'Svizzera · Canton Vaud',
+    title: 'Affittare o comprare?',
+    lead: "Confrontate cosa succede al vostro denaro se restate in affitto e investite i risparmi, oppure se acquistate un'abitazione. Costi d'acquisto e regole delle banche svizzere inclusi.",
+  },
+  language: {
+    label: 'Lingua',
+  },
+  theme: {
+    toLight: 'Passa alla modalità chiara',
+    toDark: 'Passa alla modalità scura',
+    light: '☀ Modalità chiara',
+    dark: '☾ Modalità scura',
+  },
+  status: {
+    server: 'Server: {status}',
+    checking: 'verifica…',
+    up: 'disponibile',
+    down: 'non disponibile',
+  },
+  units: {
+    perYear: '/ anno',
+    years: 'anni',
+    percentPerYear: '% annuo',
+  },
+  situation: {
+    title: 'La vostra situazione',
+    ownFundsLabel: 'I vostri risparmi disponibili (fondi propri)',
+    ownFundsHint:
+      "Il denaro che mettereste nell'acquisto: risparmi, titoli, donazione, 3° pilastro… Se restate in affitto, è questo denaro a essere investito.",
+    incomeLabel: 'Reddito lordo annuo del nucleo familiare',
+    incomeHint:
+      "Il totale dei salari prima di imposte e oneri sociali, all'anno, di tutte le persone che acquistano.",
+    pillar2Toggle: 'Utilizzo una parte del mio 2° pilastro (cassa pensione)',
+    pillar2Hint:
+      "Potete prelevare denaro dalla cassa pensione per acquistare l'abitazione principale, ma una parte dei fondi propri deve provenire da altri risparmi.",
+    pillar2Label: 'Di cui 2° pilastro',
+    rentLabel: "Affitto mensile di un'abitazione simile",
+    rentHint:
+      "L'affitto di un'abitazione simile a quella che acquistereste (stessa grandezza, stessa regione). Se l'abitazione acquistata somiglia alla vostra, indicate il vostro affitto attuale.",
+  },
+  home: {
+    title: "L'abitazione",
+    priceLabel: "Prezzo dell'abitazione",
+    surfaceLabel: 'Superficie abitabile',
+    surfacePlaceholder: 'es. 100',
+    estimate: 'Stimare prezzo e affitto',
+    estimateWarning:
+      "Stima privata: media cantonale per un appartamento ({pricePerM2} al m² all'acquisto, {rentPerM2} al m² al mese in affitto). I prezzi variano molto a seconda del comune e dello stato dell'immobile.",
+    priceSource: 'fonte prezzo',
+    rentSource: 'fonte affitto',
+    openSurfaceHelper: 'Non conosco il prezzo: stimarlo dalla superficie',
+  },
+  costs: {
+    title: "Costi d'acquisto",
+    hint: 'Pagati una sola volta, oltre al prezzo, con i vostri fondi propri: la banca non li finanzia. I tassi ufficiali si applicano automaticamente. Deselezionate ciò che non vi riguarda.',
+    source: 'fonte',
+    quotePlaceholder: 'Importo del preventivo',
+    quoteAriaLabel: 'Importo del preventivo del notaio in franchi',
+    officialTariff: 'Tariffa ufficiale',
+    haveQuote: 'Ho un preventivo',
+    basisPrice: 'del prezzo',
+    basisMortgage: "dell'importo preso in prestito",
+    basisNotaryTariff: 'tariffa ufficiale vodese',
+    transferTaxCantonalLabel: "Imposta sull'acquisto – cantone",
+    transferTaxCantonalHint:
+      'Imposta pagata una sola volta al cantone quando un immobile cambia proprietario (imposta sul trapasso di proprietà).',
+    transferTaxCommunalLabel: "Imposta sull'acquisto – comune",
+    transferTaxCommunalHint:
+      "Quota della stessa imposta che spetta al comune. Ogni comune fissa il proprio tasso, al massimo la metà dell'imposta cantonale. Il tasso indicato è questo massimo, applicato da quasi tutti i comuni vodesi.",
+    landRegistryLabel: 'Iscrizione come proprietario',
+    landRegistryHint:
+      'Tasse ufficiali per iscrivere il vostro nome nel registro fondiario, il registro pubblico che indica a chi appartiene ogni immobile.',
+    mortgageNoteLabel: 'Garanzia per la banca',
+    mortgageNoteHint:
+      "Costi per costituire la cartella ipotecaria, il documento che dà l'abitazione in garanzia alla banca. Spesso inutile se riprendete quella del venditore: in tal caso deselezionate.",
+    notaryLabel: 'Notaio',
+    notaryHint:
+      "Il notaio redige l'atto di vendita e lo fa firmare. Importo calcolato secondo la tariffa ufficiale dei notai vodesi (IVA inclusa), per una vendita semplice. Spese e lavoro preparatorio non sono inclusi: chiedete un preventivo.",
+  },
+  assumptions: {
+    title: 'Ipotesi',
+    hint: 'Valori proposti sulla base di fonti pubbliche. Modificateli per testare altri scenari.',
+    horizonLabel: 'Durata del confronto',
+    renterInvestments: "Investimenti dell'inquilino",
+    suggestedValue: 'Valore proposto: {value} %.',
+    privateEstimate: 'stima privata',
+    source: 'fonte',
+    resetTo: 'Tornare a {value} %',
+    mortgageInterestLabel: 'Tasso ipotecario',
+    mortgageInterestHint:
+      "Il tasso d'interesse effettivo della vostra ipoteca, pagato ogni anno sull'importo preso in prestito.",
+    homeGrowthLabel: 'Aumento dei prezzi delle abitazioni',
+    homeGrowthHint: "Di quanto aumenta in media ogni anno il valore dell'abitazione.",
+    homeGrowthNote:
+      'I prezzi variano molto a seconda dei periodi e possono scendere per diversi anni di fila: testate un aumento più basso, o persino un calo, per uno scenario prudente.',
+    rentGrowthLabel: 'Aumento degli affitti',
+    rentGrowthHint: "Di quanto aumenta in media ogni anno l'affitto.",
+    etfReturnLabel: 'Rendimento degli investimenti (ETF)',
+    pillar2InterestLabel: 'Interesse del 2° pilastro',
+    pillar2InterestHint:
+      'Se restate in affitto, il denaro del 2° pilastro resta nella cassa pensione e rende almeno questo tasso.',
+    maintenanceLabel: "Manutenzione dell'abitazione",
+    maintenanceHint:
+      "Riparazioni, ristrutturazioni, assicurazione dell'edificio… pagate ogni anno dal proprietario. Un immobile vecchio o da ristrutturare richiede spesso di più. L'inquilino non ha questi costi: sono compresi nell'affitto.",
+    msciWorldLabel: 'MSCI World (azioni mondiali)',
+    msciWorldHint:
+      'Rendimento annuo medio storico dal 1994: indice MSCI World in franchi, dividendi reinvestiti, prima dei costi del fondo e delle imposte. MSCI lo pubblica a confronto nella scheda «MSCI World ex Switzerland (CHF)», riga «MSCI World». I singoli anni variano molto attorno a questa media.',
+    sp500Label: 'S&P 500 (azioni statunitensi)',
+    sp500Hint:
+      'Rendimento annuo medio storico dal 1994, calcolato a partire dai corsi e dai dividendi dello S&P 500 pubblicati da Robert Shiller, convertiti in franchi al cambio della BNS. Dividendi lordi: un po’ più favorevole del MSCI World (netto). Solo imprese statunitensi, con il rischio del dollaro. I singoli anni variano molto attorno a questa media.',
+  },
+  comparison: {
+    title: 'Affittare o comprare?',
+    rentWins: "L'affitto resta più conveniente su {years} anni",
+    rentWinsDetail: 'Dopo {years} anni, affittare e investire lascia circa {amount} in più.',
+    buyWinsFromStart: "L'acquisto è più conveniente fin dall'inizio",
+    buyWinsAfter: "L'acquisto diventa più conveniente dopo {years} anni",
+    buyWinsDetail: 'Dopo {years} anni, comprare lascia circa {amount} in più.',
+    unaffordableWarning:
+      "Attenzione: con questi importi, la banca rifiuterebbe probabilmente di finanziare l'acquisto (vedi sotto).",
+    chartExplanation:
+      "Patrimonio netto ogni anno. Comprare: valore dell'abitazione meno l'ipoteca. Affittare: investimenti e 2° pilastro; ogni anno, l'inquilino investe ciò che la proprietà sarebbe costata in più, oppure attinge agli investimenti se l'affitto costa di più. Stima senza imposte. Ipotesi modificabili.",
+    calculationError: 'Calcolo impossibile: verificate gli importi e i tassi inseriti.',
+    parametersError: 'Impossibile caricare i parametri del cantone.',
+  },
+  chart: {
+    ariaLabel: 'Patrimonio nel corso degli anni',
+    buy: 'Comprare',
+    rent: 'Affittare e investire',
+    years: 'Anni',
+    yearTooltip: 'Anno {year}',
+    seriesTooltip: '{series}: {amount}',
+  },
+  bank: {
+    title: 'Cosa direbbe la banca',
+    accepts: 'La banca dovrebbe accettare',
+    refuses: 'La banca rifiuterebbe probabilmente',
+    totalCosts: "Costi d'acquisto da pagare",
+    mortgage: 'Importo preso in prestito',
+    mortgageHint:
+      "L'ipoteca: il prezzo meno ciò che resta dei vostri fondi propri una volta pagati i costi d'acquisto.",
+    amortization: 'Rimborso obbligatorio',
+    amortizationHint: 'Importo da rimborsare ogni anno durante i primi 15 anni (ammortamento).',
+    annualCost: 'Costo annuo secondo la banca',
+    annualCostHint:
+      'Interessi al tasso di sicurezza + manutenzione + rimborso. È la cifra che la banca confronta con il vostro reddito, non ciò che pagherete realmente.',
+    max: 'max.',
+    min: 'min.',
+    checkOwnFunds: 'I vostri fondi propri coprono il minimo e i costi',
+    checkHardEquity: 'Fondi propri sufficienti al di fuori del 2° pilastro',
+    checkIncomeRatio: 'Il costo annuo resta sostenibile',
+  },
+  rules: {
+    title: 'Come decide la banca',
+    officialSource: 'fonte ufficiale',
+    minOwnFundsTitle: 'Fondi propri minimi',
+    minOwnFundsText:
+      "Apportate almeno il {rate} del prezzo con il vostro denaro, più tutti i costi d'acquisto.",
+    hardEquityTitle: 'Fondi propri al di fuori del 2° pilastro',
+    hardEquityText:
+      'Almeno il {rate} del prezzo deve provenire dai vostri risparmi, non dalla cassa pensione.',
+    notionalRateTitle: 'Tasso di sicurezza',
+    notionalRateText:
+      'Anche se i tassi attuali sono più bassi, la banca verifica che possiate pagare con un tasso del {rate}, nel caso in cui risalissero.',
+    maxIncomeRatioTitle: 'Quota massima del reddito',
+    maxIncomeRatioText:
+      'Il costo annuo calcolato dalla banca (interessi al tasso di sicurezza, manutenzione e rimborso) non deve superare il {rate} del vostro reddito lordo.',
+    amortizationTitle: 'Rimborso obbligatorio',
+    amortizationValue: '{years} anni',
+    amortizationText:
+      'In {years} anni, rimborsate il prestito finché non supera più {fraction} del prezzo. Il resto può restare in prestito senza limiti di tempo.',
+    twoThirds: 'due terzi (2/3)',
+    half: 'la metà',
+  },
+  disclaimer:
+    'Stima indicativa basata sulle regole ufficiali citate, senza valore di consulenza finanziaria. Ogni banca applica i propri criteri.',
+};

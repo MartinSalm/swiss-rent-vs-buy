@@ -1,11 +1,11 @@
 <div class="layout">
   <div class="inputs">
     <section class="card">
-      <h2><span class="step">1</span> Votre situation</h2>
+      <h2><span class="step">1</span> {{ 'situation.title' | translate }}</h2>
       <app-amount-slider
         id="own-funds"
-        label="Votre épargne disponible (fonds propres)"
-        hint="L'argent que vous mettriez dans l'achat : épargne, titres, donation, 3e pilier… Si vous restez locataire, c'est cet argent qui est placé."
+        [label]="'situation.ownFundsLabel' | translate"
+        [hint]="'situation.ownFundsHint' | translate"
         prefix="CHF"
         [min]="0"
         [max]="price()"
@@ -14,8 +14,8 @@
       />
       <app-amount-slider
         id="income"
-        label="Revenu brut annuel du ménage"
-        hint="Le total des salaires avant impôts et charges sociales, par an, de toutes les personnes qui achètent."
+        [label]="'situation.incomeLabel' | translate"
+        [hint]="'situation.incomeHint' | translate"
         prefix="CHF"
         [min]="30000"
         [max]="600000"
@@ -30,15 +30,13 @@
           (change)="usesPillar2.set($any($event.target).checked)"
         />
         <span class="track"></span>
-        J'utilise une partie de mon 2e pilier (caisse de pension)
-        <app-info-tip
-          text="Vous pouvez retirer de l'argent de votre caisse de pension pour acheter votre logement principal, mais une partie de l'apport doit venir d'autres économies."
-        />
+        {{ 'situation.pillar2Toggle' | translate }}
+        <app-info-tip [text]="'situation.pillar2Hint' | translate" />
       </label>
       @if (usesPillar2()) {
         <app-amount-slider
           id="pillar2"
-          label="Dont 2e pilier"
+          [label]="'situation.pillar2Label' | translate"
           prefix="CHF"
           [min]="0"
           [max]="ownFunds()"
@@ -48,8 +46,8 @@
       }
       <app-amount-slider
         id="rent"
-        label="Loyer mensuel d'un logement comparable"
-        hint="Le loyer d'un logement semblable à celui que vous achèteriez (même taille, même région). Si le logement acheté ressemble au vôtre, indiquez votre loyer actuel."
+        [label]="'situation.rentLabel' | translate"
+        [hint]="'situation.rentHint' | translate"
         prefix="CHF"
         [min]="500"
         [max]="10000"
@@ -59,10 +57,10 @@
     </section>
 
     <section class="card">
-      <h2><span class="step">2</span> Le logement</h2>
+      <h2><span class="step">2</span> {{ 'home.title' | translate }}</h2>
       <app-amount-slider
         id="price"
-        label="Prix du logement"
+        [label]="'home.priceLabel' | translate"
         prefix="CHF"
         [min]="100000"
         [max]="5000000"
@@ -72,13 +70,13 @@
       @if (surfaceEstimate(); as estimate) {
         @if (showSurfaceHelper()) {
           <div class="surface">
-            <label for="surface">Surface habitable</label>
+            <label for="surface">{{ 'home.surfaceLabel' | translate }}</label>
             <span class="rate">
               <input
                 id="surface"
                 type="text"
                 inputmode="decimal"
-                placeholder="ex. 100"
+                [placeholder]="'home.surfacePlaceholder' | translate"
                 [value]="surfaceM2() ?? ''"
                 (input)="typeSurface($any($event.target).value)"
               />
@@ -90,32 +88,37 @@
               [disabled]="surfaceM2() === null"
               (click)="applySurfaceEstimate()"
             >
-              Estimer le prix et le loyer
+              {{ 'home.estimate' | translate }}
             </button>
             <p class="warning">
-              Estimation privée : moyenne cantonale pour un appartement
-              ({{ formatCurrency(estimate.pricePerM2.value) }} le m² à l'achat,
-              {{ formatCurrency(estimate.rentPerM2.value) }} le m² par mois en location). Les prix
-              varient fortement selon la commune et l'état du bien.
-              <a [href]="estimate.pricePerM2.sourceUrl" target="_blank" rel="noopener">source prix</a>
+              {{
+                'home.estimateWarning'
+                  | translate
+                    : {
+                        pricePerM2: formatCurrency(estimate.pricePerM2.value),
+                        rentPerM2: formatCurrency(estimate.rentPerM2.value),
+                      }
+              }}
+              <a [href]="estimate.pricePerM2.sourceUrl" target="_blank" rel="noopener">{{
+                'home.priceSource' | translate
+              }}</a>
               ·
-              <a [href]="estimate.rentPerM2.sourceUrl" target="_blank" rel="noopener">source loyer</a>
+              <a [href]="estimate.rentPerM2.sourceUrl" target="_blank" rel="noopener">{{
+                'home.rentSource' | translate
+              }}</a>
             </p>
           </div>
         } @else {
           <button type="button" class="link" (click)="showSurfaceHelper.set(true)">
-            Je ne connais pas le prix : estimer à partir de la surface
+            {{ 'home.openSurfaceHelper' | translate }}
           </button>
         }
       }
     </section>
 
     <section class="card">
-      <h2><span class="step">3</span> Frais d'achat</h2>
-      <p class="hint">
-        Payés une seule fois, en plus du prix, avec votre apport : la banque ne les finance pas. Les
-        taux officiels s'appliquent automatiquement. Décochez ce qui ne vous concerne pas.
-      </p>
+      <h2><span class="step">3</span> {{ 'costs.title' | translate }}</h2>
+      <p class="hint">{{ 'costs.hint' | translate }}</p>
       <ul class="factors">
         @for (factor of costFactors(); track factor.code) {
           <li [attr.data-code]="factor.code" [class.off]="!factor.enabled">
@@ -123,16 +126,18 @@
               <input
                 type="checkbox"
                 [checked]="factor.enabled"
-                [attr.aria-label]="factor.label"
+                [attr.aria-label]="factor.label | translate"
                 (change)="toggleCostFactor(factor.code, $any($event.target).checked)"
               />
               <span class="track"></span>
             </label>
             <span class="name">
-              {{ factor.label }}
-              <app-info-tip [text]="factor.hint" />
+              {{ factor.label | translate }}
+              <app-info-tip [text]="factor.hint | translate" />
               @if (sourceUrlOf(factor); as sourceUrl) {
-                <a class="source" [href]="sourceUrl" target="_blank" rel="noopener">source</a>
+                <a class="source" [href]="sourceUrl" target="_blank" rel="noopener">{{
+                  'costs.source' | translate
+                }}</a>
               }
             </span>
             <span class="rate">
@@ -141,24 +146,24 @@
                   <input
                     type="text"
                     inputmode="decimal"
-                    placeholder="Montant du devis"
-                    aria-label="Montant du devis du notaire en francs"
+                    [placeholder]="'costs.quotePlaceholder' | translate"
+                    [attr.aria-label]="'costs.quoteAriaLabel' | translate"
                     [value]="notaryQuote() ?? ''"
                     (change)="typeNotaryQuote($any($event.target).value)"
                   />
                   <span class="unit">CHF</span>
                   <button type="button" class="link" (click)="useOfficialNotaryTariff()">
-                    Tarif officiel
+                    {{ 'costs.officialTariff' | translate }}
                   </button>
                 } @else {
-                  <span class="unit">{{ factor.basis }}</span>
+                  <span class="unit">{{ factor.basis | translate }}</span>
                   <button type="button" class="link" (click)="showNotaryQuote.set(true)">
-                    J'ai un devis
+                    {{ 'costs.haveQuote' | translate }}
                   </button>
                 }
               } @else {
                 <span>{{ formatRate(factor.percent) }} %</span>
-                <span class="unit">{{ factor.basis }}</span>
+                <span class="unit">{{ factor.basis | translate }}</span>
               }
             </span>
             <span class="amount">{{ formatCurrency(costAmount(factor.code)) }}</span>
@@ -168,14 +173,12 @@
     </section>
 
     <section class="card">
-      <h2><span class="step">4</span> Hypothèses</h2>
-      <p class="hint">
-        Valeurs proposées à partir de sources publiques. Modifiez-les pour tester d'autres scénarios.
-      </p>
+      <h2><span class="step">4</span> {{ 'assumptions.title' | translate }}</h2>
+      <p class="hint">{{ 'assumptions.hint' | translate }}</p>
       <app-amount-slider
         id="horizon"
-        label="Durée de la comparaison"
-        suffix="ans"
+        [label]="'assumptions.horizonLabel' | translate"
+        [suffix]="'units.years' | translate"
         [min]="1"
         [max]="50"
         [step]="1"
@@ -185,7 +188,7 @@
         @if (assumption.code !== 'PILLAR2_INTEREST_RATE' || usesPillar2()) {
           @if (assumption.field === 'etfReturnRate') {
             <label class="etf-index" for="etf-index">
-              Placements du locataire
+              {{ 'assumptions.renterInvestments' | translate }}
               <select
                 id="etf-index"
                 [value]="etfIndexCode()"
@@ -193,7 +196,7 @@
               >
                 @for (option of etfIndexOptions; track option.code) {
                   <option [value]="option.code" [selected]="option.code === etfIndexCode()">
-                    {{ option.label }}
+                    {{ option.label | translate }}
                   </option>
                 }
               </select>
@@ -201,9 +204,9 @@
           }
           <app-amount-slider
             [id]="assumption.code"
-            [label]="assumption.label"
-            [hint]="assumption.hint"
-            suffix="% par an"
+            [label]="assumption.label | translate"
+            [hint]="assumption.hint ? (assumption.hint | translate) : undefined"
+            [suffix]="'units.percentPerYear' | translate"
             [min]="assumption.min"
             [max]="assumption.max"
             [step]="0.1"
@@ -212,23 +215,31 @@
             (valueChange)="setAssumption(assumption.field, $event)"
           />
           <p class="hint assumption-source">
-            Valeur proposée : {{ formatRate(assumption.defaultPercent) }} %.
+            {{
+              'assumptions.suggestedValue'
+                | translate: { value: formatRate(assumption.defaultPercent) }
+            }}
             @if (assumption.privateSource) {
-              <span class="private">estimation privée</span>
+              <span class="private">{{ 'assumptions.privateEstimate' | translate }}</span>
             }
-            <a [href]="assumption.sourceUrl" target="_blank" rel="noopener">source</a>
+            <a [href]="assumption.sourceUrl" target="_blank" rel="noopener">{{
+              'assumptions.source' | translate
+            }}</a>
             @if (assumptionPercents()[assumption.field] !== assumption.defaultPercent) {
               <button
                 type="button"
                 class="link"
                 (click)="setAssumption(assumption.field, assumption.defaultPercent)"
               >
-                Revenir à {{ formatRate(assumption.defaultPercent) }} %
+                {{
+                  'assumptions.resetTo'
+                    | translate: { value: formatRate(assumption.defaultPercent) }
+                }}
               </button>
             }
           </p>
           @if (assumption.note; as note) {
-            <p class="hint">{{ note }}</p>
+            <p class="hint">{{ note | translate }}</p>
           }
         }
       }
@@ -237,9 +248,9 @@
 
   <aside class="summary">
     <section class="card result">
-      <h2>Louer ou acheter ?</h2>
+      <h2>{{ 'comparison.title' | translate }}</h2>
       @if (errorMessage(); as message) {
-        <p class="error">{{ message }}</p>
+        <p class="error">{{ message | translate }}</p>
       }
       @if (comparison(); as comparisonResult) {
         @if (verdict(); as verdictText) {
@@ -247,51 +258,39 @@
           <p class="hint">{{ verdictText.detail }}</p>
         }
         @if (!comparisonResult.purchase.affordable) {
-          <p class="warning">
-            Attention : avec ces montants, la banque refuserait probablement de financer l'achat (voir
-            ci-dessous).
-          </p>
+          <p class="warning">{{ 'comparison.unaffordableWarning' | translate }}</p>
         }
         <app-comparison-chart [years]="comparisonResult.years" />
-        <p class="hint">
-          Patrimoine net chaque année. Acheter : valeur du logement moins l'hypothèque. Louer : placements
-          et 2e pilier ; chaque année, le locataire place ce que la propriété aurait coûté en plus, ou
-          puise dans ses placements si son loyer coûte davantage. Estimation sans impôts. Hypothèses
-          modifiables.
-        </p>
+        <p class="hint">{{ 'comparison.chartExplanation' | translate }}</p>
       }
     </section>
 
     <section class="card result">
-      <h2>Ce que dirait la banque</h2>
+      <h2>{{ 'bank.title' | translate }}</h2>
       @if (analysis(); as result) {
         <p class="verdict" [class.ok]="result.affordable">
-          {{
-            result.affordable ? 'La banque devrait accepter' : 'La banque refuserait probablement'
-          }}
+          {{ (result.affordable ? 'bank.accepts' : 'bank.refuses') | translate }}
         </p>
         <dl>
-          <dt>Frais d'achat à payer</dt>
+          <dt>{{ 'bank.totalCosts' | translate }}</dt>
           <dd class="total-costs">{{ formatCurrency(result.totalCosts) }}</dd>
           <dt>
-            Montant emprunté
-            <app-info-tip text="L'hypothèque : le prix moins ce qui reste de votre apport une fois les frais d'achat payés." />
+            {{ 'bank.mortgage' | translate }}
+            <app-info-tip [text]="'bank.mortgageHint' | translate" />
           </dt>
           <dd>{{ formatCurrency(result.mortgage) }}</dd>
           <dt>
-            Remboursement obligatoire
-            <app-info-tip
-              text="Montant à rembourser chaque année pendant les 15 premières années (amortissement)."
-            />
+            {{ 'bank.amortization' | translate }}
+            <app-info-tip [text]="'bank.amortizationHint' | translate" />
           </dt>
-          <dd>{{ formatCurrency(result.annualAmortization) }} / an</dd>
+          <dd>{{ formatCurrency(result.annualAmortization) }} {{ 'units.perYear' | translate }}</dd>
           <dt>
-            Coût annuel selon la banque
-            <app-info-tip
-              text="Intérêts au taux de sécurité + entretien + remboursement. C'est le chiffre que la banque compare à votre revenu, pas ce que vous paierez réellement."
-            />
+            {{ 'bank.annualCost' | translate }}
+            <app-info-tip [text]="'bank.annualCostHint' | translate" />
           </dt>
-          <dd>{{ formatCurrency(result.annualTheoreticalCost) }} / an</dd>
+          <dd>
+            {{ formatCurrency(result.annualTheoreticalCost) }} {{ 'units.perYear' | translate }}
+          </dd>
         </dl>
         <ul class="checks">
           @for (check of result.checks; track check.code) {
@@ -299,10 +298,10 @@
               <li [class.ok]="check.passed">
                 <span class="mark">{{ check.passed ? '✓' : '✗' }}</span>
                 <span class="text">
-                  {{ checkLabels[check.code] }}
+                  {{ checkLabels[check.code] | translate }}
                   <small>
                     {{ formatCheckValue(check.code, check.actual) }}
-                    ({{ check.code === 'INCOME_RATIO' ? 'max.' : 'min.' }}
+                    ({{ (check.code === 'INCOME_RATIO' ? 'bank.max' : 'bank.min') | translate }}
                     {{ formatCheckValue(check.code, check.required) }})
                   </small>
                 </span>
@@ -314,7 +313,7 @@
     </section>
 
     <section class="card rules">
-      <h2>Comment la banque décide</h2>
+      <h2>{{ 'rules.title' | translate }}</h2>
       <ul>
         @for (rule of bankRuleExplanations(); track rule.title) {
           <li>
@@ -323,7 +322,9 @@
               <strong>{{ rule.title }}</strong>
               <span class="rule-text">{{ rule.text }}</span>
               @if (rule.sourceUrl) {
-                <a [href]="rule.sourceUrl" target="_blank" rel="noopener">source officielle</a>
+                <a [href]="rule.sourceUrl" target="_blank" rel="noopener">{{
+                  'rules.officialSource' | translate
+                }}</a>
               }
             </span>
           </li>
@@ -331,9 +332,6 @@
       </ul>
     </section>
 
-    <p class="disclaimer">
-      Estimation indicative basée sur les règles officielles citées, sans valeur de conseil
-      financier. Chaque banque applique ses propres critères.
-    </p>
+    <p class="disclaimer">{{ 'disclaimer' | translate }}</p>
   </aside>
 </div>

@@ -1,0 +1,185 @@
+import { Translations } from './translations';
+
+export const de: Translations = {
+  meta: {
+    title: 'Mieten oder kaufen? – Schweiz',
+  },
+  header: {
+    eyebrow: 'Schweiz · Kanton Waadt',
+    title: 'Mieten oder kaufen?',
+    lead: 'Vergleichen Sie, was aus Ihrem Geld wird, wenn Sie Mieter bleiben und Ihr Erspartes anlegen, oder wenn Sie Wohneigentum kaufen. Kaufnebenkosten und Regeln der Schweizer Banken inbegriffen.',
+  },
+  language: {
+    label: 'Sprache',
+  },
+  theme: {
+    toLight: 'Zum hellen Modus wechseln',
+    toDark: 'Zum dunklen Modus wechseln',
+    light: '☀ Heller Modus',
+    dark: '☾ Dunkler Modus',
+  },
+  status: {
+    server: 'Server: {status}',
+    checking: 'wird geprüft…',
+    up: 'verfügbar',
+    down: 'nicht verfügbar',
+  },
+  units: {
+    perYear: '/ Jahr',
+    years: 'Jahre',
+    percentPerYear: '% pro Jahr',
+  },
+  situation: {
+    title: 'Ihre Situation',
+    ownFundsLabel: 'Ihr verfügbares Erspartes (Eigenmittel)',
+    ownFundsHint:
+      'Das Geld, das Sie in den Kauf stecken würden: Erspartes, Wertschriften, Schenkung, Säule 3a… Wenn Sie Mieter bleiben, wird dieses Geld angelegt.',
+    incomeLabel: 'Brutto-Jahreseinkommen des Haushalts',
+    incomeHint:
+      'Die Summe der Löhne vor Steuern und Sozialabgaben, pro Jahr, aller Personen, die kaufen.',
+    pillar2Toggle: 'Ich verwende einen Teil meiner 2. Säule (Pensionskasse)',
+    pillar2Hint:
+      'Sie können Geld aus Ihrer Pensionskasse beziehen, um Ihr selbst bewohntes Eigentum zu kaufen, aber ein Teil der Eigenmittel muss aus anderen Ersparnissen stammen.',
+    pillar2Label: 'Davon 2. Säule',
+    rentLabel: 'Monatsmiete einer vergleichbaren Wohnung',
+    rentHint:
+      'Die Miete einer Wohnung, die der gekauften ähnlich ist (gleiche Grösse, gleiche Region). Wenn das gekaufte Objekt Ihrer jetzigen Wohnung ähnelt, geben Sie Ihre aktuelle Miete an.',
+  },
+  home: {
+    title: 'Die Immobilie',
+    priceLabel: 'Kaufpreis',
+    surfaceLabel: 'Wohnfläche',
+    surfacePlaceholder: 'z. B. 100',
+    estimate: 'Preis und Miete schätzen',
+    estimateWarning:
+      'Private Schätzung: kantonaler Durchschnitt für eine Wohnung ({pricePerM2} pro m² beim Kauf, {rentPerM2} pro m² und Monat zur Miete). Die Preise schwanken stark je nach Gemeinde und Zustand des Objekts.',
+    priceSource: 'Quelle Preis',
+    rentSource: 'Quelle Miete',
+    openSurfaceHelper: 'Ich kenne den Preis nicht: anhand der Wohnfläche schätzen',
+  },
+  costs: {
+    title: 'Kaufnebenkosten',
+    hint: 'Einmalig zusätzlich zum Preis aus Ihren Eigenmitteln zu bezahlen: Die Bank finanziert sie nicht. Die offiziellen Sätze werden automatisch angewendet. Deaktivieren Sie, was Sie nicht betrifft.',
+    source: 'Quelle',
+    quotePlaceholder: 'Betrag der Offerte',
+    quoteAriaLabel: 'Betrag der Notarofferte in Franken',
+    officialTariff: 'Offizieller Tarif',
+    haveQuote: 'Ich habe eine Offerte',
+    basisPrice: 'des Preises',
+    basisMortgage: 'des geliehenen Betrags',
+    basisNotaryTariff: 'offizieller Waadtländer Tarif',
+    transferTaxCantonalLabel: 'Steuer auf den Kauf – Kanton',
+    transferTaxCantonalHint:
+      'Einmalige Steuer an den Kanton, wenn eine Liegenschaft den Eigentümer wechselt (Handänderungssteuer).',
+    transferTaxCommunalLabel: 'Steuer auf den Kauf – Gemeinde',
+    transferTaxCommunalHint:
+      'Anteil derselben Steuer, der an die Gemeinde geht. Jede Gemeinde legt ihren Satz fest, höchstens die Hälfte der kantonalen Steuer. Der angezeigte Satz ist dieses Maximum, das fast alle Waadtländer Gemeinden anwenden.',
+    landRegistryLabel: 'Eintragung als Eigentümer',
+    landRegistryHint:
+      'Amtliche Gebühren für die Eintragung Ihres Namens im Grundbuch, dem öffentlichen Register, das zeigt, wem welche Liegenschaft gehört.',
+    mortgageNoteLabel: 'Sicherheit für die Bank',
+    mortgageNoteHint:
+      'Kosten für die Errichtung des Schuldbriefs, des Dokuments, mit dem die Immobilie der Bank als Sicherheit dient. Oft unnötig, wenn Sie den Schuldbrief des Verkäufers übernehmen: dann deaktivieren.',
+    notaryLabel: 'Notar',
+    notaryHint:
+      'Der Notar verfasst den Kaufvertrag und lässt ihn unterzeichnen. Betrag gemäss offiziellem Waadtländer Notariatstarif (inkl. MWST) für einen einfachen Kauf. Auslagen und Vorbereitungsarbeiten sind nicht enthalten: Verlangen Sie eine Offerte.',
+  },
+  assumptions: {
+    title: 'Annahmen',
+    hint: 'Vorgeschlagene Werte aus öffentlichen Quellen. Ändern Sie sie, um andere Szenarien zu testen.',
+    horizonLabel: 'Vergleichsdauer',
+    renterInvestments: 'Anlagen des Mieters',
+    suggestedValue: 'Vorgeschlagener Wert: {value} %.',
+    privateEstimate: 'private Schätzung',
+    source: 'Quelle',
+    resetTo: 'Zurück zu {value} %',
+    mortgageInterestLabel: 'Hypothekarzins',
+    mortgageInterestHint:
+      'Der effektive Zinssatz Ihrer Hypothek, jedes Jahr auf den geliehenen Betrag bezahlt.',
+    homeGrowthLabel: 'Anstieg der Immobilienpreise',
+    homeGrowthHint: 'Um wie viel der Wert der Immobilie im Durchschnitt jedes Jahr steigt.',
+    homeGrowthNote:
+      'Die Preise schwanken je nach Periode stark und können mehrere Jahre in Folge sinken: Testen Sie für ein vorsichtiges Szenario einen geringeren Anstieg oder sogar einen Rückgang.',
+    rentGrowthLabel: 'Anstieg der Mieten',
+    rentGrowthHint: 'Um wie viel die Miete im Durchschnitt jedes Jahr steigt.',
+    etfReturnLabel: 'Rendite der Anlagen (ETF)',
+    pillar2InterestLabel: 'Verzinsung der 2. Säule',
+    pillar2InterestHint:
+      'Wenn Sie mieten, bleibt das Geld der 2. Säule in Ihrer Pensionskasse und wird mindestens zu diesem Satz verzinst.',
+    maintenanceLabel: 'Unterhalt der Immobilie',
+    maintenanceHint:
+      'Reparaturen, Renovationen, Gebäudeversicherung… jedes Jahr vom Eigentümer bezahlt. Ein älteres oder renovationsbedürftiges Objekt verlangt oft mehr. Der Mieter hat diese Kosten nicht: Sie sind in der Miete enthalten.',
+    msciWorldLabel: 'MSCI World (weltweite Aktien)',
+    msciWorldHint:
+      'Historische durchschnittliche Jahresrendite seit 1994: MSCI World Index in Franken, Dividenden reinvestiert, vor Fondskosten und Steuern. MSCI veröffentlicht sie zum Vergleich im Factsheet «MSCI World ex Switzerland (CHF)», Zeile «MSCI World». Die einzelnen Jahre schwanken stark um diesen Durchschnitt.',
+    sp500Label: 'S&P 500 (US-Aktien)',
+    sp500Hint:
+      'Historische durchschnittliche Jahresrendite seit 1994, berechnet aus den von Robert Shiller veröffentlichten Kursen und Dividenden des S&P 500, zum Kurs der SNB in Franken umgerechnet. Bruttodividenden: etwas günstiger als der MSCI World (netto). Nur US-Unternehmen, mit Dollarrisiko. Die einzelnen Jahre schwanken stark um diesen Durchschnitt.',
+  },
+  comparison: {
+    title: 'Mieten oder kaufen?',
+    rentWins: 'Mieten bleibt über {years} Jahre günstiger',
+    rentWinsDetail: 'Nach {years} Jahren bleibt mit Mieten und Anlegen rund {amount} mehr.',
+    buyWinsFromStart: 'Kaufen ist von Anfang an günstiger',
+    buyWinsAfter: 'Kaufen wird nach {years} Jahren günstiger',
+    buyWinsDetail: 'Nach {years} Jahren bleibt mit Kaufen rund {amount} mehr.',
+    unaffordableWarning:
+      'Achtung: Mit diesen Beträgen würde die Bank die Finanzierung des Kaufs wahrscheinlich ablehnen (siehe unten).',
+    chartExplanation:
+      'Nettovermögen pro Jahr. Kaufen: Wert der Immobilie minus Hypothek. Mieten: Anlagen und 2. Säule; jedes Jahr legt der Mieter an, was das Eigentum mehr gekostet hätte, oder greift auf seine Anlagen zurück, wenn seine Miete mehr kostet. Schätzung ohne Steuern. Annahmen anpassbar.',
+    calculationError: 'Berechnung nicht möglich: Prüfen Sie die eingegebenen Beträge und Sätze.',
+    parametersError: 'Die Parameter des Kantons konnten nicht geladen werden.',
+  },
+  chart: {
+    ariaLabel: 'Vermögen im Lauf der Jahre',
+    buy: 'Kaufen',
+    rent: 'Mieten und anlegen',
+    years: 'Jahre',
+    yearTooltip: 'Jahr {year}',
+    seriesTooltip: '{series}: {amount}',
+  },
+  bank: {
+    title: 'Was die Bank sagen würde',
+    accepts: 'Die Bank dürfte zustimmen',
+    refuses: 'Die Bank würde wahrscheinlich ablehnen',
+    totalCosts: 'Zu bezahlende Kaufnebenkosten',
+    mortgage: 'Geliehener Betrag',
+    mortgageHint:
+      'Die Hypothek: der Preis minus das, was von Ihren Eigenmitteln nach Bezahlung der Kaufnebenkosten übrig bleibt.',
+    amortization: 'Pflichtamortisation',
+    amortizationHint:
+      'Betrag, der in den ersten 15 Jahren jedes Jahr zurückzuzahlen ist (Amortisation).',
+    annualCost: 'Jährliche Kosten gemäss Bank',
+    annualCostHint:
+      'Zinsen zum kalkulatorischen Zinssatz + Unterhalt + Amortisation. Diese Zahl vergleicht die Bank mit Ihrem Einkommen, nicht das, was Sie tatsächlich bezahlen.',
+    max: 'max.',
+    min: 'min.',
+    checkOwnFunds: 'Ihre Eigenmittel decken das Minimum und die Kosten',
+    checkHardEquity: 'Genug Eigenmittel ausserhalb der 2. Säule',
+    checkIncomeRatio: 'Die jährlichen Kosten bleiben tragbar',
+  },
+  rules: {
+    title: 'Wie die Bank entscheidet',
+    officialSource: 'offizielle Quelle',
+    minOwnFundsTitle: 'Mindesteigenmittel',
+    minOwnFundsText:
+      'Sie bringen mindestens {rate} des Preises mit eigenem Geld auf, zuzüglich aller Kaufnebenkosten.',
+    hardEquityTitle: 'Eigenmittel ausserhalb der 2. Säule',
+    hardEquityText:
+      'Mindestens {rate} des Preises muss aus Ihren Ersparnissen stammen, nicht aus Ihrer Pensionskasse.',
+    notionalRateTitle: 'Kalkulatorischer Zinssatz',
+    notionalRateText:
+      'Auch wenn die aktuellen Zinsen tiefer sind, prüft die Bank, ob Sie bei einem Zinssatz von {rate} zahlen könnten, falls die Zinsen wieder steigen.',
+    maxIncomeRatioTitle: 'Maximaler Anteil am Einkommen',
+    maxIncomeRatioText:
+      'Die von der Bank berechneten jährlichen Kosten (Zinsen zum kalkulatorischen Zinssatz, Unterhalt und Amortisation) dürfen {rate} Ihres Bruttoeinkommens nicht übersteigen.',
+    amortizationTitle: 'Pflichtamortisation',
+    amortizationValue: '{years} Jahre',
+    amortizationText:
+      'Innerhalb von {years} Jahren zahlen Sie das Darlehen zurück, bis es höchstens noch {fraction} des Preises beträgt. Der Rest kann unbefristet geliehen bleiben.',
+    twoThirds: 'zwei Drittel (2/3)',
+    half: 'die Hälfte',
+  },
+  disclaimer:
+    'Unverbindliche Schätzung auf Grundlage der zitierten offiziellen Regeln, keine Finanzberatung. Jede Bank wendet ihre eigenen Kriterien an.',
+};

@@ -1,20 +1,20 @@
 <main class="page">
   <header class="hero">
     <div class="topbar">
-      <p class="eyebrow">Suisse · Canton de Vaud</p>
-      <app-theme-toggle />
+      <p class="eyebrow">{{ 'header.eyebrow' | translate }}</p>
+      <div class="controls">
+        <app-language-select />
+        <app-theme-toggle />
+      </div>
     </div>
-    <h1>Louer ou acheter ?</h1>
-    <p class="lead">
-      Comparez ce que devient votre argent si vous restez locataire et placez votre épargne, ou si
-      vous achetez un logement. Frais d'achat et règles des banques suisses inclus.
-    </p>
+    <h1>{{ 'header.title' | translate }}</h1>
+    <p class="lead">{{ 'header.lead' | translate }}</p>
   </header>
 
   <app-purchase-form />
 
   <footer class="status">
     <span [class]="'dot ' + backendStatus()"></span>
-    Serveur : {{ statusLabels[backendStatus()] }}
+    {{ 'status.server' | translate: { status: (statusLabels[backendStatus()] | translate) } }}
   </footer>
 </main>

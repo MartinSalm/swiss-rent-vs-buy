@@ -1,0 +1,184 @@
+import { Translations } from './translations';
+
+export const en: Translations = {
+  meta: {
+    title: 'Rent or buy? – Switzerland',
+  },
+  header: {
+    eyebrow: 'Switzerland · Canton of Vaud',
+    title: 'Rent or buy?',
+    lead: 'Compare what happens to your money if you keep renting and invest your savings, or if you buy a home. Purchase costs and Swiss bank rules included.',
+  },
+  language: {
+    label: 'Language',
+  },
+  theme: {
+    toLight: 'Switch to light mode',
+    toDark: 'Switch to dark mode',
+    light: '☀ Light mode',
+    dark: '☾ Dark mode',
+  },
+  status: {
+    server: 'Server: {status}',
+    checking: 'checking…',
+    up: 'available',
+    down: 'unavailable',
+  },
+  units: {
+    perYear: '/ year',
+    years: 'years',
+    percentPerYear: '% per year',
+  },
+  situation: {
+    title: 'Your situation',
+    ownFundsLabel: 'Your available savings (own funds)',
+    ownFundsHint:
+      'The money you would put into the purchase: savings, securities, gifts, pillar 3a… If you keep renting, this is the money that gets invested.',
+    incomeLabel: 'Gross annual household income',
+    incomeHint:
+      'Total yearly salaries before taxes and social contributions, of everyone buying the home.',
+    pillar2Toggle: 'I use part of my pillar 2 (pension fund)',
+    pillar2Hint:
+      'You can withdraw money from your pension fund to buy your main home, but part of the down payment must come from other savings.',
+    pillar2Label: 'Of which pillar 2',
+    rentLabel: 'Monthly rent for a comparable home',
+    rentHint:
+      'The rent for a home similar to the one you would buy (same size, same area). If the home you buy is like yours, enter your current rent.',
+  },
+  home: {
+    title: 'The home',
+    priceLabel: 'Home price',
+    surfaceLabel: 'Living area',
+    surfacePlaceholder: 'e.g. 100',
+    estimate: 'Estimate price and rent',
+    estimateWarning:
+      'Private estimate: cantonal average for an apartment ({pricePerM2} per m² to buy, {rentPerM2} per m² per month to rent). Prices vary widely by municipality and condition of the property.',
+    priceSource: 'price source',
+    rentSource: 'rent source',
+    openSurfaceHelper: "I don't know the price: estimate from the living area",
+  },
+  costs: {
+    title: 'Purchase costs',
+    hint: "Paid once, on top of the price, out of your own funds: the bank doesn't finance them. Official rates apply automatically. Untick what doesn't apply to you.",
+    source: 'source',
+    quotePlaceholder: 'Quote amount',
+    quoteAriaLabel: "Notary's quote in francs",
+    officialTariff: 'Official tariff',
+    haveQuote: 'I have a quote',
+    basisPrice: 'of the price',
+    basisMortgage: 'of the amount borrowed',
+    basisNotaryTariff: 'official Vaud tariff',
+    transferTaxCantonalLabel: 'Purchase tax – canton',
+    transferTaxCantonalHint:
+      'A one-off tax paid to the canton when a property changes owner (property transfer tax).',
+    transferTaxCommunalLabel: 'Purchase tax – municipality',
+    transferTaxCommunalHint:
+      "The municipality's share of the same tax. Each municipality sets its own rate, at most half of the cantonal tax. The rate shown is that maximum, applied by almost every municipality in Vaud.",
+    landRegistryLabel: 'Registration as owner',
+    landRegistryHint:
+      'Official fees to register your name in the land register, the public record of who owns each property.',
+    mortgageNoteLabel: 'Security for the bank',
+    mortgageNoteHint:
+      "Fees to create the mortgage note, the document that pledges the home to the bank as security. Often unnecessary if you take over the seller's: untick it then.",
+    notaryLabel: 'Notary',
+    notaryHint:
+      'The notary drafts the deed of sale and has it signed. Amount based on the official Vaud notary tariff (VAT included), for a simple sale. Expenses and preparation work are not included: ask for a quote.',
+  },
+  assumptions: {
+    title: 'Assumptions',
+    hint: 'Values suggested from public sources. Change them to test other scenarios.',
+    horizonLabel: 'Comparison period',
+    renterInvestments: "Renter's investments",
+    suggestedValue: 'Suggested value: {value} %.',
+    privateEstimate: 'private estimate',
+    source: 'source',
+    resetTo: 'Back to {value} %',
+    mortgageInterestLabel: 'Mortgage rate',
+    mortgageInterestHint:
+      'The actual interest rate of your mortgage, paid every year on the amount borrowed.',
+    homeGrowthLabel: 'Home price growth',
+    homeGrowthHint: 'How much the value of the home rises on average each year.',
+    homeGrowthNote:
+      'Prices vary widely over time and can fall several years in a row: try a lower rise, or even a fall, for a cautious scenario.',
+    rentGrowthLabel: 'Rent growth',
+    rentGrowthHint: 'How much the rent rises on average each year.',
+    etfReturnLabel: 'Investment return (ETF)',
+    pillar2InterestLabel: 'Pillar 2 interest',
+    pillar2InterestHint:
+      'If you rent, your pillar 2 money stays in your pension fund and earns at least this rate.',
+    maintenanceLabel: 'Home maintenance',
+    maintenanceHint:
+      "Repairs, renovations, building insurance… paid every year by the owner. An older property or one needing renovation often costs more. Renters don't have these costs: they are included in the rent.",
+    msciWorldLabel: 'MSCI World (global equities)',
+    msciWorldHint:
+      'Historical average annual return since 1994: MSCI World index in francs, dividends reinvested, before fund fees and taxes. MSCI publishes it for comparison on the "MSCI World ex Switzerland (CHF)" factsheet, "MSCI World" row. Actual years vary widely around this average.',
+    sp500Label: 'S&P 500 (US equities)',
+    sp500Hint:
+      'Historical average annual return since 1994, calculated from S&P 500 prices and dividends published by Robert Shiller, converted to francs at the SNB exchange rate. Gross dividends: slightly more favourable than the MSCI World (net). US companies only, with dollar risk. Actual years vary widely around this average.',
+  },
+  comparison: {
+    title: 'Rent or buy?',
+    rentWins: 'Renting stays better over {years} years',
+    rentWinsDetail: 'After {years} years, renting and investing leaves about {amount} more.',
+    buyWinsFromStart: 'Buying is better from the start',
+    buyWinsAfter: 'Buying becomes better after {years} years',
+    buyWinsDetail: 'After {years} years, buying leaves about {amount} more.',
+    unaffordableWarning:
+      'Warning: with these amounts, the bank would probably refuse to finance the purchase (see below).',
+    chartExplanation:
+      'Net worth each year. Buying: home value minus the mortgage. Renting: investments and pillar 2; each year, the renter invests what owning would have cost on top, or draws on the investments if the rent costs more. Estimate without taxes. Assumptions can be changed.',
+    calculationError: 'Calculation failed: check the amounts and rates entered.',
+    parametersError: 'Could not load the canton parameters.',
+  },
+  chart: {
+    ariaLabel: 'Net worth over the years',
+    buy: 'Buy',
+    rent: 'Rent and invest',
+    years: 'Years',
+    yearTooltip: 'Year {year}',
+    seriesTooltip: '{series}: {amount}',
+  },
+  bank: {
+    title: 'What the bank would say',
+    accepts: 'The bank should accept',
+    refuses: 'The bank would probably refuse',
+    totalCosts: 'Purchase costs to pay',
+    mortgage: 'Amount borrowed',
+    mortgageHint:
+      'The mortgage: the price minus what is left of your own funds once purchase costs are paid.',
+    amortization: 'Mandatory repayment',
+    amortizationHint: 'Amount to repay each year during the first 15 years (amortization).',
+    annualCost: 'Annual cost according to the bank',
+    annualCostHint:
+      'Interest at the stress-test rate + maintenance + repayment. This is the figure the bank compares with your income, not what you will actually pay.',
+    max: 'max.',
+    min: 'min.',
+    checkOwnFunds: 'Your own funds cover the minimum and the costs',
+    checkHardEquity: 'Enough own funds outside pillar 2',
+    checkIncomeRatio: 'The annual cost stays affordable',
+  },
+  rules: {
+    title: 'How the bank decides',
+    officialSource: 'official source',
+    minOwnFundsTitle: 'Minimum own funds',
+    minOwnFundsText:
+      'You put in at least {rate} of the price with your own money, plus all purchase costs.',
+    hardEquityTitle: 'Own funds outside pillar 2',
+    hardEquityText:
+      'At least {rate} of the price must come from your savings, not from your pension fund.',
+    notionalRateTitle: 'Stress-test rate',
+    notionalRateText:
+      'Even if current rates are lower, the bank checks that you could pay at a rate of {rate}, in case rates go back up.',
+    maxIncomeRatioTitle: 'Maximum share of income',
+    maxIncomeRatioText:
+      'The annual cost calculated by the bank (interest at the stress-test rate, maintenance and repayment) must not exceed {rate} of your gross income.',
+    amortizationTitle: 'Mandatory repayment',
+    amortizationValue: '{years} years',
+    amortizationText:
+      'Within {years} years, you repay the loan until it no longer exceeds {fraction} of the price. The rest can stay borrowed with no time limit.',
+    twoThirds: 'two thirds (2/3)',
+    half: 'half',
+  },
+  disclaimer:
+    'Indicative estimate based on the official rules cited, not financial advice. Each bank applies its own criteria.',
+};

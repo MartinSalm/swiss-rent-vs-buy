@@ -15,6 +15,11 @@
   gap: 12px;
 }
 
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
 .eyebrow {
   color: var(--swiss);
   font-weight: 600;
