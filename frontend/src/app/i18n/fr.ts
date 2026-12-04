@@ -1,0 +1,183 @@
+export const fr = {
+  meta: {
+    title: 'Louer ou acheter ? – Suisse',
+  },
+  header: {
+    eyebrow: 'Suisse · Canton de Vaud',
+    title: 'Louer ou acheter ?',
+    lead: "Comparez ce que devient votre argent si vous restez locataire et placez votre épargne, ou si vous achetez un logement. Frais d'achat et règles des banques suisses inclus.",
+  },
+  language: {
+    label: 'Langue',
+  },
+  theme: {
+    toLight: 'Passer en mode clair',
+    toDark: 'Passer en mode sombre',
+    light: '☀ Mode clair',
+    dark: '☾ Mode sombre',
+  },
+  status: {
+    server: 'Serveur : {status}',
+    checking: 'vérification…',
+    up: 'disponible',
+    down: 'indisponible',
+  },
+  units: {
+    perYear: '/ an',
+    years: 'ans',
+    percentPerYear: '% par an',
+  },
+  situation: {
+    title: 'Votre situation',
+    ownFundsLabel: 'Votre épargne disponible (fonds propres)',
+    ownFundsHint:
+      "L'argent que vous mettriez dans l'achat : épargne, titres, donation, 3e pilier… Si vous restez locataire, c'est cet argent qui est placé.",
+    incomeLabel: 'Revenu brut annuel du ménage',
+    incomeHint:
+      'Le total des salaires avant impôts et charges sociales, par an, de toutes les personnes qui achètent.',
+    pillar2Toggle: "J'utilise une partie de mon 2e pilier (caisse de pension)",
+    pillar2Hint:
+      "Vous pouvez retirer de l'argent de votre caisse de pension pour acheter votre logement principal, mais une partie de l'apport doit venir d'autres économies.",
+    pillar2Label: 'Dont 2e pilier',
+    rentLabel: "Loyer mensuel d'un logement comparable",
+    rentHint:
+      "Le loyer d'un logement semblable à celui que vous achèteriez (même taille, même région). Si le logement acheté ressemble au vôtre, indiquez votre loyer actuel.",
+  },
+  home: {
+    title: 'Le logement',
+    priceLabel: 'Prix du logement',
+    surfaceLabel: 'Surface habitable',
+    surfacePlaceholder: 'ex. 100',
+    estimate: 'Estimer le prix et le loyer',
+    estimateWarning:
+      "Estimation privée : moyenne cantonale pour un appartement ({pricePerM2} le m² à l'achat, {rentPerM2} le m² par mois en location). Les prix varient fortement selon la commune et l'état du bien.",
+    priceSource: 'source prix',
+    rentSource: 'source loyer',
+    openSurfaceHelper: 'Je ne connais pas le prix : estimer à partir de la surface',
+  },
+  costs: {
+    title: "Frais d'achat",
+    hint: "Payés une seule fois, en plus du prix, avec votre apport : la banque ne les finance pas. Les taux officiels s'appliquent automatiquement. Décochez ce qui ne vous concerne pas.",
+    source: 'source',
+    quotePlaceholder: 'Montant du devis',
+    quoteAriaLabel: 'Montant du devis du notaire en francs',
+    officialTariff: 'Tarif officiel',
+    haveQuote: "J'ai un devis",
+    basisPrice: 'du prix',
+    basisMortgage: 'du montant emprunté',
+    basisNotaryTariff: 'tarif officiel vaudois',
+    transferTaxCantonalLabel: "Impôt sur l'achat – canton",
+    transferTaxCantonalHint:
+      'Taxe payée une seule fois au canton quand un bien change de propriétaire (appelée « droit de mutation »).',
+    transferTaxCommunalLabel: "Impôt sur l'achat – commune",
+    transferTaxCommunalHint:
+      "Part du même impôt qui revient à la commune. Chaque commune fixe son taux, au maximum la moitié de l'impôt cantonal. Le taux affiché est ce maximum, appliqué par presque toutes les communes vaudoises.",
+    landRegistryLabel: 'Inscription comme propriétaire',
+    landRegistryHint:
+      'Frais officiels pour inscrire votre nom au registre foncier, le registre public qui indique à qui appartient chaque bien.',
+    mortgageNoteLabel: 'Garantie pour la banque',
+    mortgageNoteHint:
+      'Frais pour créer la « cédule hypothécaire », le document qui donne le logement en garantie à la banque. Souvent inutile si vous reprenez celle du vendeur : décochez alors.',
+    notaryLabel: 'Notaire',
+    notaryHint:
+      "Le notaire rédige et fait signer l'acte de vente. Montant calculé selon le tarif officiel des notaires vaudois (TVA comprise), pour une vente simple. Les débours et le travail de préparation ne sont pas inclus : demandez un devis.",
+  },
+  assumptions: {
+    title: 'Hypothèses',
+    hint: "Valeurs proposées à partir de sources publiques. Modifiez-les pour tester d'autres scénarios.",
+    horizonLabel: 'Durée de la comparaison',
+    renterInvestments: 'Placements du locataire',
+    suggestedValue: 'Valeur proposée : {value} %.',
+    privateEstimate: 'estimation privée',
+    source: 'source',
+    resetTo: 'Revenir à {value} %',
+    mortgageInterestLabel: 'Taux hypothécaire',
+    mortgageInterestHint:
+      "Le taux d'intérêt réel de votre hypothèque, payé chaque année sur le montant emprunté.",
+    homeGrowthLabel: 'Hausse des prix des logements',
+    homeGrowthHint: 'De combien la valeur du logement augmente en moyenne chaque année.',
+    homeGrowthNote:
+      'Les prix varient fortement selon les périodes et peuvent baisser plusieurs années de suite : testez une hausse plus faible, voire une baisse, pour un scénario prudent.',
+    rentGrowthLabel: 'Hausse des loyers',
+    rentGrowthHint: 'De combien le loyer augmente en moyenne chaque année.',
+    etfReturnLabel: 'Rendement des placements (ETF)',
+    pillar2InterestLabel: 'Intérêt du 2e pilier',
+    pillar2InterestHint:
+      "Si vous louez, l'argent du 2e pilier reste dans votre caisse de pension et rapporte au moins ce taux.",
+    maintenanceLabel: 'Entretien du logement',
+    maintenanceHint:
+      "Réparations, rénovations, assurance du bâtiment… payés chaque année par le propriétaire. Un bien ancien ou à rénover demande souvent davantage. Le locataire n'a pas ces frais : ils sont compris dans le loyer.",
+    msciWorldLabel: 'MSCI World (actions mondiales)',
+    msciWorldHint:
+      'Rendement annuel moyen historique depuis 1994 : indice MSCI World en francs, dividendes réinvestis, avant frais du fonds et impôts. MSCI le publie en comparaison sur la fiche « MSCI World ex Switzerland (CHF) », ligne « MSCI World ». Les années réelles varient fortement autour de cette moyenne.',
+    sp500Label: 'S&P 500 (actions américaines)',
+    sp500Hint:
+      'Rendement annuel moyen historique depuis 1994, calculé à partir des cours et dividendes du S&P 500 publiés par Robert Shiller, convertis en francs au cours de la BNS. Dividendes bruts : un peu plus favorable que le MSCI World (net). Uniquement des entreprises américaines, avec le risque du dollar. Les années réelles varient fortement autour de cette moyenne.',
+  },
+  comparison: {
+    title: 'Louer ou acheter ?',
+    rentWins: 'Louer reste plus avantageux sur {years} ans',
+    rentWinsDetail: 'Après {years} ans, louer et placer laisse environ {amount} de plus.',
+    buyWinsFromStart: 'Acheter est plus avantageux dès le départ',
+    buyWinsAfter: 'Acheter devient plus avantageux après {years} ans',
+    buyWinsDetail: 'Après {years} ans, acheter laisse environ {amount} de plus.',
+    unaffordableWarning:
+      "Attention : avec ces montants, la banque refuserait probablement de financer l'achat (voir ci-dessous).",
+    chartExplanation:
+      "Patrimoine net chaque année. Acheter : valeur du logement moins l'hypothèque. Louer : placements et 2e pilier ; chaque année, le locataire place ce que la propriété aurait coûté en plus, ou puise dans ses placements si son loyer coûte davantage. Estimation sans impôts. Hypothèses modifiables.",
+    calculationError: 'Calcul impossible : vérifiez les montants et les taux saisis.',
+    parametersError: 'Impossible de charger les paramètres du canton.',
+  },
+  chart: {
+    ariaLabel: 'Patrimoine au fil des années',
+    buy: 'Acheter',
+    rent: 'Louer et placer',
+    years: 'Années',
+    yearTooltip: 'Année {year}',
+    seriesTooltip: '{series} : {amount}',
+  },
+  bank: {
+    title: 'Ce que dirait la banque',
+    accepts: 'La banque devrait accepter',
+    refuses: 'La banque refuserait probablement',
+    totalCosts: "Frais d'achat à payer",
+    mortgage: 'Montant emprunté',
+    mortgageHint:
+      "L'hypothèque : le prix moins ce qui reste de votre apport une fois les frais d'achat payés.",
+    amortization: 'Remboursement obligatoire',
+    amortizationHint:
+      'Montant à rembourser chaque année pendant les 15 premières années (amortissement).',
+    annualCost: 'Coût annuel selon la banque',
+    annualCostHint:
+      "Intérêts au taux de sécurité + entretien + remboursement. C'est le chiffre que la banque compare à votre revenu, pas ce que vous paierez réellement.",
+    max: 'max.',
+    min: 'min.',
+    checkOwnFunds: 'Votre apport couvre le minimum et les frais',
+    checkHardEquity: 'Assez d’apport hors 2e pilier',
+    checkIncomeRatio: 'Le coût annuel reste supportable',
+  },
+  rules: {
+    title: 'Comment la banque décide',
+    officialSource: 'source officielle',
+    minOwnFundsTitle: 'Apport minimum',
+    minOwnFundsText:
+      "Vous apportez au moins {rate} du prix avec votre propre argent, plus tous les frais d'achat.",
+    hardEquityTitle: 'Apport hors 2e pilier',
+    hardEquityText:
+      'Au moins {rate} du prix doit venir de votre épargne, pas de votre caisse de pension.',
+    notionalRateTitle: 'Taux de sécurité',
+    notionalRateText:
+      'Même si les taux actuels sont plus bas, la banque vérifie que vous pourriez payer avec un taux de {rate}, au cas où ils remonteraient.',
+    maxIncomeRatioTitle: 'Part maximale du revenu',
+    maxIncomeRatioText:
+      'Le coût annuel calculé par la banque (intérêts au taux de sécurité, entretien et remboursement) ne doit pas dépasser {rate} de votre revenu brut.',
+    amortizationTitle: 'Remboursement obligatoire',
+    amortizationValue: '{years} ans',
+    amortizationText:
+      "En {years} ans, vous remboursez l'emprunt jusqu'à ce qu'il ne dépasse plus {fraction} du prix. Le reste peut rester emprunté sans limite de durée.",
+    twoThirds: 'deux tiers (2/3)',
+    half: 'la moitié',
+  },
+  disclaimer:
+    'Estimation indicative basée sur les règles officielles citées, sans valeur de conseil financier. Chaque banque applique ses propres critères.',
+};

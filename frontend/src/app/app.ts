@@ -2,12 +2,15 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PurchaseForm } from './purchase/purchase-form';
 import { ThemeToggle } from './theme-toggle';
+import { TranslationKey } from './i18n/translations';
+import { LanguageSelect } from './i18n/language-select';
+import { TranslatePipe } from './i18n/translate.pipe';
 
 type BackendStatus = 'checking' | 'up' | 'down';
 
 @Component({
   selector: 'app-root',
-  imports: [PurchaseForm, ThemeToggle],
+  imports: [PurchaseForm, ThemeToggle, LanguageSelect, TranslatePipe],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
@@ -15,10 +18,10 @@ export class App implements OnInit {
   private readonly http = inject(HttpClient);
 
   protected readonly backendStatus = signal<BackendStatus>('checking');
-  protected readonly statusLabels: Record<BackendStatus, string> = {
-    checking: 'vérification…',
-    up: 'disponible',
-    down: 'indisponible',
+  protected readonly statusLabels: Record<BackendStatus, TranslationKey> = {
+    checking: 'status.checking',
+    up: 'status.up',
+    down: 'status.down',
   };
 
   ngOnInit(): void {

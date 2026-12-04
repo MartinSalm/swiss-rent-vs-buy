@@ -22,6 +22,9 @@ import {
 import { ComparisonChart } from './comparison-chart';
 import { AmountSlider } from './amount-slider';
 import { InfoTip } from './info-tip';
+import { TranslatePipe } from '../i18n/translate.pipe';
+import { TranslationService } from '../i18n/translation.service';
+import { TranslationKey } from '../i18n/translations';
 
 const CANTON_CODE = 'VD';
 const ANALYSIS_DEBOUNCE_MS = 300;
@@ -55,12 +58,13 @@ interface BankRuleExplanation {
 
 @Component({
   selector: 'app-purchase-form',
-  imports: [AmountSlider, InfoTip, ComparisonChart],
+  imports: [AmountSlider, InfoTip, ComparisonChart, TranslatePipe],
   templateUrl: './purchase-form.html',
   styleUrl: './purchase-form.scss',
 })
 export class PurchaseForm implements OnInit {
   private readonly purchaseApi = inject(PurchaseApi);
+  private readonly translation = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly inputChanges = new Subject<ComparisonInput>();
   private readonly parametersByCode = signal(new Map<string, Parameter>());
@@ -105,7 +109,7 @@ export class PurchaseForm implements OnInit {
   protected readonly costFactors = signal<CostFactorState[]>([]);
   protected readonly comparison = signal<ComparisonResponse | null>(null);
   protected readonly analysis = computed(() => this.comparison()?.purchase ?? null);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly errorMessage = signal<TranslationKey | null>(null);
   protected readonly loaded = signal(false);
 
   protected readonly surfaceEstimate = computed<SurfaceEstimate | null>(() => {
@@ -120,22 +124,25 @@ export class PurchaseForm implements OnInit {
       return null;
     }
     const lastYear = comparison.years[comparison.years.length - 1];
-    const difference = Math.abs(lastYear.buyerNetWorth - lastYear.renterNetWorth);
+    const difference = {
+      years: lastYear.year,
+      amount: this.formatCurrency(Math.abs(lastYear.buyerNetWorth - lastYear.renterNetWorth)),
+    };
     if (comparison.crossingYear === null) {
       return {
         buyWins: false,
-        title: `Louer reste plus avantageux sur ${lastYear.year} ans`,
-        detail: `Après ${lastYear.year} ans, louer et placer laisse environ ${this.formatCurrency(difference)} de plus.`,
+        title: this.translation.translate('comparison.rentWins', { years: lastYear.year }),
+        detail: this.translation.translate('comparison.rentWinsDetail', difference),
       };
     }
     const title =
       comparison.crossingYear === 0
-        ? `Acheter est plus avantageux dès le départ`
-        : `Acheter devient plus avantageux après ${comparison.crossingYear} ans`;
+        ? this.translation.translate('comparison.buyWinsFromStart')
+        : this.translation.translate('comparison.buyWinsAfter', { years: comparison.crossingYear });
     return {
       buyWins: true,
       title,
-      detail: `Après ${lastYear.year} ans, acheter laisse environ ${this.formatCurrency(difference)} de plus.`,
+      detail: this.translation.translate('comparison.buyWinsDetail', difference),
     };
   });
 
@@ -156,45 +163,53 @@ export class PurchaseForm implements OnInit {
     ) {
       return [];
     }
+    const translate = this.translation.translate.bind(this.translation);
+    const percentOf = (parameter: Parameter): string => this.formatPercent(parameter.value);
     return [
       {
-        title: 'Apport minimum',
-        value: formatPercent(minOwnFunds.value),
-        text: `Vous apportez au moins ${formatPercent(minOwnFunds.value)} du prix avec votre propre argent, plus tous les frais d'achat.`,
+        title: translate('rules.minOwnFundsTitle'),
+        value: percentOf(minOwnFunds),
+        text: translate('rules.minOwnFundsText', { rate: percentOf(minOwnFunds) }),
         sourceUrl: minOwnFunds.sourceUrl,
       },
       {
-        title: 'Apport hors 2e pilier',
-        value: formatPercent(minHardEquity.value),
-        text: `Au moins ${formatPercent(minHardEquity.value)} du prix doit venir de votre épargne, pas de votre caisse de pension.`,
+        title: translate('rules.hardEquityTitle'),
+        value: percentOf(minHardEquity),
+        text: translate('rules.hardEquityText', { rate: percentOf(minHardEquity) }),
         sourceUrl: minHardEquity.sourceUrl,
       },
       {
-        title: 'Taux de sécurité',
-        value: formatPercent(notionalRate.value),
-        text: `Même si les taux actuels sont plus bas, la banque vérifie que vous pourriez payer avec un taux de ${formatPercent(notionalRate.value)}, au cas où ils remonteraient.`,
+        title: translate('rules.notionalRateTitle'),
+        value: percentOf(notionalRate),
+        text: translate('rules.notionalRateText', { rate: percentOf(notionalRate) }),
         sourceUrl: notionalRate.sourceUrl,
       },
       {
-        title: 'Part maximale du revenu',
-        value: formatPercent(maxIncomeRatio.value),
-        text: `Le coût annuel calculé par la banque (intérêts au taux de sécurité, entretien et remboursement) ne doit pas dépasser ${formatPercent(maxIncomeRatio.value)} de votre revenu brut.`,
+        title: translate('rules.maxIncomeRatioTitle'),
+        value: percentOf(maxIncomeRatio),
+        text: translate('rules.maxIncomeRatioText', { rate: percentOf(maxIncomeRatio) }),
         sourceUrl: maxIncomeRatio.sourceUrl,
       },
       {
-        title: 'Remboursement obligatoire',
-        value: `${amortizationYears.value} ans`,
-        text: `En ${amortizationYears.value} ans, vous remboursez l'emprunt jusqu'à ce qu'il ne dépasse plus ${formatFraction(amortizationTarget.value)} du prix. Le reste peut rester emprunté sans limite de durée.`,
+        title: translate('rules.amortizationTitle'),
+        value: translate('rules.amortizationValue', { years: amortizationYears.value }),
+        text: translate('rules.amortizationText', {
+          years: amortizationYears.value,
+          fraction: this.formatFraction(amortizationTarget.value),
+        }),
         sourceUrl: amortizationTarget.sourceUrl,
       },
     ];
   });
 
-  private readonly currencyFormat = new Intl.NumberFormat('fr-CH', {
-    style: 'currency',
-    currency: 'CHF',
-    maximumFractionDigits: 0,
-  });
+  private readonly currencyFormat = computed(
+    () =>
+      new Intl.NumberFormat(this.translation.locale(), {
+        style: 'currency',
+        currency: 'CHF',
+        maximumFractionDigits: 0,
+      }),
+  );
 
   constructor() {
     effect(() => {
@@ -212,9 +227,7 @@ export class PurchaseForm implements OnInit {
           this.purchaseApi.compare(input).pipe(
             catchError(() => {
               this.comparison.set(null);
-              this.errorMessage.set(
-                'Calcul impossible : vérifiez les montants et les taux saisis.',
-              );
+              this.errorMessage.set('comparison.calculationError');
               return EMPTY;
             }),
           ),
@@ -231,7 +244,7 @@ export class PurchaseForm implements OnInit {
         this.applyParameters(parameters);
         this.loaded.set(true);
       },
-      error: () => this.errorMessage.set('Impossible de charger les paramètres du canton.'),
+      error: () => this.errorMessage.set('comparison.parametersError'),
     });
   }
 
@@ -241,7 +254,9 @@ export class PurchaseForm implements OnInit {
 
   protected selectEtfIndex(code: string): void {
     this.etfIndexCode.set(code);
-    const etfAssumption = this.assumptions().find((assumption) => assumption.field === 'etfReturnRate');
+    const etfAssumption = this.assumptions().find(
+      (assumption) => assumption.field === 'etfReturnRate',
+    );
     if (etfAssumption) {
       this.setAssumption(etfAssumption.field, etfAssumption.defaultPercent);
     }
@@ -282,7 +297,9 @@ export class PurchaseForm implements OnInit {
 
   protected sourceUrlOf(factor: CostFactorState): string | null {
     if (factor.code === NOTARY_FEE_CODE) {
-      return this.analysis()?.costLines.find((line) => line.code === factor.code)?.sourceUrl ?? null;
+      return (
+        this.analysis()?.costLines.find((line) => line.code === factor.code)?.sourceUrl ?? null
+      );
     }
     return factor.sourceUrl;
   }
@@ -292,18 +309,36 @@ export class PurchaseForm implements OnInit {
   }
 
   protected formatCurrency(amount: number): string {
-    return this.currencyFormat.format(amount);
+    return this.currencyFormat().format(amount);
   }
 
   protected formatRate(percent: number | null): string {
     if (percent === null) {
       return '';
     }
-    return new Intl.NumberFormat('fr-CH', { maximumFractionDigits: 4 }).format(percent);
+    return new Intl.NumberFormat(this.translation.locale(), { maximumFractionDigits: 4 }).format(
+      percent,
+    );
   }
 
   protected formatCheckValue(code: string, value: number): string {
-    return code === 'INCOME_RATIO' ? formatPercent(value) : this.formatCurrency(value);
+    return code === 'INCOME_RATIO' ? this.formatPercent(value) : this.formatCurrency(value);
+  }
+
+  private formatPercent(fraction: number): string {
+    return new Intl.NumberFormat(this.translation.locale(), {
+      style: 'percent',
+      maximumFractionDigits: 1,
+    }).format(fraction);
+  }
+
+  private formatFraction(fraction: number): string {
+    const knownFractions: Record<string, TranslationKey> = {
+      '0.666667': 'rules.twoThirds',
+      '0.5': 'rules.half',
+    };
+    const fractionKey = knownFractions[fraction.toString()];
+    return fractionKey ? this.translation.translate(fractionKey) : this.formatPercent(fraction);
   }
 
   private updateCostFactor(code: string, changes: Partial<CostFactorState>): void {
@@ -394,18 +429,4 @@ function toFraction(percent: number | null): number | null {
     return null;
   }
   return Number((percent / 100).toFixed(PERCENT_PRECISION + 2));
-}
-
-function formatPercent(fraction: number): string {
-  return new Intl.NumberFormat('fr-CH', { style: 'percent', maximumFractionDigits: 1 }).format(
-    fraction,
-  );
-}
-
-function formatFraction(fraction: number): string {
-  const knownFractions: Record<string, string> = {
-    '0.666667': 'deux tiers (2/3)',
-    '0.5': 'la moitié',
-  };
-  return knownFractions[fraction.toString()] ?? formatPercent(fraction);
 }

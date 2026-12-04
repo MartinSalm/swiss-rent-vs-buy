@@ -1,5 +1,6 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { InfoTip } from './info-tip';
+import { TranslationService } from '../i18n/translation.service';
 
 @Component({
   selector: 'app-amount-slider',
@@ -46,6 +47,8 @@ import { InfoTip } from './info-tip';
   styleUrl: './amount-slider.scss',
 })
 export class AmountSlider {
+  private readonly translation = inject(TranslationService);
+
   readonly id = input.required<string>();
   readonly label = input.required<string>();
   readonly hint = input<string>();
@@ -59,7 +62,7 @@ export class AmountSlider {
   readonly value = model.required<number>();
 
   protected readonly displayValue = computed(() =>
-    new Intl.NumberFormat('fr-CH', {
+    new Intl.NumberFormat(this.translation.locale(), {
       minimumFractionDigits: this.decimals(),
       maximumFractionDigits: this.decimals(),
     }).format(this.value()),
@@ -75,7 +78,10 @@ export class AmountSlider {
   });
 
   protected onTyped(rawValue: string): void {
-    const normalized = rawValue.replace(/[\s’'’]/g, '').replace('−', '-').replace(',', '.');
+    const normalized = rawValue
+      .replace(/[\s’'’]/g, '')
+      .replace('−', '-')
+      .replace(',', '.');
     const typedNumber = Number(normalized);
     if (normalized === '' || Number.isNaN(typedNumber) || typedNumber < this.min()) {
       this.value.set(this.value());

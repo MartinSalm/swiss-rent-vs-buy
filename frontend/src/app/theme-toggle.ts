@@ -1,4 +1,5 @@
 import { Component, effect, signal } from '@angular/core';
+import { TranslatePipe } from './i18n/translate.pipe';
 
 type Theme = 'light' | 'dark';
 
@@ -6,13 +7,14 @@ const STORAGE_KEY = 'theme';
 
 @Component({
   selector: 'app-theme-toggle',
+  imports: [TranslatePipe],
   template: `
     <button
       type="button"
       (click)="toggle()"
-      [attr.aria-label]="theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
+      [attr.aria-label]="(theme() === 'dark' ? 'theme.toLight' : 'theme.toDark') | translate"
     >
-      {{ theme() === 'dark' ? '☀ Mode clair' : '☾ Mode sombre' }}
+      {{ (theme() === 'dark' ? 'theme.light' : 'theme.dark') | translate }}
     </button>
   `,
   styles: `
