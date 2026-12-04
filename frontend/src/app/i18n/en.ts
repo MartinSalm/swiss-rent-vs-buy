@@ -50,16 +50,20 @@ export const en: Translations = {
   },
   home: {
     title: 'The home',
+    communeLabel: 'Municipality',
+    communeHint:
+      'Rent and price per m² come from the municipality when data exists (municipalities above 5,000 inhabitants), otherwise from the canton average. The municipal purchase tax also follows the municipality.',
+    cantonAverage: 'Canton of Vaud average',
     priceLabel: 'Home price',
     surfaceLabel: 'Living area',
     surfacePlaceholder: 'e.g. 100',
     estimate: 'Estimate price and rent',
     estimateWarning:
-      'Private estimate: cantonal average for an apartment ({pricePerM2} per m² to buy, {rentPerM2} per m² per month to rent). Prices vary widely by municipality and condition of the property.',
+      'Estimate for {place}: {pricePerM2} per m² to buy (median listing price), {rentPerM2} per m² per month to rent (official rent of a recent lease). Prices vary widely with the condition of the property.',
     priceSource: 'price source',
     rentSource: 'rent source',
     rentEstimateNote:
-      "Estimated from the price, using the canton's average rent ({rentPerM2} per m² per month for {pricePerM2} per m² to buy). Change it if you know the actual rent.",
+      'Estimated from the price, for {place}: official rent of a recent lease ({rentPerM2} per m² per month, FSO) for {pricePerM2} per m² to buy (listings). Official rents are on the low side: change it if you know the market rent. This amount weighs most on the result.',
     openSurfaceHelper: "I don't know the price: estimate from the living area",
   },
   costs: {
