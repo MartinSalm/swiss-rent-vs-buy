@@ -7,6 +7,9 @@ public record ComparisonYear(
 		BigDecimal buyerNetWorth,
 		BigDecimal renterNetWorth,
 		BigDecimal renterPortfolio,
+		BigDecimal buyerPortfolio,
 		BigDecimal buyerAnnualCost,
-		BigDecimal renterAnnualRent) {
+		BigDecimal renterAnnualRent,
+		BigDecimal buyerMonthlySavings,
+		BigDecimal renterMonthlySavings) {
 }

@@ -45,14 +45,14 @@
         />
       }
       <app-amount-slider
-        id="rent"
-        [label]="'situation.rentLabel' | translate"
-        [hint]="'situation.rentHint' | translate"
+        id="budget"
+        [label]="'situation.budgetLabel' | translate"
+        [hint]="'situation.budgetHint' | translate"
         prefix="CHF"
-        [min]="500"
-        [max]="10000"
-        [step]="50"
-        [(value)]="monthlyRent"
+        [min]="0"
+        [max]="30000"
+        [step]="100"
+        [(value)]="monthlyBudget"
       />
     </section>
 
@@ -66,6 +66,17 @@
         [max]="5000000"
         [step]="10000"
         [(value)]="price"
+      />
+      <app-amount-slider
+        id="rent"
+        [label]="'situation.rentLabel' | translate"
+        [hint]="'situation.rentHint' | translate"
+        [note]="rentEstimateNote()"
+        prefix="CHF"
+        [min]="0"
+        [max]="20000"
+        [step]="50"
+        [(value)]="monthlyRent"
       />
       @if (surfaceEstimate(); as estimate) {
         @if (showSurfaceHelper()) {
@@ -259,6 +270,22 @@
         }
         @if (!comparisonResult.purchase.affordable) {
           <p class="warning">{{ 'comparison.unaffordableWarning' | translate }}</p>
+        }
+        @if (firstYear(); as year) {
+          <p class="hint">{{ 'comparison.monthlySavingsTitle' | translate }}</p>
+          <dl>
+            <dt>{{ 'comparison.savingsRent' | translate }}</dt>
+            <dd [class.negative]="year.renterMonthlySavings < 0">
+              {{ formatCurrency(year.renterMonthlySavings) }}
+            </dd>
+            <dt>{{ 'comparison.savingsBuy' | translate }}</dt>
+            <dd [class.negative]="year.buyerMonthlySavings < 0">
+              {{ formatCurrency(year.buyerMonthlySavings) }}
+            </dd>
+          </dl>
+          @if (year.renterMonthlySavings < 0 || year.buyerMonthlySavings < 0) {
+            <p class="warning">{{ 'comparison.budgetTooLowWarning' | translate }}</p>
+          }
         }
         <app-comparison-chart [years]="comparisonResult.years" />
         <p class="hint">{{ 'comparison.chartExplanation' | translate }}</p>

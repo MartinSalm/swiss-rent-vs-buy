@@ -26,7 +26,7 @@ class ComparisonServiceTest extends Specification {
         ComparisonInput simulatedInput = null
 
         when:
-        ComparisonResponse comparison = comparisonService.compare(new ComparisonRequest(purchaseRequest, 2_500, 25,
+        ComparisonResponse comparison = comparisonService.compare(new ComparisonRequest(purchaseRequest, 2_500, 5_000, 25,
                 new AssumptionsRequest(0.02, 0.03, 0.015, 0.07, 0.0125, 0.01)))
 
         then:
@@ -37,7 +37,9 @@ class ComparisonServiceTest extends Specification {
         simulatedInput.mortgage() == 785_679
         simulatedInput.annualAmortization() == 7_934
         simulatedInput.amortizationTarget() == 666_667
+        simulatedInput.purchaseCosts() == 35_679
         simulatedInput.monthlyRent() == 2_500
+        simulatedInput.monthlyBudget() == 5_000
         simulatedInput.horizonYears() == 25
         simulatedInput.assumptions().etfReturnRate() == 0.07
         simulatedInput.assumptions().maintenanceRate() == 0.01

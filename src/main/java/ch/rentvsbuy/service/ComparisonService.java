@@ -32,7 +32,9 @@ public class ComparisonService {
 				purchaseAnalysis.mortgage(),
 				purchaseAnalysis.annualAmortization(),
 				purchaseRequest.price().multiply(purchaseRequest.bankRules().amortizationTargetLtv()),
+				purchaseAnalysis.totalCosts(),
 				request.monthlyRent(),
+				request.monthlyBudget(),
 				request.horizonYears(),
 				new ComparisonAssumptions(
 						assumptions.mortgageInterestRate(),

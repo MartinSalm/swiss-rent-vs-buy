@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  linkedSignal,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, EMPTY, Subject, switchMap } from 'rxjs';
 import {
@@ -31,6 +40,7 @@ const ANALYSIS_DEBOUNCE_MS = 300;
 const PERCENT_PRECISION = 6;
 const PRICE_ROUNDING = 10_000;
 const RENT_ROUNDING = 50;
+const INITIAL_MONTHLY_RENT = 2_500;
 
 interface CostFactorState extends CostFactorDefinition {
   enabled: boolean;
@@ -76,9 +86,12 @@ export class PurchaseForm implements OnInit {
   protected readonly price = signal(1_000_000);
   protected readonly ownFunds = signal(250_000);
   protected readonly usesPillar2 = signal(false);
-  protected readonly pillar2Funds = signal(0);
+  protected readonly pillar2Funds = linkedSignal<number, number>({
+    source: this.ownFunds,
+    computation: (ownFunds, previous) => Math.min(previous?.value ?? 0, ownFunds),
+  });
   protected readonly grossAnnualIncome = signal(200_000);
-  protected readonly monthlyRent = signal(2_500);
+  protected readonly monthlyBudget = signal(5_000);
   protected readonly horizonYears = signal(25);
   protected readonly showSurfaceHelper = signal(false);
   protected readonly surfaceM2 = signal<number | null>(null);
@@ -109,6 +122,7 @@ export class PurchaseForm implements OnInit {
   protected readonly costFactors = signal<CostFactorState[]>([]);
   protected readonly comparison = signal<ComparisonResponse | null>(null);
   protected readonly analysis = computed(() => this.comparison()?.purchase ?? null);
+  protected readonly firstYear = computed(() => this.comparison()?.years[1] ?? null);
   protected readonly errorMessage = signal<TranslationKey | null>(null);
   protected readonly loaded = signal(false);
 
@@ -116,6 +130,30 @@ export class PurchaseForm implements OnInit {
     const pricePerM2 = this.parametersByCode().get('MARKET_PRICE_PER_M2');
     const rentPerM2 = this.parametersByCode().get('MARKET_RENT_PER_M2_MONTHLY');
     return pricePerM2 && rentPerM2 ? { pricePerM2, rentPerM2 } : null;
+  });
+
+  private readonly monthlyRentPerPriceFranc = computed(() => {
+    const estimate = this.surfaceEstimate();
+    return estimate ? estimate.rentPerM2.value / estimate.pricePerM2.value : null;
+  });
+
+  protected readonly monthlyRent = linkedSignal<{ price: number; ratio: number | null }, number>({
+    source: () => ({ price: this.price(), ratio: this.monthlyRentPerPriceFranc() }),
+    computation: ({ price, ratio }, previous) =>
+      ratio === null
+        ? (previous?.value ?? INITIAL_MONTHLY_RENT)
+        : roundTo(price * ratio, RENT_ROUNDING),
+  });
+
+  protected readonly rentEstimateNote = computed(() => {
+    const estimate = this.surfaceEstimate();
+    if (!estimate) {
+      return undefined;
+    }
+    return this.translation.translate('home.rentEstimateNote', {
+      pricePerM2: this.formatCurrency(estimate.pricePerM2.value),
+      rentPerM2: this.formatCurrency(estimate.rentPerM2.value),
+    });
   });
 
   protected readonly verdict = computed(() => {
@@ -375,6 +413,7 @@ export class PurchaseForm implements OnInit {
     return {
       purchase: this.buildPurchaseInput(),
       monthlyRent: this.monthlyRent(),
+      monthlyBudget: this.monthlyBudget(),
       horizonYears: this.horizonYears(),
       assumptions: {
         mortgageInterestRate: fractionOf('mortgageInterestRate'),
