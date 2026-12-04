@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 public record ComparisonRequest(
 		@NotNull @Valid PurchaseAnalysisRequest purchase,
 		@NotNull @PositiveOrZero @DecimalMax(PurchaseAnalysisRequest.MAX_AMOUNT) BigDecimal monthlyRent,
+		@NotNull @PositiveOrZero @DecimalMax(PurchaseAnalysisRequest.MAX_AMOUNT) BigDecimal monthlyBudget,
 		@Min(1) @Max(50) int horizonYears,
 		@NotNull @Valid AssumptionsRequest assumptions) {
 }

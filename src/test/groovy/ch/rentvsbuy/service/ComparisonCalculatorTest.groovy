@@ -20,37 +20,55 @@ class ComparisonCalculatorTest extends Specification {
         start.renterNetWorth() == 200_000
         start.buyerAnnualCost() == 0
         start.renterAnnualRent() == 0
+        start.buyerPortfolio() == 0
+        start.buyerMonthlySavings() == 0
+        start.renterMonthlySavings() == 0
     }
 
-    def "year 1 adds the cost difference to the renter portfolio"() {
+    def "year 1: each scenario invests the monthly budget minus its own housing cost"() {
         when:
         ComparisonYear firstYear = simulate(baseInput()).years()[1]
 
         then:
         firstYear.buyerAnnualCost() == 26_889
         firstYear.renterAnnualRent() == 24_000
-        firstYear.renterPortfolio() == 202_889
-        firstYear.buyerNetWorth() == 208_889
-        firstYear.buyerNetWorth() == 208_889
+        firstYear.renterMonthlySavings() == 1_000
+        firstYear.buyerMonthlySavings() == 759
+        firstYear.renterPortfolio() == 212_000
+        firstYear.buyerPortfolio() == 9_111
+        firstYear.renterNetWorth() == 212_000
+        firstYear.buyerNetWorth() == 218_000
     }
 
-    def "amortization stops at the target"() {
+    def "a cheap home does not drain the renter portfolio"() {
         when:
-        List<ComparisonYear> years = simulate(baseInput(horizonYears: 20)).years()
+        List<ComparisonYear> years = simulate(baseInput(price: 200_000, ownFunds: 200_000, mortgage: 0,
+                annualAmortization: 0, horizonYears: 25)).years()
 
         then:
-        years[16].buyerNetWorth() == years[15].buyerNetWorth()
-        years[15].buyerNetWorth() == 333_333
-        years[16].buyerAnnualCost() == 16_667
+        years*.renterPortfolio().every { it > 0 }
+        years[25].renterPortfolio() == 200_000 + 25 * 12_000
     }
 
-    def "renter draws on investments when renting costs more"() {
+    def "budget below the housing cost draws on investments"() {
         when:
-        ComparisonYear firstYear = simulate(baseInput(monthlyRent: 3_000)).years()[1]
+        ComparisonYear firstYear = simulate(baseInput(monthlyBudget: 1_500)).years()[1]
 
         then:
-        firstYear.renterPortfolio() == 190_889
-        firstYear.buyerNetWorth() == 208_889
+        firstYear.renterMonthlySavings() == -500
+        firstYear.renterPortfolio() == 194_000
+        firstYear.buyerPortfolio() == -8_889
+    }
+
+    def "own funds left after the purchase are invested by the buyer"() {
+        when:
+        List<ComparisonYear> years = simulate(baseInput(ownFunds: 1_100_000, mortgage: 0, annualAmortization: 0,
+                purchaseCosts: 40_000)).years()
+
+        then:
+        years[0].buyerPortfolio() == 60_000
+        years[0].buyerNetWorth() == 1_060_000
+        years[0].renterNetWorth() == 1_100_000
     }
 
     def "rent only changes the renter line"() {
@@ -61,6 +79,15 @@ class ComparisonCalculatorTest extends Specification {
         then:
         cheapRent*.buyerNetWorth() == expensiveRent*.buyerNetWorth()
         cheapRent[5].renterNetWorth() > expensiveRent[5].renterNetWorth()
+    }
+
+    def "home price only changes the buyer line"() {
+        when:
+        List<ComparisonYear> cheapHome = simulate(baseInput(price: 500_000, mortgage: 300_000)).years()
+        List<ComparisonYear> expensiveHome = simulate(baseInput()).years()
+
+        then:
+        cheapHome*.renterNetWorth() == expensiveHome*.renterNetWorth()
     }
 
     def "pillar 2 stays in the pension fund for the renter"() {
@@ -76,7 +103,8 @@ class ComparisonCalculatorTest extends Specification {
 
     def "mortgage above price is simulated"() {
         when:
-        ComparisonResult comparison = simulate(baseInput(ownFunds: 20_000, mortgage: 1_015_000, annualAmortization: 23_222))
+        ComparisonResult comparison = simulate(baseInput(ownFunds: 20_000, mortgage: 1_015_000, annualAmortization: 23_222,
+                purchaseCosts: 35_000))
 
         then:
         comparison.years()[0].buyerNetWorth() == -15_000
@@ -88,8 +116,8 @@ class ComparisonCalculatorTest extends Specification {
         List<ComparisonYear> years = simulate(baseInput(mortgage: 600_000, annualAmortization: 0, ownFunds: 400_000)).years()
 
         then:
-        years[1].buyerNetWorth() == 400_000
-        years[2].buyerNetWorth() == 400_000
+        years[1].buyerNetWorth() - years[1].buyerPortfolio() == 400_000
+        years[2].buyerNetWorth() - years[2].buyerPortfolio() == 400_000
     }
 
     def "growth compounds yearly"() {
@@ -97,9 +125,10 @@ class ComparisonCalculatorTest extends Specification {
         List<ComparisonYear> years = simulate(baseInput(assumptions: new ComparisonAssumptions(0.01, 0.02, 0.01, 0.05, 0, 0.01))).years()
 
         then:
-        years[2].buyerNetWorth() == 1_040_400 - (800_000 - 2 * 8_889)
+        years[2].buyerNetWorth() - years[2].buyerPortfolio() == 1_040_400 - (800_000 - 2 * 8_889)
         years[2].renterAnnualRent() == 24_240
-        years[1].renterPortfolio() == 200_000 * 1.05 + 2_889
+        years[1].renterPortfolio() == 200_000 * 1.05 + 12_000
+        years[2].buyerPortfolio() == Math.round(9_111 * 1.05 + 36_000 - (8_000 - 88.89 + 10_200 + 8_889))
     }
 
     def "returns one entry per year including year 0 and the crossing year"() {
@@ -128,11 +157,14 @@ class ComparisonCalculatorTest extends Specification {
     }
 
     private static ComparisonInput baseInput(Map overrides = [:]) {
-        Map values = [ownFunds: 200_000, pillar2Funds: 0, mortgage: 800_000, annualAmortization: 8_889,
-                      monthlyRent: 2_000, horizonYears: 5, assumptions: FLAT_ASSUMPTIONS] + overrides
-        new ComparisonInput(1_000_000, values.ownFunds as BigDecimal, values.pillar2Funds as BigDecimal,
-                values.mortgage as BigDecimal, values.annualAmortization as BigDecimal, 666_667,
-                values.monthlyRent as BigDecimal, values.horizonYears as int, values.assumptions as ComparisonAssumptions)
+        Map values = [price        : 1_000_000, ownFunds: 200_000, pillar2Funds: 0, mortgage: 800_000,
+                      annualAmortization: 8_889, purchaseCosts: 0, monthlyRent: 2_000, monthlyBudget: 3_000,
+                      horizonYears : 5, assumptions: FLAT_ASSUMPTIONS] + overrides
+        new ComparisonInput(values.price as BigDecimal, values.ownFunds as BigDecimal, values.pillar2Funds as BigDecimal,
+                values.mortgage as BigDecimal, values.annualAmortization as BigDecimal,
+                (values.price as BigDecimal) * 0.666667, values.purchaseCosts as BigDecimal,
+                values.monthlyRent as BigDecimal, values.monthlyBudget as BigDecimal, values.horizonYears as int,
+                values.assumptions as ComparisonAssumptions)
     }
 
 }

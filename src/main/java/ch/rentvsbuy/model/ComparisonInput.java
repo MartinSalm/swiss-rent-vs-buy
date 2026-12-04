@@ -9,7 +9,9 @@ public record ComparisonInput(
 		BigDecimal mortgage,
 		BigDecimal annualAmortization,
 		BigDecimal amortizationTarget,
+		BigDecimal purchaseCosts,
 		BigDecimal monthlyRent,
+		BigDecimal monthlyBudget,
 		int horizonYears,
 		ComparisonAssumptions assumptions) {
 }
