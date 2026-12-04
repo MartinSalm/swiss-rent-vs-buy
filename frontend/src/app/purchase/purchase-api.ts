@@ -72,6 +72,7 @@ export interface ComparisonAssumptions {
 export interface ComparisonInput {
   purchase: PurchaseInput;
   monthlyRent: number;
+  monthlyBudget: number;
   horizonYears: number;
   assumptions: ComparisonAssumptions;
 }
@@ -81,8 +82,11 @@ export interface ComparisonYear {
   buyerNetWorth: number;
   renterNetWorth: number;
   renterPortfolio: number;
+  buyerPortfolio: number;
   buyerAnnualCost: number;
   renterAnnualRent: number;
+  buyerMonthlySavings: number;
+  renterMonthlySavings: number;
 }
 
 export interface ComparisonResponse {

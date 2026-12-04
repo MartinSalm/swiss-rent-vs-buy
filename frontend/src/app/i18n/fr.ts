@@ -42,6 +42,9 @@ export const fr = {
     rentLabel: "Loyer mensuel d'un logement comparable",
     rentHint:
       "Le loyer d'un logement semblable à celui que vous achèteriez (même taille, même région). Si le logement acheté ressemble au vôtre, indiquez votre loyer actuel.",
+    budgetLabel: "Budget mensuel pour le logement et l'épargne",
+    budgetHint:
+      "Ce que votre ménage peut consacrer chaque mois au logement et à l'épargne, après impôts et dépenses courantes. Le même budget sert aux deux scénarios : ce qui reste après le loyer ou les frais de propriétaire est placé.",
   },
   home: {
     title: 'Le logement',
@@ -53,6 +56,8 @@ export const fr = {
       "Estimation privée : moyenne cantonale pour un appartement ({pricePerM2} le m² à l'achat, {rentPerM2} le m² par mois en location). Les prix varient fortement selon la commune et l'état du bien.",
     priceSource: 'source prix',
     rentSource: 'source loyer',
+    rentEstimateNote:
+      "Estimé d'après le prix, au loyer moyen du canton ({rentPerM2} le m² par mois pour {pricePerM2} le m² à l'achat). Modifiable si vous connaissez le loyer réel.",
     openSurfaceHelper: 'Je ne connais pas le prix : estimer à partir de la surface',
   },
   costs: {
@@ -123,8 +128,13 @@ export const fr = {
     buyWinsDetail: 'Après {years} ans, acheter laisse environ {amount} de plus.',
     unaffordableWarning:
       "Attention : avec ces montants, la banque refuserait probablement de financer l'achat (voir ci-dessous).",
+    monthlySavingsTitle: 'Placé chaque mois (1re année)',
+    savingsRent: 'En louant',
+    savingsBuy: 'En achetant',
+    budgetTooLowWarning:
+      'Le budget mensuel ne couvre pas les frais de logement : la différence est prélevée sur les placements.',
     chartExplanation:
-      "Patrimoine net chaque année. Acheter : valeur du logement moins l'hypothèque. Louer : placements et 2e pilier ; chaque année, le locataire place ce que la propriété aurait coûté en plus, ou puise dans ses placements si son loyer coûte davantage. Estimation sans impôts. Hypothèses modifiables.",
+      "Patrimoine net chaque année. Acheter : valeur du logement moins l'hypothèque, plus les placements. Louer : placements et 2e pilier. Dans les deux cas, ce qui reste du budget mensuel après les frais de logement est placé. Budget constant, estimation sans impôts. Hypothèses modifiables.",
     calculationError: 'Calcul impossible : vérifiez les montants et les taux saisis.',
     parametersError: 'Impossible de charger les paramètres du canton.',
   },

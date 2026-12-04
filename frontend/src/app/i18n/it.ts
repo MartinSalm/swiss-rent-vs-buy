@@ -44,6 +44,9 @@ export const it: Translations = {
     rentLabel: "Affitto mensile di un'abitazione simile",
     rentHint:
       "L'affitto di un'abitazione simile a quella che acquistereste (stessa grandezza, stessa regione). Se l'abitazione acquistata somiglia alla vostra, indicate il vostro affitto attuale.",
+    budgetLabel: 'Budget mensile per alloggio e risparmio',
+    budgetHint:
+      "Quanto la vostra economia domestica può destinare ogni mese all'alloggio e al risparmio, dopo imposte e spese correnti. Entrambi gli scenari usano lo stesso budget: ciò che resta dopo l'affitto o i costi del proprietario viene investito.",
   },
   home: {
     title: "L'abitazione",
@@ -55,6 +58,8 @@ export const it: Translations = {
       "Stima privata: media cantonale per un appartamento ({pricePerM2} al m² all'acquisto, {rentPerM2} al m² al mese in affitto). I prezzi variano molto a seconda del comune e dello stato dell'immobile.",
     priceSource: 'fonte prezzo',
     rentSource: 'fonte affitto',
+    rentEstimateNote:
+      "Stimato dal prezzo, con l'affitto medio del cantone ({rentPerM2} al m² al mese per {pricePerM2} al m² all'acquisto). Modificatelo se conoscete l'affitto effettivo.",
     openSurfaceHelper: 'Non conosco il prezzo: stimarlo dalla superficie',
   },
   costs: {
@@ -125,8 +130,13 @@ export const it: Translations = {
     buyWinsDetail: 'Dopo {years} anni, comprare lascia circa {amount} in più.',
     unaffordableWarning:
       "Attenzione: con questi importi, la banca rifiuterebbe probabilmente di finanziare l'acquisto (vedi sotto).",
+    monthlySavingsTitle: 'Investito ogni mese (1° anno)',
+    savingsRent: 'Affittando',
+    savingsBuy: 'Comprando',
+    budgetTooLowWarning:
+      "Il budget mensile non copre i costi dell'alloggio: la differenza viene prelevata dagli investimenti.",
     chartExplanation:
-      "Patrimonio netto ogni anno. Comprare: valore dell'abitazione meno l'ipoteca. Affittare: investimenti e 2° pilastro; ogni anno, l'inquilino investe ciò che la proprietà sarebbe costata in più, oppure attinge agli investimenti se l'affitto costa di più. Stima senza imposte. Ipotesi modificabili.",
+      "Patrimonio netto ogni anno. Comprare: valore dell'abitazione meno l'ipoteca, più gli investimenti. Affittare: investimenti e 2° pilastro. In entrambi i casi viene investito ciò che resta del budget mensile dopo i costi dell'alloggio. Budget costante, stima senza imposte. Ipotesi modificabili.",
     calculationError: 'Calcolo impossibile: verificate gli importi e i tassi inseriti.',
     parametersError: 'Impossibile caricare i parametri del cantone.',
   },

@@ -44,6 +44,9 @@ export const en: Translations = {
     rentLabel: 'Monthly rent for a comparable home',
     rentHint:
       'The rent for a home similar to the one you would buy (same size, same area). If the home you buy is like yours, enter your current rent.',
+    budgetLabel: 'Monthly budget for housing and savings',
+    budgetHint:
+      'What your household can spend each month on housing and savings, after taxes and everyday expenses. Both scenarios use the same budget: what is left after the rent or the owner costs is invested.',
   },
   home: {
     title: 'The home',
@@ -55,6 +58,8 @@ export const en: Translations = {
       'Private estimate: cantonal average for an apartment ({pricePerM2} per m² to buy, {rentPerM2} per m² per month to rent). Prices vary widely by municipality and condition of the property.',
     priceSource: 'price source',
     rentSource: 'rent source',
+    rentEstimateNote:
+      "Estimated from the price, using the canton's average rent ({rentPerM2} per m² per month for {pricePerM2} per m² to buy). Change it if you know the actual rent.",
     openSurfaceHelper: "I don't know the price: estimate from the living area",
   },
   costs: {
@@ -125,8 +130,13 @@ export const en: Translations = {
     buyWinsDetail: 'After {years} years, buying leaves about {amount} more.',
     unaffordableWarning:
       'Warning: with these amounts, the bank would probably refuse to finance the purchase (see below).',
+    monthlySavingsTitle: 'Invested each month (year 1)',
+    savingsRent: 'Renting',
+    savingsBuy: 'Buying',
+    budgetTooLowWarning:
+      'The monthly budget does not cover the housing costs: the difference is taken from the investments.',
     chartExplanation:
-      'Net worth each year. Buying: home value minus the mortgage. Renting: investments and pillar 2; each year, the renter invests what owning would have cost on top, or draws on the investments if the rent costs more. Estimate without taxes. Assumptions can be changed.',
+      'Net worth each year. Buying: home value minus the mortgage, plus investments. Renting: investments and pillar 2. In both cases, what is left of the monthly budget after housing costs is invested. Constant budget, estimate without taxes. Assumptions can be changed.',
     calculationError: 'Calculation failed: check the amounts and rates entered.',
     parametersError: 'Could not load the canton parameters.',
   },

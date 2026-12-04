@@ -44,6 +44,9 @@ export const de: Translations = {
     rentLabel: 'Monatsmiete einer vergleichbaren Wohnung',
     rentHint:
       'Die Miete einer Wohnung, die der gekauften ähnlich ist (gleiche Grösse, gleiche Region). Wenn das gekaufte Objekt Ihrer jetzigen Wohnung ähnelt, geben Sie Ihre aktuelle Miete an.',
+    budgetLabel: 'Monatliches Budget für Wohnen und Sparen',
+    budgetHint:
+      'Was Ihr Haushalt jeden Monat nach Steuern und laufenden Ausgaben für Wohnen und Sparen ausgeben kann. Beide Szenarien nutzen dasselbe Budget: Was nach der Miete oder den Eigentümerkosten übrig bleibt, wird angelegt.',
   },
   home: {
     title: 'Die Immobilie',
@@ -55,6 +58,8 @@ export const de: Translations = {
       'Private Schätzung: kantonaler Durchschnitt für eine Wohnung ({pricePerM2} pro m² beim Kauf, {rentPerM2} pro m² und Monat zur Miete). Die Preise schwanken stark je nach Gemeinde und Zustand des Objekts.',
     priceSource: 'Quelle Preis',
     rentSource: 'Quelle Miete',
+    rentEstimateNote:
+      'Aus dem Preis geschätzt, mit der durchschnittlichen Miete im Kanton ({rentPerM2} pro m² und Monat bei {pricePerM2} pro m² beim Kauf). Ändern Sie sie, wenn Sie die tatsächliche Miete kennen.',
     openSurfaceHelper: 'Ich kenne den Preis nicht: anhand der Wohnfläche schätzen',
   },
   costs: {
@@ -125,8 +130,13 @@ export const de: Translations = {
     buyWinsDetail: 'Nach {years} Jahren bleibt mit Kaufen rund {amount} mehr.',
     unaffordableWarning:
       'Achtung: Mit diesen Beträgen würde die Bank die Finanzierung des Kaufs wahrscheinlich ablehnen (siehe unten).',
+    monthlySavingsTitle: 'Monatlich angelegt (1. Jahr)',
+    savingsRent: 'Mieten',
+    savingsBuy: 'Kaufen',
+    budgetTooLowWarning:
+      'Das monatliche Budget deckt die Wohnkosten nicht: Die Differenz wird den Anlagen entnommen.',
     chartExplanation:
-      'Nettovermögen pro Jahr. Kaufen: Wert der Immobilie minus Hypothek. Mieten: Anlagen und 2. Säule; jedes Jahr legt der Mieter an, was das Eigentum mehr gekostet hätte, oder greift auf seine Anlagen zurück, wenn seine Miete mehr kostet. Schätzung ohne Steuern. Annahmen anpassbar.',
+      'Nettovermögen pro Jahr. Kaufen: Wert der Immobilie minus Hypothek, plus Anlagen. Mieten: Anlagen und 2. Säule. In beiden Fällen wird angelegt, was vom monatlichen Budget nach den Wohnkosten übrig bleibt. Konstantes Budget, Schätzung ohne Steuern. Annahmen anpassbar.',
     calculationError: 'Berechnung nicht möglich: Prüfen Sie die eingegebenen Beträge und Sätze.',
     parametersError: 'Die Parameter des Kantons konnten nicht geladen werden.',
   },

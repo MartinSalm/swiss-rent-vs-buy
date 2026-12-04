@@ -221,6 +221,10 @@ dl {
     text-align: right;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+
+    &.negative {
+      color: var(--danger);
+    }
   }
 }
 
