@@ -114,6 +114,25 @@ class ParameterRepositoryTest extends Specification {
                 .collectEntries { [it.code(), it.value()] }
     }
 
+    def "market rent and price for #description"() {
+        when:
+        Map<String, Parameter> parametersByCode = parameterRepository.findApplicable("VD", communeBfsNumber, LocalDate.of(2026, 12, 4))
+                .collectEntries { [it.code(), it] }
+
+        then:
+        parametersByCode["MARKET_RENT_PER_M2_MONTHLY"].value() == rentPerM2
+        parametersByCode["MARKET_RENT_PER_M2_MONTHLY"].sourceKind() == "OFFICIAL"
+        parametersByCode["MARKET_PRICE_PER_M2"].value() == pricePerM2
+        parametersByCode["MARKET_RENT_PER_M2_MONTHLY"].communeBfsNumber() == communeRow
+
+        where:
+        description                       | communeBfsNumber || rentPerM2 | pricePerM2 | communeRow
+        "the canton"                      | null             || 20.09     | 10569      | null
+        "Nyon"                            | 5724             || 22.55     | 13962      | 5724
+        "Oron"                            | 5805             || 19.30     | 7884       | 5805
+        "Saint-Prex, without commune data" | 5646             || 20.09     | 10569      | null
+    }
+
     def "raises the pillar 2 interest rate from 2027"() {
         expect:
         parameterRepository.findApplicable("VD", null, LocalDate.of(2027, 1, 1))
