@@ -50,16 +50,20 @@ export const it: Translations = {
   },
   home: {
     title: "L'abitazione",
+    communeLabel: 'Comune',
+    communeHint:
+      "Affitto e prezzo al m² provengono dal comune quando esistono dati (comuni con più di 5000 abitanti), altrimenti dalla media cantonale. Anche l'imposta comunale sull'acquisto segue il comune.",
+    cantonAverage: 'Media del cantone di Vaud',
     priceLabel: "Prezzo dell'abitazione",
     surfaceLabel: 'Superficie abitabile',
     surfacePlaceholder: 'es. 100',
     estimate: 'Stimare prezzo e affitto',
     estimateWarning:
-      "Stima privata: media cantonale per un appartamento ({pricePerM2} al m² all'acquisto, {rentPerM2} al m² al mese in affitto). I prezzi variano molto a seconda del comune e dello stato dell'immobile.",
+      "Stima per {place}: {pricePerM2} al m² all'acquisto (prezzo mediano degli annunci), {rentPerM2} al m² al mese in affitto (affitto ufficiale di un contratto recente). I prezzi variano molto secondo lo stato dell'immobile.",
     priceSource: 'fonte prezzo',
     rentSource: 'fonte affitto',
     rentEstimateNote:
-      "Stimato dal prezzo, con l'affitto medio del cantone ({rentPerM2} al m² al mese per {pricePerM2} al m² all'acquisto). Modificatelo se conoscete l'affitto effettivo.",
+      "Stimato dal prezzo, per {place}: affitto ufficiale di un contratto recente ({rentPerM2} al m² al mese, UST) per {pricePerM2} al m² all'acquisto (annunci). Gli affitti ufficiali sono piuttosto bassi: modificatelo se conoscete l'affitto di mercato. È l'importo che pesa di più sul risultato.",
     openSurfaceHelper: 'Non conosco il prezzo: stimarlo dalla superficie',
   },
   costs: {

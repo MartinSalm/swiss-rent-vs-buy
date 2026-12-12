@@ -48,16 +48,20 @@ export const fr = {
   },
   home: {
     title: 'Le logement',
+    communeLabel: 'Commune',
+    communeHint:
+      "Le loyer et le prix au m² viennent de la commune quand les données existent (communes de plus de 5000 habitants), sinon de la moyenne cantonale. L'impôt communal sur l'achat suit aussi la commune.",
+    cantonAverage: 'Moyenne du canton de Vaud',
     priceLabel: 'Prix du logement',
     surfaceLabel: 'Surface habitable',
     surfacePlaceholder: 'ex. 100',
     estimate: 'Estimer le prix et le loyer',
     estimateWarning:
-      "Estimation privée : moyenne cantonale pour un appartement ({pricePerM2} le m² à l'achat, {rentPerM2} le m² par mois en location). Les prix varient fortement selon la commune et l'état du bien.",
+      "Estimation pour {place} : {pricePerM2} le m² à l'achat (prix médian des annonces), {rentPerM2} le m² par mois en location (loyer officiel d'un bail récent). Les prix varient fortement selon l'état du bien.",
     priceSource: 'source prix',
     rentSource: 'source loyer',
     rentEstimateNote:
-      "Estimé d'après le prix, au loyer moyen du canton ({rentPerM2} le m² par mois pour {pricePerM2} le m² à l'achat). Modifiable si vous connaissez le loyer réel.",
+      "Estimé d'après le prix, pour {place} : loyer officiel d'un bail récent ({rentPerM2} le m² par mois, OFS) pour {pricePerM2} le m² à l'achat (annonces). Les loyers officiels sont plutôt bas : ajustez si vous connaissez le loyer du marché. C'est le montant qui pèse le plus sur le résultat.",
     openSurfaceHelper: 'Je ne connais pas le prix : estimer à partir de la surface',
   },
   costs: {

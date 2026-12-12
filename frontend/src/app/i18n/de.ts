@@ -50,16 +50,20 @@ export const de: Translations = {
   },
   home: {
     title: 'Die Immobilie',
+    communeLabel: 'Gemeinde',
+    communeHint:
+      'Miete und Preis pro m² stammen aus der Gemeinde, wenn Daten vorliegen (Gemeinden über 5000 Einwohner), sonst aus dem Kantonsdurchschnitt. Auch die Gemeindesteuer auf den Kauf richtet sich nach der Gemeinde.',
+    cantonAverage: 'Durchschnitt Kanton Waadt',
     priceLabel: 'Kaufpreis',
     surfaceLabel: 'Wohnfläche',
     surfacePlaceholder: 'z. B. 100',
     estimate: 'Preis und Miete schätzen',
     estimateWarning:
-      'Private Schätzung: kantonaler Durchschnitt für eine Wohnung ({pricePerM2} pro m² beim Kauf, {rentPerM2} pro m² und Monat zur Miete). Die Preise schwanken stark je nach Gemeinde und Zustand des Objekts.',
+      'Schätzung für {place}: {pricePerM2} pro m² beim Kauf (Median der Inserate), {rentPerM2} pro m² und Monat zur Miete (amtliche Miete eines neuen Mietvertrags). Die Preise variieren stark je nach Zustand der Immobilie.',
     priceSource: 'Quelle Preis',
     rentSource: 'Quelle Miete',
     rentEstimateNote:
-      'Aus dem Preis geschätzt, mit der durchschnittlichen Miete im Kanton ({rentPerM2} pro m² und Monat bei {pricePerM2} pro m² beim Kauf). Ändern Sie sie, wenn Sie die tatsächliche Miete kennen.',
+      'Aus dem Preis geschätzt, für {place}: amtliche Miete eines neuen Mietvertrags ({rentPerM2} pro m² und Monat, BFS) bei {pricePerM2} pro m² beim Kauf (Inserate). Amtliche Mieten sind eher tief: Ändern Sie sie, wenn Sie die Marktmiete kennen. Dieser Betrag wiegt am stärksten auf dem Ergebnis.',
     openSurfaceHelper: 'Ich kenne den Preis nicht: anhand der Wohnfläche schätzen',
   },
   costs: {

@@ -58,6 +58,25 @@
 
     <section class="card">
       <h2><span class="step">2</span> {{ 'home.title' | translate }}</h2>
+      <label class="select-field" for="commune">
+        <span>
+          {{ 'home.communeLabel' | translate }}
+          <app-info-tip [text]="'home.communeHint' | translate" />
+        </span>
+        <select id="commune" (change)="selectCommune($any($event.target).value)">
+          <option value="" [selected]="communeBfsNumber() === null">
+            {{ 'home.cantonAverage' | translate }}
+          </option>
+          @for (commune of communes(); track commune.bfsNumber) {
+            <option
+              [value]="commune.bfsNumber"
+              [selected]="commune.bfsNumber === communeBfsNumber()"
+            >
+              {{ commune.name }}
+            </option>
+          }
+        </select>
+      </label>
       <app-amount-slider
         id="price"
         [label]="'home.priceLabel' | translate"
@@ -106,8 +125,9 @@
                 'home.estimateWarning'
                   | translate
                     : {
+                        place: marketPlace(),
                         pricePerM2: formatCurrency(estimate.pricePerM2.value),
-                        rentPerM2: formatCurrency(estimate.rentPerM2.value),
+                        rentPerM2: formatRentPerM2(estimate.rentPerM2.value),
                       }
               }}
               <a [href]="estimate.pricePerM2.sourceUrl" target="_blank" rel="noopener">{{
@@ -198,7 +218,7 @@
       @for (assumption of assumptions(); track assumption.field) {
         @if (assumption.code !== 'PILLAR2_INTEREST_RATE' || usesPillar2()) {
           @if (assumption.field === 'etfReturnRate') {
-            <label class="etf-index" for="etf-index">
+            <label class="select-field" for="etf-index">
               {{ 'assumptions.renterInvestments' | translate }}
               <select
                 id="etf-index"

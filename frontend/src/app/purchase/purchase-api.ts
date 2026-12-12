@@ -1,13 +1,19 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Parameter {
   code: string;
   value: number;
+  communeBfsNumber: number | null;
   unit: 'RATE' | 'YEARS' | 'CHF';
   sourceUrl: string;
   sourceKind: 'OFFICIAL' | 'PRIVATE';
+}
+
+export interface Commune {
+  bfsNumber: number;
+  name: string;
 }
 
 export interface CostFactor {
@@ -99,8 +105,16 @@ export interface ComparisonResponse {
 export class PurchaseApi {
   private readonly http = inject(HttpClient);
 
-  loadParameters(cantonCode: string): Observable<Parameter[]> {
-    return this.http.get<Parameter[]>(`/api/parameters?canton=${cantonCode}`);
+  loadCommunes(cantonCode: string): Observable<Commune[]> {
+    return this.http.get<Commune[]>('/api/communes', { params: { canton: cantonCode } });
+  }
+
+  loadParameters(cantonCode: string, communeBfsNumber: number | null): Observable<Parameter[]> {
+    let params = new HttpParams().set('canton', cantonCode);
+    if (communeBfsNumber !== null) {
+      params = params.set('commune', communeBfsNumber);
+    }
+    return this.http.get<Parameter[]>('/api/parameters', { params });
   }
 
   compare(input: ComparisonInput): Observable<ComparisonResponse> {

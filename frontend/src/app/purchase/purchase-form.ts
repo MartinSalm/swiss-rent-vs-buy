@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, EMPTY, Subject, switchMap } from 'rxjs';
 import {
   BankRules,
+  Commune,
   ComparisonAssumptions,
   ComparisonInput,
   ComparisonResponse,
@@ -77,12 +78,15 @@ export class PurchaseForm implements OnInit {
   private readonly translation = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly inputChanges = new Subject<ComparisonInput>();
+  private readonly communeChanges = new Subject<number | null>();
   private readonly parametersByCode = signal(new Map<string, Parameter>());
 
   protected readonly checkLabels = CHECK_LABELS;
   protected readonly notaryFeeCode = NOTARY_FEE_CODE;
   protected readonly notaryQuote = signal<number | null>(null);
   protected readonly showNotaryQuote = signal(false);
+  protected readonly communes = signal<Commune[]>([]);
+  protected readonly communeBfsNumber = signal<number | null>(null);
   protected readonly price = signal(1_000_000);
   protected readonly ownFunds = signal(250_000);
   protected readonly usesPillar2 = signal(false);
@@ -151,9 +155,18 @@ export class PurchaseForm implements OnInit {
       return undefined;
     }
     return this.translation.translate('home.rentEstimateNote', {
+      place: this.marketPlace(),
       pricePerM2: this.formatCurrency(estimate.pricePerM2.value),
-      rentPerM2: this.formatCurrency(estimate.rentPerM2.value),
+      rentPerM2: this.formatRentPerM2(estimate.rentPerM2.value),
     });
+  });
+
+  protected readonly marketPlace = computed(() => {
+    const rentPerM2 = this.surfaceEstimate()?.rentPerM2;
+    const commune = this.communes().find(
+      (candidate) => candidate.bfsNumber === rentPerM2?.communeBfsNumber,
+    );
+    return commune ? commune.name : this.translation.translate('home.cantonAverage');
   });
 
   protected readonly verdict = computed(() => {
@@ -277,13 +290,38 @@ export class PurchaseForm implements OnInit {
         this.comparison.set(comparison);
       });
 
-    this.purchaseApi.loadParameters(CANTON_CODE).subscribe({
+    this.communeChanges
+      .pipe(
+        switchMap((communeBfsNumber) =>
+          this.purchaseApi.loadParameters(CANTON_CODE, communeBfsNumber).pipe(
+            catchError(() => {
+              this.errorMessage.set('comparison.parametersError');
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((parameters) => this.applyCommuneParameters(parameters));
+
+    this.purchaseApi.loadCommunes(CANTON_CODE).subscribe({
+      next: (communes) => this.communes.set(communes),
+      error: () => this.errorMessage.set('comparison.parametersError'),
+    });
+
+    this.purchaseApi.loadParameters(CANTON_CODE, null).subscribe({
       next: (parameters) => {
         this.applyParameters(parameters);
         this.loaded.set(true);
       },
       error: () => this.errorMessage.set('comparison.parametersError'),
     });
+  }
+
+  protected selectCommune(rawValue: string): void {
+    const communeBfsNumber = rawValue === '' ? null : Number(rawValue);
+    this.communeBfsNumber.set(communeBfsNumber);
+    this.communeChanges.next(communeBfsNumber);
   }
 
   protected setAssumption(field: string, percent: number): void {
@@ -350,6 +388,15 @@ export class PurchaseForm implements OnInit {
     return this.currencyFormat().format(amount);
   }
 
+  protected formatRentPerM2(amount: number): string {
+    return new Intl.NumberFormat(this.translation.locale(), {
+      style: 'currency',
+      currency: 'CHF',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  }
+
   protected formatRate(percent: number | null): string {
     if (percent === null) {
       return '';
@@ -402,6 +449,19 @@ export class PurchaseForm implements OnInit {
           percent: parameter ? toPercent(parameter.value) : null,
           sourceUrl: parameter?.sourceUrl ?? null,
         };
+      }),
+    );
+  }
+
+  private applyCommuneParameters(parameters: Parameter[]): void {
+    const parametersByCode = new Map(parameters.map((parameter) => [parameter.code, parameter]));
+    this.parametersByCode.set(parametersByCode);
+    this.costFactors.update((factors) =>
+      factors.map((factor) => {
+        const parameter = parametersByCode.get(factor.code);
+        return parameter
+          ? { ...factor, percent: toPercent(parameter.value), sourceUrl: parameter.sourceUrl }
+          : factor;
       }),
     );
   }
