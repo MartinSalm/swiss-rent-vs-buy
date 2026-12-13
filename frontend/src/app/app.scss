@@ -1,19 +1,90 @@
 .page {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 40px 16px;
+  padding: 32px 16px 40px;
 
   @media (max-width: 860px) {
     padding-bottom: var(--result-bar-space);
   }
 
   @media (max-width: 560px) {
-    padding: 24px 12px var(--result-bar-space);
+    padding: 32px 12px var(--result-bar-space);
   }
 }
 
-.hero {
-  margin-bottom: 32px;
+.hero-content {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 16px 0;
+
+  @media (max-width: 560px) {
+    padding: 24px 12px 0;
+  }
+}
+
+@media (min-width: 861px) {
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    min-height: 45vh;
+    view-timeline-name: --hero;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &::before {
+      z-index: -2;
+      background: image-set(url('/hero-lavaux.webp') 1x, url('/hero-lavaux@2x.webp') 2x) center 55% / cover;
+    }
+
+    &::after {
+      z-index: -1;
+      background:
+        linear-gradient(to bottom, transparent calc(100% - 90px), var(--bg) 100%),
+        linear-gradient(90deg, var(--hero-shade) 0%, var(--hero-shade) 30%, transparent 80%);
+    }
+
+    .hero-content {
+      width: 100%;
+      padding-bottom: 90px;
+    }
+
+    .eyebrow,
+    h1 {
+      color: #ffffff;
+    }
+
+    h1,
+    .lead {
+      text-shadow: 0 1px 12px rgb(0 0 0 / 35%);
+    }
+
+    .lead {
+      color: rgb(255 255 255 / 90%);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero::before {
+        animation: hero-parallax linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+}
+
+@keyframes hero-parallax {
+  to {
+    transform: translateY(30%);
+  }
 }
 
 .topbar {
@@ -45,10 +116,12 @@ h1 {
   font-size: 1.15rem;
   color: var(--muted);
   max-width: 640px;
+  margin-bottom: 0;
 }
 
 .status {
   margin-top: 48px;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -68,5 +141,14 @@ h1 {
 
   &.down {
     background: var(--danger);
+  }
+}
+
+.photo-credit {
+  margin-left: auto;
+  color: inherit;
+
+  @media (max-width: 860px) {
+    display: none;
   }
 }

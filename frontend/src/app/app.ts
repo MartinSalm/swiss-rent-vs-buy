@@ -23,6 +23,10 @@ export class App implements OnInit {
     up: 'status.up',
     down: 'status.down',
   };
+  protected readonly heroPhoto = {
+    author: 'Oksana Bürki',
+    pageUrl: 'https://unsplash.com/photos/e96eyFowT50',
+  };
 
   ngOnInit(): void {
     this.http.get<{ status: string }>('/actuator/health').subscribe({
