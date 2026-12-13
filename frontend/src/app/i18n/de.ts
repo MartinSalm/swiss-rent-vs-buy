@@ -9,6 +9,10 @@ export const de: Translations = {
     title: 'Mieten oder kaufen?',
     lead: 'Vergleichen Sie, was aus Ihrem Geld wird, wenn Sie Mieter bleiben und Ihr Erspartes anlegen, oder wenn Sie Wohneigentum kaufen. Kaufnebenkosten und Regeln der Schweizer Banken inbegriffen.',
   },
+  nav: {
+    calculator: 'Rechner',
+    invest: 'Warum investieren?',
+  },
   language: {
     label: 'Sprache',
   },

@@ -9,6 +9,10 @@ export const en: Translations = {
     title: 'Rent or buy?',
     lead: 'Compare what happens to your money if you keep renting and invest your savings, or if you buy a home. Purchase costs and Swiss bank rules included.',
   },
+  nav: {
+    calculator: 'Calculator',
+    invest: 'Why invest?',
+  },
   language: {
     label: 'Language',
   },

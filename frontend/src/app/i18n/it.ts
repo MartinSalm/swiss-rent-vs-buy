@@ -9,6 +9,10 @@ export const it: Translations = {
     title: 'Affittare o comprare?',
     lead: "Confrontate cosa succede al vostro denaro se restate in affitto e investite i risparmi, oppure se acquistate un'abitazione. Costi d'acquisto e regole delle banche svizzere inclusi.",
   },
+  nav: {
+    calculator: 'Calcolatore',
+    invest: 'Perché investire?',
+  },
   language: {
     label: 'Lingua',
   },

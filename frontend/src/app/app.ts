@@ -1,6 +1,6 @@
 import { Component, inject, isDevMode, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { PurchaseForm } from './purchase/purchase-form';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ThemeToggle } from './theme-toggle';
 import { TranslationKey } from './i18n/translations';
 import { LanguageSelect } from './i18n/language-select';
@@ -10,7 +10,7 @@ type BackendStatus = 'checking' | 'up' | 'down';
 
 @Component({
   selector: 'app-root',
-  imports: [PurchaseForm, ThemeToggle, LanguageSelect, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ThemeToggle, LanguageSelect, TranslatePipe],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })

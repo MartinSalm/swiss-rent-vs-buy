@@ -7,6 +7,10 @@ export const fr = {
     title: 'Louer ou acheter ?',
     lead: "Comparez ce que devient votre argent si vous restez locataire et placez votre épargne, ou si vous achetez un logement. Frais d'achat et règles des banques suisses inclus.",
   },
+  nav: {
+    calculator: 'Calculateur',
+    invest: 'Pourquoi investir ?',
+  },
   language: {
     label: 'Langue',
   },
