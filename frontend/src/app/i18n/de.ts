@@ -207,4 +207,35 @@ export const de: Translations = {
   },
   disclaimer:
     'Unverbindliche Schätzung auf Grundlage der zitierten offiziellen Regeln, keine Finanzberatung. Jede Bank wendet ihre eigenen Kriterien an.',
+  invest: {
+    title: 'Warum investieren, ob Sie mieten oder kaufen',
+    lead: 'Mieten oder kaufen entscheidet nicht alles. Über 20 oder 30 Jahre zählt, was Sie mit dem übrigen Geld machen, genauso viel wie die Wahl der Wohnung.',
+    cashTitle: 'Ruhendes Geld verliert an Wert',
+    cashBody:
+      'Auf einem Sparkonto bringt Ihr Geld wenig ein. Mit der Inflation sinkt Jahr für Jahr, was Sie damit kaufen können, auch wenn der Kontostand gleich bleibt.',
+    compoundTitle: 'Der Zinseszinseffekt erledigt die meiste Arbeit',
+    compoundBody:
+      'Die Gewinne eines Jahres bringen im nächsten Jahr selbst Ertrag. Anfangs ist der Effekt klein; nach 15 oder 20 Jahren können die Gewinne höher sein als das, was Sie eingezahlt haben. Die Zeit zählt mehr als der Startbetrag.',
+    rentOrBuyTitle: 'Mieter oder Eigentümer: in beiden Fällen investieren',
+    rentOrBuyBody:
+      'Mieter legen das Eigenkapital an, das sie nicht in eine Wohnung gesteckt haben, und was vom Budget übrig bleibt. Eigentümer legen an, was nach Zinsen, Unterhalt und Amortisation übrig bleibt. Im Rechner gibt oft dieses angelegte Ersparte den Ausschlag.',
+    backToCalculator: 'Mieten und Kaufen vergleichen →',
+    simulatorTitle: 'Simulieren Sie Ihr Sparen',
+    initialLabel: 'Startbetrag',
+    monthlyLabel: 'Monatliche Einzahlung',
+    yearsLabel: 'Dauer',
+    indexLabel: 'Angelegt in',
+    returnLabel: 'Durchschnittliche Jahresrendite',
+    rateSource: 'Quelle der Rendite',
+    resultTitle: 'Nach {years} Jahren',
+    resultGain: 'Anlagegewinn: {amount}',
+    chartAriaLabel: 'Angelegtes und als Bargeld gehaltenes Ersparnis über die Jahre',
+    chartInvested: 'Angelegt',
+    chartCash: 'Als Bargeld gehalten',
+    explanation:
+      'Angelegt: Das Kapital wächst jedes Jahr mit der gewählten Rendite, danach kommen die Einzahlungen des Jahres hinzu. Als Bargeld gehalten: die Summe der Einzahlungen, ohne Zinsen. Schätzung ohne Inflation, Gebühren und Steuern.',
+    disclaimer:
+      'Diese Zahlen sind Schätzungen auf Basis vergangener Renditen, die keine künftigen Renditen garantieren. Aktien können an Wert verlieren, besonders über kurze Zeiträume. Diese Seite erklärt Grundsätze und ist keine Anlageberatung.',
+    error: 'Berechnung nicht möglich: Prüfen Sie die eingegebenen Beträge.',
+  },
 };

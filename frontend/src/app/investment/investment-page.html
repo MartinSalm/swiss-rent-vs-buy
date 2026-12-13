@@ -1,0 +1,107 @@
+<div class="layout">
+  <section class="card explainer">
+    <h2>{{ 'invest.title' | translate }}</h2>
+    <p class="lead">{{ 'invest.lead' | translate }}</p>
+    <article>
+      <h3>{{ 'invest.cashTitle' | translate }}</h3>
+      <p>{{ 'invest.cashBody' | translate }}</p>
+    </article>
+    <article>
+      <h3>{{ 'invest.compoundTitle' | translate }}</h3>
+      <p>{{ 'invest.compoundBody' | translate }}</p>
+    </article>
+    <article>
+      <h3>{{ 'invest.rentOrBuyTitle' | translate }}</h3>
+      <p>{{ 'invest.rentOrBuyBody' | translate }}</p>
+    </article>
+    <a class="cta" routerLink="/">{{ 'invest.backToCalculator' | translate }}</a>
+  </section>
+
+  <section class="card simulator">
+    <h2>{{ 'invest.simulatorTitle' | translate }}</h2>
+    <app-amount-slider
+      id="initial-amount"
+      [label]="'invest.initialLabel' | translate"
+      prefix="CHF"
+      [max]="maxInitialAmount"
+      [step]="1000"
+      [(value)]="initialAmount"
+    />
+    <app-amount-slider
+      id="monthly-contribution"
+      [label]="'invest.monthlyLabel' | translate"
+      prefix="CHF"
+      [max]="maxMonthlyContribution"
+      [step]="50"
+      [(value)]="monthlyContribution"
+    />
+    <app-amount-slider
+      id="horizon-years"
+      [label]="'invest.yearsLabel' | translate"
+      [suffix]="'units.years' | translate"
+      [min]="1"
+      [max]="maxHorizonYears"
+      [(value)]="horizonYears"
+    />
+    <label class="select-field" for="invest-index">
+      {{ 'invest.indexLabel' | translate }}
+      <select id="invest-index" (change)="selectIndex($any($event.target).value)">
+        @for (option of indexOptions; track option.code) {
+          <option [value]="option.code" [selected]="option.code === indexCode()">
+            {{ option.label | translate }}
+          </option>
+        }
+      </select>
+    </label>
+    @if (returnPercent() !== null) {
+      <app-amount-slider
+        id="return-rate"
+        [label]="'invest.returnLabel' | translate"
+        [hint]="selectedIndex().hint | translate"
+        [suffix]="'units.percentPerYear' | translate"
+        [min]="returnBounds.min"
+        [max]="returnBounds.max"
+        [step]="0.1"
+        [decimals]="2"
+        [value]="returnPercent()!"
+        (valueChange)="returnPercent.set($event)"
+      />
+    }
+    @if (selectedRateParameter(); as rateParameter) {
+      <a class="source" [href]="rateParameter.sourceUrl" target="_blank" rel="noopener">{{
+        'invest.rateSource' | translate
+      }}</a>
+    }
+
+    @if (errorMessage(); as message) {
+      <p class="error" role="alert">{{ message | translate }}</p>
+    }
+
+    @if (finalYear(); as lastYear) {
+      <p class="result-title">
+        {{ 'invest.resultTitle' | translate: { years: lastYear.year } }}
+      </p>
+      <div class="results">
+        <div class="result invested">
+          <span>{{ 'invest.chartInvested' | translate }}</span>
+          <strong>{{ formatAmount(lastYear.invested) }}</strong>
+        </div>
+        <div class="result cash">
+          <span>{{ 'invest.chartCash' | translate }}</span>
+          <strong>{{ formatAmount(lastYear.contributed) }}</strong>
+        </div>
+      </div>
+      <p class="gain">
+        {{
+          'invest.resultGain'
+            | translate: { amount: formatAmount(lastYear.invested - lastYear.contributed) }
+        }}
+      </p>
+    }
+    @if (projection(); as years) {
+      <app-investment-chart [years]="years" />
+      <p class="hint">{{ 'invest.explanation' | translate }}</p>
+    }
+    <p class="disclaimer">{{ 'invest.disclaimer' | translate }}</p>
+  </section>
+</div>

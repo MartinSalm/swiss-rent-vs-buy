@@ -28,6 +28,7 @@ import {
   CHECK_LABELS,
   COST_FACTOR_DEFINITIONS,
   CostFactorDefinition,
+  CANTON_CODE,
   ETF_INDEX_OPTIONS,
   NOTARY_FEE_CODE,
 } from './parameter-labels';
@@ -39,7 +40,6 @@ import { TranslationService } from '../i18n/translation.service';
 import { TranslationKey } from '../i18n/translations';
 import { compactLayoutSignal } from '../compact-layout';
 
-const CANTON_CODE = 'VD';
 const ANALYSIS_DEBOUNCE_MS = 300;
 const PERCENT_PRECISION = 6;
 const PRICE_ROUNDING = 10_000;
