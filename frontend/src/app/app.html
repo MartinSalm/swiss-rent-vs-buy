@@ -1,5 +1,5 @@
-<main class="page">
-  <header class="hero">
+<header class="hero">
+  <div class="hero-content">
     <div class="topbar">
       <p class="eyebrow">{{ 'header.eyebrow' | translate }}</p>
       <div class="controls">
@@ -9,12 +9,19 @@
     </div>
     <h1>{{ 'header.title' | translate }}</h1>
     <p class="lead">{{ 'header.lead' | translate }}</p>
-  </header>
+  </div>
+</header>
 
+<main class="page">
   <app-purchase-form />
 
   <footer class="status">
-    <span [class]="'dot ' + backendStatus()"></span>
-    {{ 'status.server' | translate: { status: (statusLabels[backendStatus()] | translate) } }}
+    @if (showBackendStatus) {
+      <span [class]="'dot ' + backendStatus()"></span>
+      {{ 'status.server' | translate: { status: (statusLabels[backendStatus()] | translate) } }}
+    }
+    <a class="photo-credit" [href]="heroPhoto.pageUrl" target="_blank" rel="noopener">{{
+      'footer.photoCredit' | translate: { author: heroPhoto.author }
+    }}</a>
   </footer>
 </main>

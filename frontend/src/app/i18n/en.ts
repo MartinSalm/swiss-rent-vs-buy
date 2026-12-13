@@ -24,6 +24,12 @@ export const en: Translations = {
     up: 'available',
     down: 'unavailable',
   },
+  footer: {
+    photoCredit: 'Photo: {author} / Unsplash',
+  },
+  sections: {
+    prefilled: 'Pre-filled',
+  },
   units: {
     perYear: '/ year',
     years: 'years',

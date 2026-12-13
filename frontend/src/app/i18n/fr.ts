@@ -22,6 +22,12 @@ export const fr = {
     up: 'disponible',
     down: 'indisponible',
   },
+  footer: {
+    photoCredit: 'Photo : {author} / Unsplash',
+  },
+  sections: {
+    prefilled: 'Prérempli',
+  },
   units: {
     perYear: '/ an',
     years: 'ans',

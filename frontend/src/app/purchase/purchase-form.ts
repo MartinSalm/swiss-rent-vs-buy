@@ -138,7 +138,7 @@ export class PurchaseForm implements OnInit {
   private readonly resultCard = viewChild.required<ElementRef<HTMLElement>>('resultCard');
   protected readonly openSections = signal<Record<CollapsibleSection, boolean>>({
     costs: false,
-    assumptions: false,
+    assumptions: true,
     rules: false,
   });
 
@@ -393,7 +393,10 @@ export class PurchaseForm implements OnInit {
   }
 
   protected isSectionOpen(section: CollapsibleSection): boolean {
-    return !this.isCompact() || this.openSections()[section];
+    if (section === 'rules') {
+      return !this.isCompact() || this.openSections().rules;
+    }
+    return this.openSections()[section];
   }
 
   protected scrollToResult(): void {

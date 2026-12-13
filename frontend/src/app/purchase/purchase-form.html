@@ -147,24 +147,21 @@
       }
     </section>
 
-    <section class="card">
-      @if (isCompact()) {
-        <h2>
-          <button
-            type="button"
-            class="section-toggle"
-            [attr.aria-expanded]="isSectionOpen('costs')"
-            (click)="toggleSection('costs')"
-          >
-            <span class="step">3</span> {{ 'costs.title' | translate }}
-            @if (analysis(); as result) {
-              <span class="section-total">{{ formatCurrency(result.totalCosts) }}</span>
-            }
-          </button>
-        </h2>
-      } @else {
-        <h2><span class="step">3</span> {{ 'costs.title' | translate }}</h2>
-      }
+    <section class="card prefilled">
+      <h2>
+        <button
+          type="button"
+          class="section-toggle"
+          [attr.aria-expanded]="isSectionOpen('costs')"
+          (click)="toggleSection('costs')"
+        >
+          <span class="step">3</span> {{ 'costs.title' | translate }}
+          <span class="prefilled-tag">{{ 'sections.prefilled' | translate }}</span>
+          @if (analysis(); as result) {
+            <span class="section-total">{{ formatCurrency(result.totalCosts) }}</span>
+          }
+        </button>
+      </h2>
       @if (isSectionOpen('costs')) {
         <p class="hint">{{ 'costs.hint' | translate }}</p>
         <ul class="factors">
@@ -221,21 +218,18 @@
       }
     </section>
 
-    <section class="card">
-      @if (isCompact()) {
-        <h2>
-          <button
-            type="button"
-            class="section-toggle"
-            [attr.aria-expanded]="isSectionOpen('assumptions')"
-            (click)="toggleSection('assumptions')"
-          >
-            <span class="step">4</span> {{ 'assumptions.title' | translate }}
-          </button>
-        </h2>
-      } @else {
-        <h2><span class="step">4</span> {{ 'assumptions.title' | translate }}</h2>
-      }
+    <section class="card prefilled">
+      <h2>
+        <button
+          type="button"
+          class="section-toggle"
+          [attr.aria-expanded]="isSectionOpen('assumptions')"
+          (click)="toggleSection('assumptions')"
+        >
+          <span class="step">4</span> {{ 'assumptions.title' | translate }}
+          <span class="prefilled-tag">{{ 'sections.prefilled' | translate }}</span>
+        </button>
+      </h2>
       @if (isSectionOpen('assumptions')) {
         <p class="hint">{{ 'assumptions.hint' | translate }}</p>
         <app-amount-slider
