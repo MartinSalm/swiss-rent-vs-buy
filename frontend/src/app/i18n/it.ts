@@ -214,7 +214,7 @@ export const it: Translations = {
       "Su un conto di risparmio il vostro denaro rende poco. Con l'inflazione, ciò che permette di acquistare diminuisce di anno in anno, anche se il saldo resta lo stesso.",
     compoundTitle: "L'interesse composto fa la maggior parte del lavoro",
     compoundBody:
-      "I guadagni di un anno rendono a loro volta l'anno successivo. All'inizio l'effetto è piccolo; dopo 15 o 20 anni i guadagni possono superare quanto avete versato. Il tempo conta più dell'importo iniziale.",
+      "I guadagni di un anno rendono a loro volta l'anno successivo. All'inizio l'effetto è piccolo; dopo 15 o 20 anni i guadagni possono superare quanto avete versato. Il tempo conta spesso più dell'importo iniziale.",
     rentOrBuyTitle: 'Inquilini o proprietari: investire in entrambi i casi',
     rentOrBuyBody:
       "Chi affitta investe i fondi propri che non ha messo in un'abitazione e ciò che resta del budget. Chi acquista investe ciò che resta dopo interessi, manutenzione e ammortamento. Nel calcolatore è spesso questo risparmio investito a fare la differenza.",
@@ -227,7 +227,8 @@ export const it: Translations = {
     returnLabel: 'Rendimento annuo medio',
     rateSource: 'Fonte del rendimento',
     resultTitle: 'Dopo {years} anni',
-    resultGain: 'Guadagno degli investimenti: {amount}',
+    resultTitleOne: 'Dopo 1 anno',
+    resultGain: 'Differenza rispetto ai contanti: {amount}',
     chartAriaLabel: 'Risparmio investito e tenuto in contanti nel corso degli anni',
     chartInvested: 'Investito',
     chartCash: 'Tenuto in contanti',
@@ -235,6 +236,7 @@ export const it: Translations = {
       "Investito: il capitale cresce ogni anno al rendimento scelto, poi si aggiungono i versamenti dell'anno. Tenuto in contanti: la somma dei versamenti, senza interessi. Stima senza inflazione, costi né imposte.",
     disclaimer:
       'Queste cifre sono stime basate su rendimenti passati, che non garantiscono rendimenti futuri. Le azioni possono perdere valore, soprattutto su periodi brevi. Questa pagina spiega dei principi e non costituisce una consulenza in investimenti.',
+    returnOutOfRange: "Il rendimento deve essere compreso tra {min} e {max} % all'anno.",
     error: 'Calcolo impossibile: verificate gli importi inseriti.',
   },
 };

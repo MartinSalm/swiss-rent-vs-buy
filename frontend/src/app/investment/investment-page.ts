@@ -60,6 +60,13 @@ export class InvestmentPage implements OnInit {
   protected readonly selectedRateParameter = computed(() =>
     this.parameters().find((parameter) => parameter.code === this.indexCode()),
   );
+  protected readonly returnOutOfRange = computed(() => {
+    const returnPercent = this.returnPercent();
+    return (
+      returnPercent !== null &&
+      (returnPercent < this.returnBounds.min || returnPercent > this.returnBounds.max)
+    );
+  });
   protected readonly finalYear = computed(() => this.projection()?.at(-1) ?? null);
 
   private readonly currencyFormat = computed(
@@ -71,10 +78,24 @@ export class InvestmentPage implements OnInit {
       }),
   );
 
+  private readonly signedCurrencyFormat = computed(
+    () =>
+      new Intl.NumberFormat(this.translation.locale(), {
+        style: 'currency',
+        currency: 'CHF',
+        maximumFractionDigits: 0,
+        signDisplay: 'exceptZero',
+      }),
+  );
+
   constructor() {
     effect(() => {
       const returnPercent = this.returnPercent();
       if (returnPercent === null) {
+        return;
+      }
+      if (this.returnOutOfRange()) {
+        this.projection.set(null);
         return;
       }
       this.inputChanges.next({
@@ -122,6 +143,10 @@ export class InvestmentPage implements OnInit {
 
   protected formatAmount(amount: number): string {
     return this.currencyFormat().format(amount);
+  }
+
+  protected formatDifference(amount: number): string {
+    return this.signedCurrencyFormat().format(amount);
   }
 
   private applyIndexRate(): void {

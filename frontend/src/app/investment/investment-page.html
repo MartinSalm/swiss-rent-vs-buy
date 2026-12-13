@@ -73,13 +73,23 @@
       }}</a>
     }
 
-    @if (errorMessage(); as message) {
+    @if (returnOutOfRange()) {
+      <p class="error" role="alert">
+        {{
+          'invest.returnOutOfRange' | translate: { min: returnBounds.min, max: returnBounds.max }
+        }}
+      </p>
+    } @else if (errorMessage(); as message) {
       <p class="error" role="alert">{{ message | translate }}</p>
     }
 
     @if (finalYear(); as lastYear) {
       <p class="result-title">
-        {{ 'invest.resultTitle' | translate: { years: lastYear.year } }}
+        @if (lastYear.year === 1) {
+          {{ 'invest.resultTitleOne' | translate }}
+        } @else {
+          {{ 'invest.resultTitle' | translate: { years: lastYear.year } }}
+        }
       </p>
       <div class="results">
         <div class="result invested">
@@ -94,7 +104,7 @@
       <p class="gain">
         {{
           'invest.resultGain'
-            | translate: { amount: formatAmount(lastYear.invested - lastYear.contributed) }
+            | translate: { amount: formatDifference(lastYear.invested - lastYear.contributed) }
         }}
       </p>
     }

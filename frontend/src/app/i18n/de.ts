@@ -215,7 +215,7 @@ export const de: Translations = {
       'Auf einem Sparkonto bringt Ihr Geld wenig ein. Mit der Inflation sinkt Jahr für Jahr, was Sie damit kaufen können, auch wenn der Kontostand gleich bleibt.',
     compoundTitle: 'Der Zinseszinseffekt erledigt die meiste Arbeit',
     compoundBody:
-      'Die Gewinne eines Jahres bringen im nächsten Jahr selbst Ertrag. Anfangs ist der Effekt klein; nach 15 oder 20 Jahren können die Gewinne höher sein als das, was Sie eingezahlt haben. Die Zeit zählt mehr als der Startbetrag.',
+      'Die Gewinne eines Jahres bringen im nächsten Jahr selbst Ertrag. Anfangs ist der Effekt klein; nach 15 oder 20 Jahren können die Gewinne höher sein als das, was Sie eingezahlt haben. Die Zeit zählt oft mehr als der Startbetrag.',
     rentOrBuyTitle: 'Mieter oder Eigentümer: in beiden Fällen investieren',
     rentOrBuyBody:
       'Mieter legen das Eigenkapital an, das sie nicht in eine Wohnung gesteckt haben, und was vom Budget übrig bleibt. Eigentümer legen an, was nach Zinsen, Unterhalt und Amortisation übrig bleibt. Im Rechner gibt oft dieses angelegte Ersparte den Ausschlag.',
@@ -228,14 +228,16 @@ export const de: Translations = {
     returnLabel: 'Durchschnittliche Jahresrendite',
     rateSource: 'Quelle der Rendite',
     resultTitle: 'Nach {years} Jahren',
-    resultGain: 'Anlagegewinn: {amount}',
-    chartAriaLabel: 'Angelegtes und als Bargeld gehaltenes Ersparnis über die Jahre',
+    resultTitleOne: 'Nach 1 Jahr',
+    resultGain: 'Unterschied zum Bargeld: {amount}',
+    chartAriaLabel: 'Angelegte und als Bargeld gehaltene Ersparnisse über die Jahre',
     chartInvested: 'Angelegt',
     chartCash: 'Als Bargeld gehalten',
     explanation:
       'Angelegt: Das Kapital wächst jedes Jahr mit der gewählten Rendite, danach kommen die Einzahlungen des Jahres hinzu. Als Bargeld gehalten: die Summe der Einzahlungen, ohne Zinsen. Schätzung ohne Inflation, Gebühren und Steuern.',
     disclaimer:
       'Diese Zahlen sind Schätzungen auf Basis vergangener Renditen, die keine künftigen Renditen garantieren. Aktien können an Wert verlieren, besonders über kurze Zeiträume. Diese Seite erklärt Grundsätze und ist keine Anlageberatung.',
+    returnOutOfRange: 'Die Rendite muss zwischen {min} und {max} % pro Jahr liegen.',
     error: 'Berechnung nicht möglich: Prüfen Sie die eingegebenen Beträge.',
   },
 };

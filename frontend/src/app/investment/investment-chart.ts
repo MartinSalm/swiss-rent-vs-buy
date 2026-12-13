@@ -76,12 +76,15 @@ export class InvestmentChart {
         data: years.map((year) => year.invested),
         borderColor: investedColor,
         backgroundColor: investedColor,
+        order: 1,
       },
       {
         label: translate('invest.chartCash'),
         data: years.map((year) => year.contributed),
         borderColor: cashColor,
         backgroundColor: cashColor,
+        borderDash: [6, 4],
+        order: 0,
       },
     ];
     const options: ChartOptions<'line'> = {
@@ -99,7 +102,12 @@ export class InvestmentChart {
         },
       },
       plugins: {
-        legend: { labels: { color: textColor } },
+        legend: {
+          labels: {
+            color: textColor,
+            sort: (first, second) => (first.datasetIndex ?? 0) - (second.datasetIndex ?? 0),
+          },
+        },
         tooltip: {
           callbacks: {
             title: (items) => translate('chart.yearTooltip', { year: items[0].label }),
