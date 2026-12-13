@@ -206,4 +206,32 @@ class ParameterRepositoryTest extends Specification {
         parameterRepository.findApplicable("VD", null, date).find { it.code() == "NOTIONAL_INTEREST_RATE" }.value()
     }
 
+
+    def "upsert inserts, then reports unchanged, then updates a revised value"() {
+        expect:
+        upsertTestRate(0.020892) == UpsertOutcome.INSERTED
+        upsertTestRate(0.020892) == UpsertOutcome.UNCHANGED
+        upsertTestRate(0.021) == UpsertOutcome.UPDATED
+        jdbcTemplate.queryForObject("SELECT COUNT(*) FROM parameter WHERE code = 'TEST_RATE'", Integer) == 1
+        jdbcTemplate.queryForObject("SELECT value FROM parameter WHERE code = 'TEST_RATE'", BigDecimal) == 0.021
+    }
+
+    def "latest effective date ignores canton rows"() {
+        given:
+        jdbcTemplate.update("""
+                INSERT INTO parameter (code, canton_code, value, unit, effective_from, source_url) VALUES
+                ('TEST_RATE', NULL, 0.1, 'RATE', DATE '2026-10-01', 'https://example.test'),
+                ('TEST_RATE', 'VD', 0.2, 'RATE', DATE '2026-12-01', 'https://example.test')
+                """)
+
+        expect:
+        parameterRepository.findLatestEffectiveFrom("TEST_RATE") == Optional.of(LocalDate.of(2026, 10, 1))
+        parameterRepository.findLatestEffectiveFrom("UNKNOWN_RATE") == Optional.empty()
+    }
+
+    private UpsertOutcome upsertTestRate(BigDecimal value) {
+        parameterRepository.upsertNational("TEST_RATE", LocalDate.of(2026, 10, 1), value, "RATE",
+                "https://example.test", "OFFICIAL")
+    }
+
 }
