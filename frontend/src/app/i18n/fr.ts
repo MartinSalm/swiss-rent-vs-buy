@@ -25,6 +25,9 @@ export const fr = {
   footer: {
     photoCredit: 'Photo : {author} / Unsplash',
   },
+  sections: {
+    prefilled: 'Prérempli',
+  },
   units: {
     perYear: '/ an',
     years: 'ans',

@@ -147,7 +147,7 @@
       }
     </section>
 
-    <section class="card">
+    <section class="card prefilled">
       <h2>
         <button
           type="button"
@@ -156,6 +156,7 @@
           (click)="toggleSection('costs')"
         >
           <span class="step">3</span> {{ 'costs.title' | translate }}
+          <span class="prefilled-tag">{{ 'sections.prefilled' | translate }}</span>
           @if (analysis(); as result) {
             <span class="section-total">{{ formatCurrency(result.totalCosts) }}</span>
           }
@@ -217,7 +218,7 @@
       }
     </section>
 
-    <section class="card">
+    <section class="card prefilled">
       <h2>
         <button
           type="button"
@@ -226,6 +227,7 @@
           (click)="toggleSection('assumptions')"
         >
           <span class="step">4</span> {{ 'assumptions.title' | translate }}
+          <span class="prefilled-tag">{{ 'sections.prefilled' | translate }}</span>
         </button>
       </h2>
       @if (isSectionOpen('assumptions')) {

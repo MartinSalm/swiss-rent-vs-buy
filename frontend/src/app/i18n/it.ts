@@ -27,6 +27,9 @@ export const it: Translations = {
   footer: {
     photoCredit: 'Foto: {author} / Unsplash',
   },
+  sections: {
+    prefilled: 'Precompilato',
+  },
   units: {
     perYear: '/ anno',
     years: 'anni',

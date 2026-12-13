@@ -138,7 +138,7 @@ export class PurchaseForm implements OnInit {
   private readonly resultCard = viewChild.required<ElementRef<HTMLElement>>('resultCard');
   protected readonly openSections = signal<Record<CollapsibleSection, boolean>>({
     costs: false,
-    assumptions: false,
+    assumptions: true,
     rules: false,
   });
 

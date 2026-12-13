@@ -27,6 +27,9 @@ export const en: Translations = {
   footer: {
     photoCredit: 'Photo: {author} / Unsplash',
   },
+  sections: {
+    prefilled: 'Pre-filled',
+  },
   units: {
     perYear: '/ year',
     years: 'years',
