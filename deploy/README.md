@@ -82,6 +82,14 @@ Merge a PR into `main` (or re-run the latest `main` workflow). The server pulls 
 2. Set the `SITE_ADDRESS` variable to the domain.
 3. Re-run the latest deploy. Caddy gets a certificate for the new name.
 
+## Imported data
+
+The backend imports the SNB average rate for new 10-year fixed mortgages (cube `zikrepro`) into the `parameter` table. It checks the SNB every day at 06:00 (Europe/Zurich) and once at startup, and downloads only when the SNB has published a new edition. Every run is logged in the `import_run` table. The import is enabled with `SNB_IMPORT_ENABLED=true` (set in `compose.prod.yaml`).
+
+`GET /api/data-freshness` returns 200 when the newest month is recent enough and 503 when it is stale (threshold `snb.import.max-age`, 75 days by default). It is separate from `/actuator/health`, so a late SNB publication never fails a deploy.
+
+The `Data freshness` workflow calls that endpoint every day. When the data is stale the run fails and GitHub emails you. GitHub disables scheduled workflows after 60 days without repository activity: re-enable it in the Actions tab if that happens.
+
 ## Rollback
 
 - Preferred: in GitHub Actions, open the run of an earlier working commit and re-run its `deploy` job. That redeploys that commit's image tag.
