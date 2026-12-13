@@ -35,6 +35,7 @@ import { InfoTip } from './info-tip';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { TranslationService } from '../i18n/translation.service';
 import { TranslationKey } from '../i18n/translations';
+import { compactLayoutSignal } from '../compact-layout';
 
 const CANTON_CODE = 'VD';
 const ANALYSIS_DEBOUNCE_MS = 300;
@@ -59,6 +60,8 @@ interface SurfaceEstimate {
   pricePerM2: Parameter;
   rentPerM2: Parameter;
 }
+
+type CollapsibleSection = 'costs' | 'assumptions' | 'rules';
 
 interface BankRuleExplanation {
   title: string;
@@ -129,6 +132,12 @@ export class PurchaseForm implements OnInit {
   protected readonly firstYear = computed(() => this.comparison()?.years[1] ?? null);
   protected readonly errorMessage = signal<TranslationKey | null>(null);
   protected readonly loaded = signal(false);
+  protected readonly isCompact = compactLayoutSignal();
+  protected readonly openSections = signal<Record<CollapsibleSection, boolean>>({
+    costs: false,
+    assumptions: false,
+    rules: false,
+  });
 
   protected readonly surfaceEstimate = computed<SurfaceEstimate | null>(() => {
     const pricePerM2 = this.parametersByCode().get('MARKET_PRICE_PER_M2');
@@ -378,6 +387,14 @@ export class PurchaseForm implements OnInit {
       );
     }
     return factor.sourceUrl;
+  }
+
+  protected isSectionOpen(section: CollapsibleSection): boolean {
+    return !this.isCompact() || this.openSections()[section];
+  }
+
+  protected toggleSection(section: CollapsibleSection): void {
+    this.openSections.update((sections) => ({ ...sections, [section]: !sections[section] }));
   }
 
   protected costAmount(code: string): number {

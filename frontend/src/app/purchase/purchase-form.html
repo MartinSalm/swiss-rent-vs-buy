@@ -148,129 +148,162 @@
     </section>
 
     <section class="card">
-      <h2><span class="step">3</span> {{ 'costs.title' | translate }}</h2>
-      <p class="hint">{{ 'costs.hint' | translate }}</p>
-      <ul class="factors">
-        @for (factor of costFactors(); track factor.code) {
-          <li [attr.data-code]="factor.code" [class.off]="!factor.enabled">
-            <label class="switch compact">
-              <input
-                type="checkbox"
-                [checked]="factor.enabled"
-                [attr.aria-label]="factor.label | translate"
-                (change)="toggleCostFactor(factor.code, $any($event.target).checked)"
-              />
-              <span class="track"></span>
-            </label>
-            <span class="name">
-              {{ factor.label | translate }}
-              <app-info-tip [text]="factor.hint | translate" />
-              @if (sourceUrlOf(factor); as sourceUrl) {
-                <a class="source" [href]="sourceUrl" target="_blank" rel="noopener">{{
-                  'costs.source' | translate
-                }}</a>
-              }
-            </span>
-            <span class="rate">
-              @if (factor.code === notaryFeeCode) {
-                @if (showNotaryQuote()) {
-                  <input
-                    type="text"
-                    inputmode="decimal"
-                    [placeholder]="'costs.quotePlaceholder' | translate"
-                    [attr.aria-label]="'costs.quoteAriaLabel' | translate"
-                    [value]="notaryQuote() ?? ''"
-                    (change)="typeNotaryQuote($any($event.target).value)"
-                  />
-                  <span class="unit">CHF</span>
-                  <button type="button" class="link" (click)="useOfficialNotaryTariff()">
-                    {{ 'costs.officialTariff' | translate }}
-                  </button>
-                } @else {
-                  <span class="unit">{{ factor.basis | translate }}</span>
-                  <button type="button" class="link" (click)="showNotaryQuote.set(true)">
-                    {{ 'costs.haveQuote' | translate }}
-                  </button>
+      @if (isCompact()) {
+        <h2>
+          <button
+            type="button"
+            class="section-toggle"
+            [attr.aria-expanded]="isSectionOpen('costs')"
+            (click)="toggleSection('costs')"
+          >
+            <span class="step">3</span> {{ 'costs.title' | translate }}
+            @if (analysis(); as result) {
+              <span class="section-total">{{ formatCurrency(result.totalCosts) }}</span>
+            }
+          </button>
+        </h2>
+      } @else {
+        <h2><span class="step">3</span> {{ 'costs.title' | translate }}</h2>
+      }
+      @if (isSectionOpen('costs')) {
+        <p class="hint">{{ 'costs.hint' | translate }}</p>
+        <ul class="factors">
+          @for (factor of costFactors(); track factor.code) {
+            <li [attr.data-code]="factor.code" [class.off]="!factor.enabled">
+              <label class="switch compact">
+                <input
+                  type="checkbox"
+                  [checked]="factor.enabled"
+                  [attr.aria-label]="factor.label | translate"
+                  (change)="toggleCostFactor(factor.code, $any($event.target).checked)"
+                />
+                <span class="track"></span>
+              </label>
+              <span class="name">
+                {{ factor.label | translate }}
+                <app-info-tip [text]="factor.hint | translate" />
+                @if (sourceUrlOf(factor); as sourceUrl) {
+                  <a class="source" [href]="sourceUrl" target="_blank" rel="noopener">{{
+                    'costs.source' | translate
+                  }}</a>
                 }
-              } @else {
-                <span>{{ formatRate(factor.percent) }} %</span>
-                <span class="unit">{{ factor.basis | translate }}</span>
-              }
-            </span>
-            <span class="amount">{{ formatCurrency(costAmount(factor.code)) }}</span>
-          </li>
-        }
-      </ul>
+              </span>
+              <span class="rate">
+                @if (factor.code === notaryFeeCode) {
+                  @if (showNotaryQuote()) {
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      [placeholder]="'costs.quotePlaceholder' | translate"
+                      [attr.aria-label]="'costs.quoteAriaLabel' | translate"
+                      [value]="notaryQuote() ?? ''"
+                      (change)="typeNotaryQuote($any($event.target).value)"
+                    />
+                    <span class="unit">CHF</span>
+                    <button type="button" class="link" (click)="useOfficialNotaryTariff()">
+                      {{ 'costs.officialTariff' | translate }}
+                    </button>
+                  } @else {
+                    <span class="unit">{{ factor.basis | translate }}</span>
+                    <button type="button" class="link" (click)="showNotaryQuote.set(true)">
+                      {{ 'costs.haveQuote' | translate }}
+                    </button>
+                  }
+                } @else {
+                  <span>{{ formatRate(factor.percent) }} %</span>
+                  <span class="unit">{{ factor.basis | translate }}</span>
+                }
+              </span>
+              <span class="amount">{{ formatCurrency(costAmount(factor.code)) }}</span>
+            </li>
+          }
+        </ul>
+      }
     </section>
 
     <section class="card">
-      <h2><span class="step">4</span> {{ 'assumptions.title' | translate }}</h2>
-      <p class="hint">{{ 'assumptions.hint' | translate }}</p>
-      <app-amount-slider
-        id="horizon"
-        [label]="'assumptions.horizonLabel' | translate"
-        [suffix]="'units.years' | translate"
-        [min]="1"
-        [max]="50"
-        [step]="1"
-        [(value)]="horizonYears"
-      />
-      @for (assumption of assumptions(); track assumption.field) {
-        @if (assumption.code !== 'PILLAR2_INTEREST_RATE' || usesPillar2()) {
-          @if (assumption.field === 'etfReturnRate') {
-            <label class="select-field" for="etf-index">
-              {{ 'assumptions.renterInvestments' | translate }}
-              <select
-                id="etf-index"
-                [value]="etfIndexCode()"
-                (change)="selectEtfIndex($any($event.target).value)"
-              >
-                @for (option of etfIndexOptions; track option.code) {
-                  <option [value]="option.code" [selected]="option.code === etfIndexCode()">
-                    {{ option.label | translate }}
-                  </option>
-                }
-              </select>
-            </label>
-          }
-          <app-amount-slider
-            [id]="assumption.code"
-            [label]="assumption.label | translate"
-            [hint]="assumption.hint ? (assumption.hint | translate) : undefined"
-            [suffix]="'units.percentPerYear' | translate"
-            [min]="assumption.min"
-            [max]="assumption.max"
-            [step]="0.1"
-            [decimals]="2"
-            [value]="assumptionPercents()[assumption.field]"
-            (valueChange)="setAssumption(assumption.field, $event)"
-          />
-          <p class="hint assumption-source">
-            {{
-              'assumptions.suggestedValue'
-                | translate: { value: formatRate(assumption.defaultPercent) }
-            }}
-            @if (assumption.privateSource) {
-              <span class="private">{{ 'assumptions.privateEstimate' | translate }}</span>
+      @if (isCompact()) {
+        <h2>
+          <button
+            type="button"
+            class="section-toggle"
+            [attr.aria-expanded]="isSectionOpen('assumptions')"
+            (click)="toggleSection('assumptions')"
+          >
+            <span class="step">4</span> {{ 'assumptions.title' | translate }}
+          </button>
+        </h2>
+      } @else {
+        <h2><span class="step">4</span> {{ 'assumptions.title' | translate }}</h2>
+      }
+      @if (isSectionOpen('assumptions')) {
+        <p class="hint">{{ 'assumptions.hint' | translate }}</p>
+        <app-amount-slider
+          id="horizon"
+          [label]="'assumptions.horizonLabel' | translate"
+          [suffix]="'units.years' | translate"
+          [min]="1"
+          [max]="50"
+          [step]="1"
+          [(value)]="horizonYears"
+        />
+        @for (assumption of assumptions(); track assumption.field) {
+          @if (assumption.code !== 'PILLAR2_INTEREST_RATE' || usesPillar2()) {
+            @if (assumption.field === 'etfReturnRate') {
+              <label class="select-field" for="etf-index">
+                {{ 'assumptions.renterInvestments' | translate }}
+                <select
+                  id="etf-index"
+                  [value]="etfIndexCode()"
+                  (change)="selectEtfIndex($any($event.target).value)"
+                >
+                  @for (option of etfIndexOptions; track option.code) {
+                    <option [value]="option.code" [selected]="option.code === etfIndexCode()">
+                      {{ option.label | translate }}
+                    </option>
+                  }
+                </select>
+              </label>
             }
-            <a [href]="assumption.sourceUrl" target="_blank" rel="noopener">{{
-              'assumptions.source' | translate
-            }}</a>
-            @if (assumptionPercents()[assumption.field] !== assumption.defaultPercent) {
-              <button
-                type="button"
-                class="link"
-                (click)="setAssumption(assumption.field, assumption.defaultPercent)"
-              >
-                {{
-                  'assumptions.resetTo'
-                    | translate: { value: formatRate(assumption.defaultPercent) }
-                }}
-              </button>
+            <app-amount-slider
+              [id]="assumption.code"
+              [label]="assumption.label | translate"
+              [hint]="assumption.hint ? (assumption.hint | translate) : undefined"
+              [suffix]="'units.percentPerYear' | translate"
+              [min]="assumption.min"
+              [max]="assumption.max"
+              [step]="0.1"
+              [decimals]="2"
+              [value]="assumptionPercents()[assumption.field]"
+              (valueChange)="setAssumption(assumption.field, $event)"
+            />
+            <p class="hint assumption-source">
+              {{
+                'assumptions.suggestedValue'
+                  | translate: { value: formatRate(assumption.defaultPercent) }
+              }}
+              @if (assumption.privateSource) {
+                <span class="private">{{ 'assumptions.privateEstimate' | translate }}</span>
+              }
+              <a [href]="assumption.sourceUrl" target="_blank" rel="noopener">{{
+                'assumptions.source' | translate
+              }}</a>
+              @if (assumptionPercents()[assumption.field] !== assumption.defaultPercent) {
+                <button
+                  type="button"
+                  class="link"
+                  (click)="setAssumption(assumption.field, assumption.defaultPercent)"
+                >
+                  {{
+                    'assumptions.resetTo'
+                      | translate: { value: formatRate(assumption.defaultPercent) }
+                  }}
+                </button>
+              }
+            </p>
+            @if (assumption.note; as note) {
+              <p class="hint">{{ note | translate }}</p>
             }
-          </p>
-          @if (assumption.note; as note) {
-            <p class="hint">{{ note | translate }}</p>
           }
         }
       }
@@ -360,23 +393,38 @@
     </section>
 
     <section class="card rules">
-      <h2>{{ 'rules.title' | translate }}</h2>
-      <ul>
-        @for (rule of bankRuleExplanations(); track rule.title) {
-          <li>
-            <span class="rule-value">{{ rule.value }}</span>
-            <span>
-              <strong>{{ rule.title }}</strong>
-              <span class="rule-text">{{ rule.text }}</span>
-              @if (rule.sourceUrl) {
-                <a [href]="rule.sourceUrl" target="_blank" rel="noopener">{{
-                  'rules.officialSource' | translate
-                }}</a>
-              }
-            </span>
-          </li>
-        }
-      </ul>
+      @if (isCompact()) {
+        <h2>
+          <button
+            type="button"
+            class="section-toggle"
+            [attr.aria-expanded]="isSectionOpen('rules')"
+            (click)="toggleSection('rules')"
+          >
+            {{ 'rules.title' | translate }}
+          </button>
+        </h2>
+      } @else {
+        <h2>{{ 'rules.title' | translate }}</h2>
+      }
+      @if (isSectionOpen('rules')) {
+        <ul>
+          @for (rule of bankRuleExplanations(); track rule.title) {
+            <li>
+              <span class="rule-value">{{ rule.value }}</span>
+              <span>
+                <strong>{{ rule.title }}</strong>
+                <span class="rule-text">{{ rule.text }}</span>
+                @if (rule.sourceUrl) {
+                  <a [href]="rule.sourceUrl" target="_blank" rel="noopener">{{
+                    'rules.officialSource' | translate
+                  }}</a>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      }
     </section>
 
     <p class="disclaimer">{{ 'disclaimer' | translate }}</p>
