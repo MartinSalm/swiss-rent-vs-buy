@@ -90,6 +90,10 @@ docker compose --profile app down
 
 nginx serves the Angular build and reverse-proxies `/api` to the backend.
 
+## Deployment
+
+Every merge to `main` is deployed to a Hetzner Cloud ARM server, behind Caddy with HTTPS. For the setup and how it works, see [deploy/README.md](deploy/README.md).
+
 ## Tech stack
 
 - Spring Boot (calculation engine and API)
