@@ -125,6 +125,7 @@ export const fr = {
   },
   comparison: {
     title: 'Louer ou acheter ?',
+    showResult: 'Voir le résultat détaillé',
     rentWins: 'Louer reste plus avantageux sur {years} ans',
     rentWinsDetail: 'Après {years} ans, louer et placer laisse environ {amount} de plus.',
     buyWinsFromStart: 'Acheter est plus avantageux dès le départ',

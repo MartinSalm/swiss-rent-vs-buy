@@ -50,6 +50,25 @@ body {
   line-height: 1.5;
 }
 
+:root {
+  --result-bar-space: 120px;
+}
+
+@media (max-width: 860px) {
+  html {
+    scroll-padding-bottom: var(--result-bar-space);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .warning {
   margin: 8px 0;
   padding: 10px 12px;

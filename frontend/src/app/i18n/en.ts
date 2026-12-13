@@ -127,6 +127,7 @@ export const en: Translations = {
   },
   comparison: {
     title: 'Rent or buy?',
+    showResult: 'See the detailed result',
     rentWins: 'Renting stays better over {years} years',
     rentWinsDetail: 'After {years} years, renting and investing leaves about {amount} more.',
     buyWinsFromStart: 'Buying is better from the start',

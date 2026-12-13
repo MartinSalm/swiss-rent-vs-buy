@@ -127,6 +127,7 @@ export const it: Translations = {
   },
   comparison: {
     title: 'Affittare o comprare?',
+    showResult: 'Vedi il risultato dettagliato',
     rentWins: "L'affitto resta più conveniente su {years} anni",
     rentWinsDetail: 'Dopo {years} anni, affittare e investire lascia circa {amount} in più.',
     buyWinsFromStart: "L'acquisto è più conveniente fin dall'inizio",

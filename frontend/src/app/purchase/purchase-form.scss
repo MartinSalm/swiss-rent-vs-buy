@@ -5,13 +5,14 @@
   align-items: start;
 
   @media (max-width: 860px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .inputs,
 .summary {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -31,7 +32,13 @@
   padding: 24px;
   box-shadow: 0 1px 2px rgb(28 43 42 / 4%), 0 8px 24px rgb(28 43 42 / 4%);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+
+  @media (max-width: 560px) {
+    padding: 16px;
+    gap: 16px;
+  }
 
   h2 {
     display: flex;
@@ -40,6 +47,66 @@
     font-size: 1.1rem;
     margin: 0;
   }
+}
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &::after {
+    content: '▸';
+    margin-left: auto;
+    color: var(--muted);
+  }
+
+  &[aria-expanded='true']::after {
+    content: '▾';
+  }
+}
+
+.result-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border: none;
+  background: var(--danger);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 15%);
+
+  &.ok {
+    background: var(--success);
+  }
+}
+
+.result-bar-verdict {
+  font-weight: 700;
+}
+
+.result-bar-bank {
+  font-size: 0.85rem;
+}
+
+.section-total {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .step {
@@ -335,4 +402,9 @@ dl {
   display: grid;
   gap: 6px;
   font-weight: 600;
+
+  select {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
