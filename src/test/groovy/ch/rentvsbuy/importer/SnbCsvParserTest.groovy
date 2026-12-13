@@ -33,4 +33,12 @@ class SnbCsvParserTest extends Specification {
         thrown(IllegalStateException)
     }
 
+    def "rejects a CSV whose rows carry no value"() {
+        when:
+        SnbCsvParser.parse(HEADER + '"2026-10";"M";"10";\r\n"2026-11";"M"\r\n')
+
+        then:
+        thrown(IllegalStateException)
+    }
+
 }

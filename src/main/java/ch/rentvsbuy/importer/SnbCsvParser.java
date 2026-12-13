@@ -33,6 +33,9 @@ public final class SnbCsvParser {
 			}
 			observations.add(toObservation(columns, line));
 		}
+		if (observations.isEmpty()) {
+			throw new IllegalStateException("SNB CSV contains no observation");
+		}
 		return observations;
 	}
 
