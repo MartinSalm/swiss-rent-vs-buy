@@ -9,11 +9,17 @@
     </div>
     <h1>{{ 'header.title' | translate }}</h1>
     <p class="lead">{{ 'header.lead' | translate }}</p>
+    <nav class="main-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{
+        'nav.calculator' | translate
+      }}</a>
+      <a routerLink="/invest" routerLinkActive="active">{{ 'nav.invest' | translate }}</a>
+    </nav>
   </div>
 </header>
 
 <main class="page">
-  <app-purchase-form />
+  <router-outlet />
 
   <footer class="status">
     @if (showBackendStatus) {

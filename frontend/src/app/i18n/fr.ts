@@ -7,6 +7,10 @@ export const fr = {
     title: 'Louer ou acheter ?',
     lead: "Comparez ce que devient votre argent si vous restez locataire et placez votre épargne, ou si vous achetez un logement. Frais d'achat et règles des banques suisses inclus.",
   },
+  nav: {
+    calculator: 'Calculateur',
+    invest: 'Pourquoi investir ?',
+  },
   language: {
     label: 'Langue',
   },
@@ -201,4 +205,37 @@ export const fr = {
   },
   disclaimer:
     'Estimation indicative basée sur les règles officielles citées, sans valeur de conseil financier. Chaque banque applique ses propres critères.',
+  invest: {
+    title: 'Pourquoi investir, que vous louiez ou achetiez',
+    lead: "Louer ou acheter ne décide pas de tout. Sur 20 ou 30 ans, ce que vous faites de l'argent qui reste compte autant que le choix du logement.",
+    cashTitle: "L'argent qui dort perd de la valeur",
+    cashBody:
+      "Sur un compte épargne, votre argent rapporte peu. Avec l'inflation, ce qu'il permet d'acheter diminue d'année en année, même si le montant affiché ne bouge pas.",
+    compoundTitle: 'Les intérêts composés font le gros du travail',
+    compoundBody:
+      "Les gains d'une année rapportent à leur tour l'année suivante. Au début l'effet est faible ; après 15 ou 20 ans, les gains peuvent dépasser ce que vous avez versé. Le temps compte souvent plus que le montant de départ.",
+    rentOrBuyTitle: 'Locataire ou propriétaire : investir dans les deux cas',
+    rentOrBuyBody:
+      "Le locataire place l'apport qu'il n'a pas mis dans un logement et ce qui reste de son budget. Le propriétaire place ce qui reste après les intérêts, l'entretien et l'amortissement. Dans le calculateur, c'est souvent cette épargne placée qui fait pencher la balance.",
+    backToCalculator: 'Comparer louer et acheter →',
+    simulatorTitle: 'Simulez votre épargne',
+    initialLabel: 'Montant de départ',
+    monthlyLabel: 'Versement mensuel',
+    yearsLabel: 'Durée',
+    indexLabel: 'Placé dans',
+    returnLabel: 'Rendement annuel moyen',
+    rateSource: 'Source du rendement',
+    resultTitle: 'Après {years} ans',
+    resultTitleOne: 'Après 1 an',
+    resultGain: 'Écart avec le liquide : {amount}',
+    chartAriaLabel: 'Épargne investie et gardée en liquide au fil des années',
+    chartInvested: 'Investi',
+    chartCash: 'Gardé en liquide',
+    explanation:
+      "Investi : le capital grandit chaque année au rendement choisi, puis les versements de l'année s'y ajoutent. Gardé en liquide : la somme des versements, sans intérêts. Estimation sans inflation, frais ni impôts.",
+    disclaimer:
+      'Ces chiffres sont des estimations basées sur des rendements passés, qui ne garantissent pas les rendements futurs. Les actions peuvent perdre de la valeur, surtout sur de courtes périodes. Cette page explique des principes et ne constitue pas un conseil en placement.',
+    returnOutOfRange: 'Le rendement doit être compris entre {min} et {max} % par an.',
+    error: 'Calcul impossible : vérifiez les montants saisis.',
+  },
 };

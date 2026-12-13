@@ -1,6 +1,8 @@
 import { TranslationKey } from '../i18n/translations';
 import { AffordabilityCheck } from './purchase-api';
 
+export const CANTON_CODE = 'VD';
+
 export const NOTARY_FEE_CODE = 'NOTARY_FEE';
 
 export interface CostFactorDefinition {

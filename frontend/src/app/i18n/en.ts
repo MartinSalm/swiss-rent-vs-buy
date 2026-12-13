@@ -9,6 +9,10 @@ export const en: Translations = {
     title: 'Rent or buy?',
     lead: 'Compare what happens to your money if you keep renting and invest your savings, or if you buy a home. Purchase costs and Swiss bank rules included.',
   },
+  nav: {
+    calculator: 'Calculator',
+    invest: 'Why invest?',
+  },
   language: {
     label: 'Language',
   },
@@ -202,4 +206,37 @@ export const en: Translations = {
   },
   disclaimer:
     'Indicative estimate based on the official rules cited, not financial advice. Each bank applies its own criteria.',
+  invest: {
+    title: 'Why invest, whether you rent or buy',
+    lead: "Renting or buying doesn't decide everything. Over 20 or 30 years, what you do with the money left over matters as much as your choice of home.",
+    cashTitle: 'Idle money loses value',
+    cashBody:
+      'In a savings account, your money earns little. With inflation, what it can buy shrinks year after year, even if the balance stays the same.',
+    compoundTitle: 'Compound growth does most of the work',
+    compoundBody:
+      "One year's gains earn returns of their own the next year. The effect is small at first; after 15 or 20 years, the gains can exceed what you paid in. Time often matters more than the starting amount.",
+    rentOrBuyTitle: 'Renter or owner: invest either way',
+    rentOrBuyBody:
+      "A renter invests the down payment they didn't put into a home, plus what's left of their budget. An owner invests what's left after interest, maintenance and amortization. In the calculator, this invested savings is often what tips the balance.",
+    backToCalculator: 'Compare renting and buying →',
+    simulatorTitle: 'Simulate your savings',
+    initialLabel: 'Starting amount',
+    monthlyLabel: 'Monthly contribution',
+    yearsLabel: 'Duration',
+    indexLabel: 'Invested in',
+    returnLabel: 'Average annual return',
+    rateSource: 'Return source',
+    resultTitle: 'After {years} years',
+    resultTitleOne: 'After 1 year',
+    resultGain: 'Difference from cash: {amount}',
+    chartAriaLabel: 'Savings invested and kept in cash over the years',
+    chartInvested: 'Invested',
+    chartCash: 'Kept in cash',
+    explanation:
+      "Invested: the capital grows each year at the chosen return, then that year's contributions are added. Kept in cash: the sum of contributions, without interest. Estimate without inflation, fees or taxes.",
+    disclaimer:
+      'These figures are estimates based on past returns, which do not guarantee future returns. Shares can lose value, especially over short periods. This page explains principles and is not investment advice.',
+    returnOutOfRange: 'The return must be between {min} and {max} % per year.',
+    error: 'Calculation failed: check the amounts entered.',
+  },
 };
