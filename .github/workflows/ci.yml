@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -43,9 +43,80 @@ jobs:
 
   docker:
     name: Docker images
+    if: github.event_name == 'pull_request'
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t swiss-rent-vs-buy-backend .
       - run: docker build -t swiss-rent-vs-buy-frontend ./frontend
+
+  publish:
+    name: Publish ${{ matrix.image }} image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - image: backend
+            context: .
+          - image: frontend
+            context: ./frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ghcr.io/martinsalm/swiss-rent-vs-buy-${{ matrix.image }}:${{ github.sha }}
+            ghcr.io/martinsalm/swiss-rent-vs-buy-${{ matrix.image }}:latest
+          labels: org.opencontainers.image.source=https://github.com/MartinSalm/swiss-rent-vs-buy
+
+  deploy:
+    name: Deploy to production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy server files
+        run: |
+          scp deploy/compose.prod.yaml "deploy@$DEPLOY_HOST:app/compose.yaml"
+          scp deploy/Caddyfile deploy/remote-deploy.sh "deploy@$DEPLOY_HOST:app/"
+      - name: Deploy
+        run: |
+          # shellcheck disable=SC2029
+          ssh "deploy@$DEPLOY_HOST" "cd app && ./remote-deploy.sh '$GITHUB_SHA' '$SITE_ADDRESS'"
+      - name: Check health over HTTPS
+        run: curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --retry 10 --retry-delay 6 --retry-all-errors "https://$SITE_ADDRESS/actuator/health"
