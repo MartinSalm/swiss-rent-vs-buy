@@ -22,6 +22,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-rentvsbuy}
       DB_USERNAME: ${DB_USERNAME:-rentvsbuy}
       DB_PASSWORD: ${DB_PASSWORD:-rentvsbuy}
+      SNB_IMPORT_ENABLED: "true"
     depends_on:
       postgres:
         condition: service_healthy
