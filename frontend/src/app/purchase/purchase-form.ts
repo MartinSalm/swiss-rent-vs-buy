@@ -393,7 +393,10 @@ export class PurchaseForm implements OnInit {
   }
 
   protected isSectionOpen(section: CollapsibleSection): boolean {
-    return !this.isCompact() || this.openSections()[section];
+    if (section === 'rules') {
+      return !this.isCompact() || this.openSections().rules;
+    }
+    return this.openSections()[section];
   }
 
   protected scrollToResult(): void {
