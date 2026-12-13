@@ -127,6 +127,7 @@ export const de: Translations = {
   },
   comparison: {
     title: 'Mieten oder kaufen?',
+    showResult: 'Detailliertes Ergebnis anzeigen',
     rentWins: 'Mieten bleibt über {years} Jahre günstiger',
     rentWinsDetail: 'Nach {years} Jahren bleibt mit Mieten und Anlegen rund {amount} mehr.',
     buyWinsFromStart: 'Kaufen ist von Anfang an günstiger',

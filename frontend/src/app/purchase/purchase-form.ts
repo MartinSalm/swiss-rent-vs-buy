@@ -3,10 +3,12 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   linkedSignal,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, EMPTY, Subject, switchMap } from 'rxjs';
@@ -133,6 +135,7 @@ export class PurchaseForm implements OnInit {
   protected readonly errorMessage = signal<TranslationKey | null>(null);
   protected readonly loaded = signal(false);
   protected readonly isCompact = compactLayoutSignal();
+  private readonly resultCard = viewChild.required<ElementRef<HTMLElement>>('resultCard');
   protected readonly openSections = signal<Record<CollapsibleSection, boolean>>({
     costs: false,
     assumptions: false,
@@ -391,6 +394,10 @@ export class PurchaseForm implements OnInit {
 
   protected isSectionOpen(section: CollapsibleSection): boolean {
     return !this.isCompact() || this.openSections()[section];
+  }
+
+  protected scrollToResult(): void {
+    this.resultCard().nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected toggleSection(section: CollapsibleSection): void {

@@ -73,6 +73,36 @@
   }
 }
 
+.result-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border: none;
+  background: var(--danger);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 15%);
+
+  &.ok {
+    background: var(--success);
+  }
+}
+
+.result-bar-verdict {
+  font-weight: 700;
+}
+
+.result-bar-bank {
+  font-size: 0.85rem;
+}
+
 .section-total {
   color: var(--muted);
   font-size: 0.95rem;

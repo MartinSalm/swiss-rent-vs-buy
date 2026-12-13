@@ -311,7 +311,7 @@
   </div>
 
   <aside class="summary">
-    <section class="card result">
+    <section #resultCard class="card result">
       <h2>{{ 'comparison.title' | translate }}</h2>
       @if (errorMessage(); as message) {
         <p class="error">{{ message | translate }}</p>
@@ -430,3 +430,21 @@
     <p class="disclaimer">{{ 'disclaimer' | translate }}</p>
   </aside>
 </div>
+
+@if (isCompact() && verdict(); as verdictText) {
+  <button
+    type="button"
+    class="result-bar"
+    [class.ok]="verdictText.buyWins"
+    (click)="scrollToResult()"
+  >
+    <span class="result-bar-verdict">{{ verdictText.title }}</span>
+    @if (analysis(); as result) {
+      <span class="result-bar-bank">
+        {{ result.affordable ? '✓' : '✗' }}
+        {{ (result.affordable ? 'bank.accepts' : 'bank.refuses') | translate }}
+      </span>
+    }
+    <span class="visually-hidden">{{ 'comparison.showResult' | translate }}</span>
+  </button>
+}
