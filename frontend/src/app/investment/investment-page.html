@@ -112,6 +112,9 @@
       <app-investment-chart [years]="years" />
       <p class="hint">{{ 'invest.explanation' | translate }}</p>
     }
-    <p class="disclaimer">{{ 'invest.disclaimer' | translate }}</p>
+    <p class="disclaimer">
+      <span class="disclaimer-icon" aria-hidden="true">&#9888;&#xFE0E;</span>
+      <span>{{ 'invest.disclaimer' | translate }}</span>
+    </p>
   </section>
 </div>
