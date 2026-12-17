@@ -5,7 +5,7 @@ export const de: Translations = {
     title: 'Mieten oder kaufen? – Schweiz',
   },
   header: {
-    eyebrow: 'Schweiz · Kanton Waadt',
+    eyebrow: 'Schweiz · Kantone Waadt und Genf',
     title: 'Mieten oder kaufen?',
     lead: 'Vergleichen Sie, was aus Ihrem Geld wird, wenn Sie Mieter bleiben und Ihr Erspartes anlegen, oder wenn Sie Wohneigentum kaufen. Kaufnebenkosten und Regeln der Schweizer Banken inbegriffen.',
   },
@@ -58,12 +58,17 @@ export const de: Translations = {
     budgetHint:
       'Was Ihr Haushalt jeden Monat nach Steuern und laufenden Ausgaben für Wohnen und Sparen ausgeben kann. Beide Szenarien nutzen dasselbe Budget: Was nach der Miete oder den Eigentümerkosten übrig bleibt, wird angelegt.',
   },
+  cantons: {
+    geneva: 'Genf',
+    vaud: 'Waadt',
+  },
   home: {
     title: 'Die Immobilie',
+    cantonLabel: 'Kanton',
     communeLabel: 'Gemeinde',
     communeHint:
-      'Miete und Preis pro m² stammen aus der Gemeinde, wenn Daten vorliegen (Gemeinden über 5000 Einwohner), sonst aus dem Kantonsdurchschnitt. Auch die Gemeindesteuer auf den Kauf richtet sich nach der Gemeinde.',
-    cantonAverage: 'Durchschnitt Kanton Waadt',
+      'Miete und Preis pro m² stammen aus der Gemeinde, wenn Daten vorliegen (vor allem grössere Gemeinden), sonst aus dem Kantonsdurchschnitt. Auch die Steuer auf den Kauf richtet sich nach Kanton und Gemeinde.',
+    cantonAverage: 'Kantonsdurchschnitt ({canton})',
     priceLabel: 'Kaufpreis',
     surfaceLabel: 'Wohnfläche',
     surfacePlaceholder: 'z. B. 100',
@@ -73,7 +78,7 @@ export const de: Translations = {
     priceSource: 'Quelle Preis',
     rentSource: 'Quelle Miete',
     rentEstimateNote:
-      'Aus dem Preis geschätzt, für {place}: amtliche Miete eines neuen Mietvertrags ({rentPerM2} pro m² und Monat, BFS) bei {pricePerM2} pro m² beim Kauf (Inserate). Amtliche Mieten sind eher tief: Ändern Sie sie, wenn Sie die Marktmiete kennen. Dieser Betrag wiegt am stärksten auf dem Ergebnis.',
+      'Aus dem Preis geschätzt, für {place}: amtliche Miete eines neuen Mietvertrags ({rentPerM2} pro m² und Monat) bei {pricePerM2} pro m² beim Kauf (Inserate). Amtliche Mieten sind eher tief: Ändern Sie sie, wenn Sie die Marktmiete kennen. Dieser Betrag wiegt am stärksten auf dem Ergebnis.',
     openSurfaceHelper: 'Ich kenne den Preis nicht: anhand der Wohnfläche schätzen',
   },
   costs: {
@@ -86,7 +91,8 @@ export const de: Translations = {
     haveQuote: 'Ich habe eine Offerte',
     basisPrice: 'des Preises',
     basisMortgage: 'des geliehenen Betrags',
-    basisNotaryTariff: 'offizieller Waadtländer Tarif',
+    basisNotaryTariff: 'offizieller kantonaler Tarif',
+    basisPrimaryResidence: 'wenn Preis ≤ {maxPrice}',
     transferTaxCantonalLabel: 'Steuer auf den Kauf – Kanton',
     transferTaxCantonalHint:
       'Einmalige Steuer an den Kanton, wenn eine Liegenschaft den Eigentümer wechselt (Handänderungssteuer).',
@@ -99,9 +105,15 @@ export const de: Translations = {
     mortgageNoteLabel: 'Sicherheit für die Bank',
     mortgageNoteHint:
       'Kosten für die Errichtung des Schuldbriefs, des Dokuments, mit dem die Immobilie der Bank als Sicherheit dient. Oft unnötig, wenn Sie den Schuldbrief des Verkäufers übernehmen: dann deaktivieren.',
+    mortgageTaxLabel: 'Steuer auf die Hypothek',
+    mortgageTaxHint:
+      'Einmalige Steuer an den Kanton, wenn eine neue Sicherheit für die Bank errichtet wird (Registrierungsabgabe). Oft vermeidbar, wenn Sie den Schuldbrief des Verkäufers übernehmen: dann deaktivieren.',
+    primaryResidenceLabel: 'Ermässigung Hauptwohnsitz (Casatax)',
+    primaryResidenceHint:
+      'Genf senkt die Steuer auf den Kauf und halbiert die Steuer auf die Hypothek, wenn der Preis die Obergrenze nicht übersteigt und Sie mindestens 3 Jahre in der Immobilie wohnen. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
     notaryLabel: 'Notar',
     notaryHint:
-      'Der Notar verfasst den Kaufvertrag und lässt ihn unterzeichnen. Betrag gemäss offiziellem Waadtländer Notariatstarif (inkl. MWST) für einen einfachen Kauf. Auslagen und Vorbereitungsarbeiten sind nicht enthalten: Verlangen Sie eine Offerte.',
+      'Der Notar verfasst den Kaufvertrag und lässt ihn unterzeichnen. Betrag gemäss offiziellem Notariatstarif des Kantons (inkl. MWST) für einen einfachen Kauf. Die Urkunde für die Sicherheit der Bank, Auslagen und Vorbereitungsarbeiten sind nicht enthalten: Verlangen Sie eine Offerte.',
   },
   assumptions: {
     title: 'Annahmen',

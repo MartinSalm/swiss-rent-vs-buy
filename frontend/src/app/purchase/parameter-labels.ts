@@ -1,9 +1,15 @@
 import { TranslationKey } from '../i18n/translations';
 import { AffordabilityCheck } from './purchase-api';
 
-export const CANTON_CODE = 'VD';
+export const DEFAULT_CANTON_CODE = 'VD';
+
+export const CANTON_LABELS: Record<string, TranslationKey> = {
+  GE: 'cantons.geneva',
+  VD: 'cantons.vaud',
+};
 
 export const NOTARY_FEE_CODE = 'NOTARY_FEE';
+export const PRIMARY_RESIDENCE_RELIEF_CODE = 'PRIMARY_RESIDENCE_RELIEF';
 
 export interface CostFactorDefinition {
   code: string;
@@ -36,6 +42,18 @@ export const COST_FACTOR_DEFINITIONS: CostFactorDefinition[] = [
     label: 'costs.mortgageNoteLabel',
     hint: 'costs.mortgageNoteHint',
     basis: 'costs.basisMortgage',
+  },
+  {
+    code: 'MORTGAGE_REGISTRATION_TAX_RATE',
+    label: 'costs.mortgageTaxLabel',
+    hint: 'costs.mortgageTaxHint',
+    basis: 'costs.basisMortgage',
+  },
+  {
+    code: PRIMARY_RESIDENCE_RELIEF_CODE,
+    label: 'costs.primaryResidenceLabel',
+    hint: 'costs.primaryResidenceHint',
+    basis: 'costs.basisPrimaryResidence',
   },
   {
     code: NOTARY_FEE_CODE,

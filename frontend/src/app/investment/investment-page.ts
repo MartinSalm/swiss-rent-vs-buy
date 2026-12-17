@@ -8,7 +8,7 @@ import { AmountSlider } from '../purchase/amount-slider';
 import { Parameter, PurchaseApi } from '../purchase/purchase-api';
 import {
   ASSUMPTION_DEFINITIONS,
-  CANTON_CODE,
+  DEFAULT_CANTON_CODE,
   ETF_INDEX_OPTIONS,
 } from '../purchase/parameter-labels';
 import { TranslatePipe } from '../i18n/translate.pipe';
@@ -127,7 +127,7 @@ export class InvestmentPage implements OnInit {
         this.projection.set(projection.years);
       });
 
-    this.purchaseApi.loadParameters(CANTON_CODE, null).subscribe({
+    this.purchaseApi.loadParameters(DEFAULT_CANTON_CODE, null).subscribe({
       next: (parameters) => {
         this.parameters.set(parameters);
         this.applyIndexRate();
