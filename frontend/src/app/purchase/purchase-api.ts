@@ -11,6 +11,11 @@ export interface Parameter {
   sourceKind: 'OFFICIAL' | 'PRIVATE';
 }
 
+export interface Canton {
+  code: string;
+  name: string;
+}
+
 export interface Commune {
   bfsNumber: number;
   name: string;
@@ -104,6 +109,10 @@ export interface ComparisonResponse {
 @Injectable({ providedIn: 'root' })
 export class PurchaseApi {
   private readonly http = inject(HttpClient);
+
+  loadCantons(): Observable<Canton[]> {
+    return this.http.get<Canton[]>('/api/cantons');
+  }
 
   loadCommunes(cantonCode: string): Observable<Commune[]> {
     return this.http.get<Commune[]>('/api/communes', { params: { canton: cantonCode } });

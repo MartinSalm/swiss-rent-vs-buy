@@ -5,7 +5,7 @@ export const en: Translations = {
     title: 'Rent or buy? – Switzerland',
   },
   header: {
-    eyebrow: 'Switzerland · Canton of Vaud',
+    eyebrow: 'Switzerland · Cantons of Vaud and Geneva',
     title: 'Rent or buy?',
     lead: 'Compare what happens to your money if you keep renting and invest your savings, or if you buy a home. Purchase costs and Swiss bank rules included.',
   },
@@ -58,12 +58,17 @@ export const en: Translations = {
     budgetHint:
       'What your household can spend each month on housing and savings, after taxes and everyday expenses. Both scenarios use the same budget: what is left after the rent or the owner costs is invested.',
   },
+  cantons: {
+    geneva: 'Geneva',
+    vaud: 'Vaud',
+  },
   home: {
     title: 'The home',
+    cantonLabel: 'Canton',
     communeLabel: 'Municipality',
     communeHint:
-      'Rent and price per m² come from the municipality when data exists (municipalities above 5,000 inhabitants), otherwise from the canton average. The municipal purchase tax also follows the municipality.',
-    cantonAverage: 'Canton of Vaud average',
+      'Rent and price per m² come from the municipality when data exists (mostly the larger municipalities), otherwise from the canton average. The purchase tax also follows the canton and the municipality.',
+    cantonAverage: 'Canton average ({canton})',
     priceLabel: 'Home price',
     surfaceLabel: 'Living area',
     surfacePlaceholder: 'e.g. 100',
@@ -73,7 +78,7 @@ export const en: Translations = {
     priceSource: 'price source',
     rentSource: 'rent source',
     rentEstimateNote:
-      'Estimated from the price, for {place}: official rent of a recent lease ({rentPerM2} per m² per month, FSO) for {pricePerM2} per m² to buy (listings). Official rents are on the low side: change it if you know the market rent. This amount weighs most on the result.',
+      'Estimated from the price, for {place}: official rent of a recent lease ({rentPerM2} per m² per month) for {pricePerM2} per m² to buy (listings). Official rents are on the low side: change it if you know the market rent. This amount weighs most on the result.',
     openSurfaceHelper: "I don't know the price: estimate from the living area",
   },
   costs: {
@@ -86,7 +91,8 @@ export const en: Translations = {
     haveQuote: 'I have a quote',
     basisPrice: 'of the price',
     basisMortgage: 'of the amount borrowed',
-    basisNotaryTariff: 'official Vaud tariff',
+    basisNotaryTariff: 'official cantonal tariff',
+    basisPrimaryResidence: 'if price ≤ {maxPrice}',
     transferTaxCantonalLabel: 'Purchase tax – canton',
     transferTaxCantonalHint:
       'A one-off tax paid to the canton when a property changes owner (property transfer tax).',
@@ -99,9 +105,15 @@ export const en: Translations = {
     mortgageNoteLabel: 'Security for the bank',
     mortgageNoteHint:
       "Fees to create the mortgage note, the document that pledges the home to the bank as security. Often unnecessary if you take over the seller's: untick it then.",
+    mortgageTaxLabel: 'Mortgage tax',
+    mortgageTaxHint:
+      "A one-off tax paid to the canton when new security is created for the bank (registration duty). Often avoidable if you take over the seller's mortgage note: untick it then.",
+    primaryResidenceLabel: 'Main home reduction (Casatax)',
+    primaryResidenceHint:
+      'Geneva reduces the purchase tax and halves the mortgage tax if the price does not exceed the ceiling and you live in the home for at least 3 years. Untick it if this is not your main home.',
     notaryLabel: 'Notary',
     notaryHint:
-      'The notary drafts the deed of sale and has it signed. Amount based on the official Vaud notary tariff (VAT included), for a simple sale. Expenses and preparation work are not included: ask for a quote.',
+      'The notary drafts the deed of sale and has it signed. Amount based on the official notary tariff of the canton (VAT included), for a simple sale. The deed securing the mortgage, expenses and preparation work are not included: ask for a quote.',
   },
   assumptions: {
     title: 'Assumptions',

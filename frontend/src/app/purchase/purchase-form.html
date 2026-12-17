@@ -58,6 +58,16 @@
 
     <section class="card">
       <h2><span class="step">2</span> {{ 'home.title' | translate }}</h2>
+      <label class="select-field" for="canton">
+        {{ 'home.cantonLabel' | translate }}
+        <select id="canton" (change)="selectCanton($any($event.target).value)">
+          @for (canton of cantons(); track canton.code) {
+            <option [value]="canton.code" [selected]="canton.code === cantonCode()">
+              {{ cantonName(canton.code) }}
+            </option>
+          }
+        </select>
+      </label>
       <label class="select-field" for="commune">
         <span>
           {{ 'home.communeLabel' | translate }}
@@ -65,7 +75,7 @@
         </span>
         <select id="commune" (change)="selectCommune($any($event.target).value)">
           <option value="" [selected]="communeBfsNumber() === null">
-            {{ 'home.cantonAverage' | translate }}
+            {{ 'home.cantonAverage' | translate: { canton: cantonName(cantonCode()) } }}
           </option>
           @for (commune of communes(); track commune.bfsNumber) {
             <option
@@ -206,6 +216,10 @@
                       {{ 'costs.haveQuote' | translate }}
                     </button>
                   }
+                } @else if (factor.code === primaryResidenceReliefCode) {
+                  <span class="unit">{{
+                    factor.basis | translate: { maxPrice: primaryResidenceMaxPrice() }
+                  }}</span>
                 } @else {
                   <span>{{ formatRate(factor.percent) }} %</span>
                   <span class="unit">{{ factor.basis | translate }}</span>

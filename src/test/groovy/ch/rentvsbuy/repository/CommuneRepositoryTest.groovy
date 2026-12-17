@@ -56,6 +56,15 @@ class CommuneRepositoryTest extends Specification {
         ratesByCommune.values().every { it > 0 && it <= 0.011 }
     }
 
+    def "seeds all Geneva communes"() {
+        when:
+        List<Commune> communes = communeRepository.findByCanton("GE")
+
+        then:
+        communes.size() == 45
+        communes.contains(new Commune(6621, "Genève"))
+    }
+
     def "stores a commune rate only where it differs from the canton rate"() {
         when:
         Integer communeRowCount = jdbcTemplate.queryForObject(

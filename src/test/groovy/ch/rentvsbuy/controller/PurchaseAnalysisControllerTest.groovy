@@ -2,6 +2,7 @@ package ch.rentvsbuy.controller
 
 import ch.rentvsbuy.repository.CantonRepository
 import ch.rentvsbuy.service.NotaryFeeService
+import ch.rentvsbuy.service.PrimaryResidenceReliefService
 import ch.rentvsbuy.service.PurchaseAnalysisService
 
 import groovy.json.JsonOutput
@@ -26,6 +27,9 @@ class PurchaseAnalysisControllerTest extends Specification {
 
     @SpringBean
     NotaryFeeService notaryFeeService = Stub()
+
+    @SpringBean
+    PrimaryResidenceReliefService primaryResidenceReliefService = Stub()
 
     @SpringBean
     CantonRepository cantonRepository = Stub() {

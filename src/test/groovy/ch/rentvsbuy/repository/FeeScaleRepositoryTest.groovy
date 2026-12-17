@@ -30,9 +30,22 @@ class FeeScaleRepositoryTest extends Specification {
         scale.feeFor(1_000_000) == 2_875
     }
 
+    def "Geneva notary fee for #price is #expectedFee"() {
+        expect:
+        feeScaleRepository.findApplicable("NOTARY_SALE_FEE", "GE", VERIFICATION_DATE).orElseThrow().feeFor(price) == expectedFee
+
+        where:
+        price      || expectedFee
+        10_000     || 200
+        200_000    || 1_400
+        1_000_000  || 5_200
+        2_000_000  || 8_450
+        25_000_000 || 31_450
+    }
+
     def "returns nothing for a canton without scale"() {
         expect:
-        feeScaleRepository.findApplicable("NOTARY_SALE_FEE", "GE", VERIFICATION_DATE).isEmpty()
+        feeScaleRepository.findApplicable("NOTARY_SALE_FEE", "JU", VERIFICATION_DATE).isEmpty()
     }
 
     def "returns nothing before the scale took effect"() {

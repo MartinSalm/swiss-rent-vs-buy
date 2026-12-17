@@ -8,6 +8,7 @@ import ch.rentvsbuy.dto.purchase.PurchaseAnalysisRequest
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisResponse
 import ch.rentvsbuy.exception.CantonNotFoundException
 import ch.rentvsbuy.model.NotaryFee
+import ch.rentvsbuy.model.PrimaryResidenceRelief
 import ch.rentvsbuy.repository.CantonRepository
 
 import spock.lang.Specification
@@ -22,8 +23,13 @@ class PurchaseAnalysisServiceTest extends Specification {
     NotaryFeeService notaryFeeService = Mock()
     CantonRepository cantonRepository = Stub() {
         existsByCode("VD") >> true
+        existsByCode("GE") >> true
     }
-    PurchaseAnalysisService purchaseAnalysisService = new PurchaseAnalysisService(notaryFeeService, cantonRepository)
+    PrimaryResidenceReliefService primaryResidenceReliefService = Stub() {
+        findRelief("GE") >> new PrimaryResidenceRelief(1_394_928, 20_924, 0.5)
+    }
+    PurchaseAnalysisService purchaseAnalysisService = new PurchaseAnalysisService(
+            notaryFeeService, primaryResidenceReliefService, cantonRepository)
 
     def "computes costs, mortgage and checks for a typical Vaud purchase"() {
         when:
@@ -111,6 +117,32 @@ class PurchaseAnalysisServiceTest extends Specification {
         notaryLine(analysis).amount() == 0
     }
 
+    def "Geneva purchase at #price with relief #reliefEnabled: lines #amounts, mortgage #mortgage"() {
+        when:
+        PurchaseAnalysisResponse analysis = purchaseAnalysisService.analyse(genevaRequest(price, genevaCostFactors(reliefEnabled)))
+
+        then:
+        analysis.costLines()*.amount() == amounts
+        analysis.totalCosts() == amounts.sum()
+        analysis.mortgage() == mortgage
+
+        where:
+        price     | reliefEnabled || amounts                                 | mortgage
+        1_000_000 | true          || [30_000, 2_100, 652, 10_470, -26_159]   | 767_063
+        1_000_000 | false         || [30_000, 2_100, 675, 10_833, 0]         | 793_607
+        1_394_928 | true          || [41_848, 2_929, 1_001, 16_077, -28_963] | 1_177_821
+        1_394_929 | true          || [41_848, 2_929, 1_026, 16_478, 0]       | 1_207_211
+    }
+
+    def "the relief never exceeds the transfer tax"() {
+        given:
+        List<CostFactorRequest> costFactors = genevaCostFactors(true)
+        costFactors[3] = new CostFactorRequest("MORTGAGE_REGISTRATION_TAX_RATE", false, 0.01365, null)
+
+        expect:
+        purchaseAnalysisService.analyse(genevaRequest(500_000, costFactors)).costLines()[4].amount() == -15_000
+    }
+
     def "rejects an unknown canton"() {
         given:
         PurchaseAnalysisRequest request = new PurchaseAnalysisRequest("XX", 1_000_000, 250_000, 0, 200_000, defaultCostFactors(), DEFAULT_BANK_RULES)
@@ -134,6 +166,19 @@ class PurchaseAnalysisServiceTest extends Specification {
 
     private static PurchaseAnalysisRequest input(BigDecimal ownFunds, BigDecimal pillar2Funds, BigDecimal income, List<CostFactorRequest> costFactors) {
         new PurchaseAnalysisRequest("VD", 1_000_000, ownFunds, pillar2Funds, income, costFactors, DEFAULT_BANK_RULES)
+    }
+
+    private static PurchaseAnalysisRequest genevaRequest(BigDecimal price, List<CostFactorRequest> costFactors) {
+        new PurchaseAnalysisRequest("GE", price, 250_000, 0, 200_000, costFactors, DEFAULT_BANK_RULES)
+    }
+
+    private static List<CostFactorRequest> genevaCostFactors(boolean reliefEnabled) {
+        [
+                new CostFactorRequest("TRANSFER_TAX_CANTONAL_RATE", true, 0.03, null),
+                new CostFactorRequest("LAND_REGISTRY_FEE_RATE", true, 0.0021, null),
+                new CostFactorRequest("MORTGAGE_NOTE_FEE_RATE", true, 0.00085, null),
+                new CostFactorRequest("MORTGAGE_REGISTRATION_TAX_RATE", true, 0.01365, null),
+                new CostFactorRequest("PRIMARY_RESIDENCE_RELIEF", reliefEnabled, null, null)]
     }
 
     private static List<CostFactorRequest> defaultCostFactors() {

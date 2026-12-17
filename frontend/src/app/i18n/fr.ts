@@ -3,7 +3,7 @@ export const fr = {
     title: 'Louer ou acheter ? – Suisse',
   },
   header: {
-    eyebrow: 'Suisse · Canton de Vaud',
+    eyebrow: 'Suisse · Cantons de Vaud et de Genève',
     title: 'Louer ou acheter ?',
     lead: "Comparez ce que devient votre argent si vous restez locataire et placez votre épargne, ou si vous achetez un logement. Frais d'achat et règles des banques suisses inclus.",
   },
@@ -56,12 +56,17 @@ export const fr = {
     budgetHint:
       "Ce que votre ménage peut consacrer chaque mois au logement et à l'épargne, après impôts et dépenses courantes. Le même budget sert aux deux scénarios : ce qui reste après le loyer ou les frais de propriétaire est placé.",
   },
+  cantons: {
+    geneva: 'Genève',
+    vaud: 'Vaud',
+  },
   home: {
     title: 'Le logement',
+    cantonLabel: 'Canton',
     communeLabel: 'Commune',
     communeHint:
-      "Le loyer et le prix au m² viennent de la commune quand les données existent (communes de plus de 5000 habitants), sinon de la moyenne cantonale. L'impôt communal sur l'achat suit aussi la commune.",
-    cantonAverage: 'Moyenne du canton de Vaud',
+      "Le loyer et le prix au m² viennent de la commune quand les données existent (surtout les grandes communes), sinon de la moyenne cantonale. L'impôt sur l'achat suit aussi le canton et la commune.",
+    cantonAverage: 'Moyenne du canton ({canton})',
     priceLabel: 'Prix du logement',
     surfaceLabel: 'Surface habitable',
     surfacePlaceholder: 'ex. 100',
@@ -71,7 +76,7 @@ export const fr = {
     priceSource: 'source prix',
     rentSource: 'source loyer',
     rentEstimateNote:
-      "Estimé d'après le prix, pour {place} : loyer officiel d'un bail récent ({rentPerM2} le m² par mois, OFS) pour {pricePerM2} le m² à l'achat (annonces). Les loyers officiels sont plutôt bas : ajustez si vous connaissez le loyer du marché. C'est le montant qui pèse le plus sur le résultat.",
+      "Estimé d'après le prix, pour {place} : loyer officiel d'un bail récent ({rentPerM2} le m² par mois) pour {pricePerM2} le m² à l'achat (annonces). Les loyers officiels sont plutôt bas : ajustez si vous connaissez le loyer du marché. C'est le montant qui pèse le plus sur le résultat.",
     openSurfaceHelper: 'Je ne connais pas le prix : estimer à partir de la surface',
   },
   costs: {
@@ -84,7 +89,8 @@ export const fr = {
     haveQuote: "J'ai un devis",
     basisPrice: 'du prix',
     basisMortgage: 'du montant emprunté',
-    basisNotaryTariff: 'tarif officiel vaudois',
+    basisNotaryTariff: 'tarif officiel du canton',
+    basisPrimaryResidence: 'si prix ≤ {maxPrice}',
     transferTaxCantonalLabel: "Impôt sur l'achat – canton",
     transferTaxCantonalHint:
       'Taxe payée une seule fois au canton quand un bien change de propriétaire (appelée « droit de mutation »).',
@@ -97,9 +103,15 @@ export const fr = {
     mortgageNoteLabel: 'Garantie pour la banque',
     mortgageNoteHint:
       'Frais pour créer la « cédule hypothécaire », le document qui donne le logement en garantie à la banque. Souvent inutile si vous reprenez celle du vendeur : décochez alors.',
+    mortgageTaxLabel: "Impôt sur l'hypothèque",
+    mortgageTaxHint:
+      "Taxe payée une seule fois au canton quand une nouvelle garantie est créée pour la banque (droit d'enregistrement). Souvent évitable si vous reprenez la cédule du vendeur : décochez alors.",
+    primaryResidenceLabel: 'Réduction résidence principale (Casatax)',
+    primaryResidenceHint:
+      "Genève réduit l'impôt sur l'achat et divise par deux l'impôt sur l'hypothèque si le prix ne dépasse pas le plafond et si vous habitez le logement au moins 3 ans. Décochez si ce n'est pas votre résidence principale.",
     notaryLabel: 'Notaire',
     notaryHint:
-      "Le notaire rédige et fait signer l'acte de vente. Montant calculé selon le tarif officiel des notaires vaudois (TVA comprise), pour une vente simple. Les débours et le travail de préparation ne sont pas inclus : demandez un devis.",
+      "Le notaire rédige et fait signer l'acte de vente. Montant calculé selon le tarif officiel des notaires du canton (TVA comprise), pour une vente simple. L'acte de garantie pour la banque, les débours et le travail de préparation ne sont pas inclus : demandez un devis.",
   },
   assumptions: {
     title: 'Hypothèses',

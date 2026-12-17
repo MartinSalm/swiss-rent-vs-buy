@@ -5,7 +5,7 @@ export const it: Translations = {
     title: 'Affittare o comprare? – Svizzera',
   },
   header: {
-    eyebrow: 'Svizzera · Canton Vaud',
+    eyebrow: 'Svizzera · Cantoni di Vaud e Ginevra',
     title: 'Affittare o comprare?',
     lead: "Confrontate cosa succede al vostro denaro se restate in affitto e investite i risparmi, oppure se acquistate un'abitazione. Costi d'acquisto e regole delle banche svizzere inclusi.",
   },
@@ -58,12 +58,17 @@ export const it: Translations = {
     budgetHint:
       "Quanto la vostra economia domestica può destinare ogni mese all'alloggio e al risparmio, dopo imposte e spese correnti. Entrambi gli scenari usano lo stesso budget: ciò che resta dopo l'affitto o i costi del proprietario viene investito.",
   },
+  cantons: {
+    geneva: 'Ginevra',
+    vaud: 'Vaud',
+  },
   home: {
     title: "L'abitazione",
+    cantonLabel: 'Cantone',
     communeLabel: 'Comune',
     communeHint:
-      "Affitto e prezzo al m² provengono dal comune quando esistono dati (comuni con più di 5000 abitanti), altrimenti dalla media cantonale. Anche l'imposta comunale sull'acquisto segue il comune.",
-    cantonAverage: 'Media del cantone di Vaud',
+      "Affitto e prezzo al m² provengono dal comune quando esistono dati (soprattutto i comuni più grandi), altrimenti dalla media cantonale. Anche l'imposta sull'acquisto segue il cantone e il comune.",
+    cantonAverage: 'Media cantonale ({canton})',
     priceLabel: "Prezzo dell'abitazione",
     surfaceLabel: 'Superficie abitabile',
     surfacePlaceholder: 'es. 100',
@@ -73,7 +78,7 @@ export const it: Translations = {
     priceSource: 'fonte prezzo',
     rentSource: 'fonte affitto',
     rentEstimateNote:
-      "Stimato dal prezzo, per {place}: affitto ufficiale di un contratto recente ({rentPerM2} al m² al mese, UST) per {pricePerM2} al m² all'acquisto (annunci). Gli affitti ufficiali sono piuttosto bassi: modificatelo se conoscete l'affitto di mercato. È l'importo che pesa di più sul risultato.",
+      "Stimato dal prezzo, per {place}: affitto ufficiale di un contratto recente ({rentPerM2} al m² al mese) per {pricePerM2} al m² all'acquisto (annunci). Gli affitti ufficiali sono piuttosto bassi: modificatelo se conoscete l'affitto di mercato. È l'importo che pesa di più sul risultato.",
     openSurfaceHelper: 'Non conosco il prezzo: stimarlo dalla superficie',
   },
   costs: {
@@ -86,7 +91,8 @@ export const it: Translations = {
     haveQuote: 'Ho un preventivo',
     basisPrice: 'del prezzo',
     basisMortgage: "dell'importo preso in prestito",
-    basisNotaryTariff: 'tariffa ufficiale vodese',
+    basisNotaryTariff: 'tariffa ufficiale del cantone',
+    basisPrimaryResidence: 'se prezzo ≤ {maxPrice}',
     transferTaxCantonalLabel: "Imposta sull'acquisto – cantone",
     transferTaxCantonalHint:
       'Imposta pagata una sola volta al cantone quando un immobile cambia proprietario (imposta sul trapasso di proprietà).',
@@ -99,9 +105,15 @@ export const it: Translations = {
     mortgageNoteLabel: 'Garanzia per la banca',
     mortgageNoteHint:
       "Costi per costituire la cartella ipotecaria, il documento che dà l'abitazione in garanzia alla banca. Spesso inutile se riprendete quella del venditore: in tal caso deselezionate.",
+    mortgageTaxLabel: "Imposta sull'ipoteca",
+    mortgageTaxHint:
+      'Imposta pagata una sola volta al cantone quando si costituisce una nuova garanzia per la banca (tassa di registro). Spesso evitabile se riprendete la cartella ipotecaria del venditore: in tal caso deselezionate.',
+    primaryResidenceLabel: 'Riduzione residenza principale (Casatax)',
+    primaryResidenceHint:
+      "Ginevra riduce l'imposta sull'acquisto e dimezza l'imposta sull'ipoteca se il prezzo non supera il limite massimo e abitate nell'immobile per almeno 3 anni. Deselezionate se non è la vostra residenza principale.",
     notaryLabel: 'Notaio',
     notaryHint:
-      "Il notaio redige l'atto di vendita e lo fa firmare. Importo calcolato secondo la tariffa ufficiale dei notai vodesi (IVA inclusa), per una vendita semplice. Spese e lavoro preparatorio non sono inclusi: chiedete un preventivo.",
+      "Il notaio redige l'atto di vendita e lo fa firmare. Importo calcolato secondo la tariffa ufficiale dei notai del cantone (IVA inclusa), per una vendita semplice. L'atto di garanzia per la banca, le spese e il lavoro preparatorio non sono inclusi: chiedete un preventivo.",
   },
   assumptions: {
     title: 'Ipotesi',

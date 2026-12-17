@@ -14,10 +14,12 @@ public record CostFactorRequest(
 		@PositiveOrZero @DecimalMax(PurchaseAnalysisRequest.MAX_AMOUNT) BigDecimal amount) {
 
 	public static final String NOTARY_FEE_CODE = "NOTARY_FEE";
+	public static final String PRIMARY_RESIDENCE_RELIEF_CODE = "PRIMARY_RESIDENCE_RELIEF";
 
 	@AssertTrue
 	public boolean isRateProvidedWhenEnabled() {
-		return !enabled || rate != null || amount != null || NOTARY_FEE_CODE.equals(code);
+		return !enabled || rate != null || amount != null || NOTARY_FEE_CODE.equals(code)
+				|| PRIMARY_RESIDENCE_RELIEF_CODE.equals(code);
 	}
 
 }
