@@ -8,6 +8,7 @@ import ch.rentvsbuy.dto.purchase.PurchaseAnalysisRequest;
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisResponse;
 import ch.rentvsbuy.exception.CantonNotFoundException;
 import ch.rentvsbuy.model.NotaryFee;
+import ch.rentvsbuy.model.PrimaryResidenceRelief;
 import ch.rentvsbuy.repository.CantonRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,20 +17,26 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 @Service
 public class PurchaseAnalysisService {
 
-	private static final String MORTGAGE_BASED_COST_CODE = "MORTGAGE_NOTE_FEE_RATE";
+	private static final String TRANSFER_TAX_CODE = "TRANSFER_TAX_CANTONAL_RATE";
+	private static final String MORTGAGE_TAX_CODE = "MORTGAGE_REGISTRATION_TAX_RATE";
+	private static final Set<String> MORTGAGE_BASED_COST_CODES = Set.of("MORTGAGE_NOTE_FEE_RATE", MORTGAGE_TAX_CODE);
 	private static final int RATIO_SCALE = 4;
 	private static final int MORTGAGE_SCALE = 10;
 
 	private final NotaryFeeService notaryFeeService;
+	private final PrimaryResidenceReliefService primaryResidenceReliefService;
 	private final CantonRepository cantonRepository;
 
-	public PurchaseAnalysisService(NotaryFeeService notaryFeeService, CantonRepository cantonRepository) {
+	public PurchaseAnalysisService(NotaryFeeService notaryFeeService,
+			PrimaryResidenceReliefService primaryResidenceReliefService, CantonRepository cantonRepository) {
 		this.notaryFeeService = notaryFeeService;
+		this.primaryResidenceReliefService = primaryResidenceReliefService;
 		this.cantonRepository = cantonRepository;
 	}
 
@@ -41,22 +48,27 @@ public class PurchaseAnalysisService {
 		BankRulesRequest bankRules = request.bankRules();
 		BigDecimal price = request.price();
 		List<CostLineResponse> priceBasedLines = request.costFactors().stream()
-				.map(costFactor -> isMortgageBased(costFactor) ? null : priceBasedLine(costFactor, cantonCode, price))
+				.map(costFactor -> isMortgageBased(costFactor) || isRelief(costFactor)
+						? null
+						: priceBasedLine(costFactor, cantonCode, price))
 				.toList();
+		ReliefReduction relief = reliefReduction(request, cantonCode, priceBasedLines);
 		BigDecimal priceBasedCosts = priceBasedLines.stream()
 				.filter(Objects::nonNull)
 				.map(CostLineResponse::amount)
-				.reduce(BigDecimal.ZERO, BigDecimal::add);
+				.reduce(BigDecimal.ZERO, BigDecimal::add)
+				.subtract(relief.transferTax());
 		BigDecimal mortgageBasedRate = request.costFactors().stream()
 				.filter(PurchaseAnalysisService::isMortgageBased)
 				.map(CostFactorRequest::rate)
-				.reduce(BigDecimal.ZERO, BigDecimal::add);
+				.reduce(BigDecimal.ZERO, BigDecimal::add)
+				.subtract(relief.mortgageTaxRate());
 		BigDecimal mortgage = mortgageAmount(price, request.ownFunds(), priceBasedCosts, mortgageBasedRate);
 
 		List<CostLineResponse> costLines = IntStream.range(0, request.costFactors().size())
 				.mapToObj(index -> priceBasedLines.get(index) != null
 						? priceBasedLines.get(index)
-						: mortgageBasedLine(request.costFactors().get(index), mortgage))
+						: mortgageBasedLine(request.costFactors().get(index), mortgage, relief))
 				.toList();
 		BigDecimal totalCosts = costLines.stream()
 				.map(CostLineResponse::amount)
@@ -81,7 +93,35 @@ public class PurchaseAnalysisService {
 
 	private static boolean isMortgageBased(CostFactorRequest costFactor) {
 		return costFactor.enabled() && costFactor.amount() == null
-				&& MORTGAGE_BASED_COST_CODE.equals(costFactor.code());
+				&& MORTGAGE_BASED_COST_CODES.contains(costFactor.code());
+	}
+
+	private static boolean isRelief(CostFactorRequest costFactor) {
+		return costFactor.enabled() && CostFactorRequest.PRIMARY_RESIDENCE_RELIEF_CODE.equals(costFactor.code());
+	}
+
+	private ReliefReduction reliefReduction(PurchaseAnalysisRequest request, String cantonCode,
+			List<CostLineResponse> priceBasedLines) {
+		if (request.costFactors().stream().noneMatch(PurchaseAnalysisService::isRelief)) {
+			return ReliefReduction.NONE;
+		}
+		PrimaryResidenceRelief relief = primaryResidenceReliefService.findRelief(cantonCode);
+		if (!relief.appliesTo(request.price())) {
+			return ReliefReduction.NONE;
+		}
+		BigDecimal transferTax = priceBasedLines.stream()
+				.filter(Objects::nonNull)
+				.filter(costLine -> TRANSFER_TAX_CODE.equals(costLine.code()))
+				.map(CostLineResponse::amount)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+		BigDecimal mortgageTaxRate = request.costFactors().stream()
+				.filter(PurchaseAnalysisService::isMortgageBased)
+				.filter(costFactor -> MORTGAGE_TAX_CODE.equals(costFactor.code()))
+				.map(CostFactorRequest::rate)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+		return new ReliefReduction(
+				relief.transferTaxReduction().min(transferTax),
+				mortgageTaxRate.multiply(relief.mortgageTaxReductionRate()));
 	}
 
 	// Own funds pay the purchase costs first, so the mortgage also finances what they no longer cover.
@@ -106,7 +146,12 @@ public class PurchaseAnalysisService {
 		return new CostLineResponse(costFactor.code(), toFrancs(price.multiply(costFactor.rate())), null);
 	}
 
-	private static CostLineResponse mortgageBasedLine(CostFactorRequest costFactor, BigDecimal mortgage) {
+	private static CostLineResponse mortgageBasedLine(CostFactorRequest costFactor, BigDecimal mortgage,
+			ReliefReduction relief) {
+		if (isRelief(costFactor)) {
+			BigDecimal reduction = relief.transferTax().add(mortgage.multiply(relief.mortgageTaxRate()));
+			return new CostLineResponse(costFactor.code(), toFrancs(reduction.negate()), null);
+		}
 		return new CostLineResponse(costFactor.code(), toFrancs(mortgage.multiply(costFactor.rate())), null);
 	}
 
@@ -131,6 +176,12 @@ public class PurchaseAnalysisService {
 
 	private static BigDecimal toFrancs(BigDecimal amount) {
 		return amount.setScale(0, RoundingMode.HALF_UP);
+	}
+
+	private record ReliefReduction(BigDecimal transferTax, BigDecimal mortgageTaxRate) {
+
+		private static final ReliefReduction NONE = new ReliefReduction(BigDecimal.ZERO, BigDecimal.ZERO);
+
 	}
 
 }

@@ -4,6 +4,7 @@ import ch.rentvsbuy.repository.CantonRepository
 import ch.rentvsbuy.service.ComparisonCalculator
 import ch.rentvsbuy.service.ComparisonService
 import ch.rentvsbuy.service.NotaryFeeService
+import ch.rentvsbuy.service.PrimaryResidenceReliefService
 import ch.rentvsbuy.service.PurchaseAnalysisService
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
@@ -27,6 +28,9 @@ class ComparisonControllerTest extends Specification {
 
     @SpringBean
     NotaryFeeService notaryFeeService = Stub()
+
+    @SpringBean
+    PrimaryResidenceReliefService primaryResidenceReliefService = Stub()
 
     @SpringBean
     CantonRepository cantonRepository = Stub() {

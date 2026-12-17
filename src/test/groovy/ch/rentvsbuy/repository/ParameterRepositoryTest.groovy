@@ -17,6 +17,7 @@ import java.time.LocalDate
 class ParameterRepositoryTest extends Specification {
 
     static final LocalDate VERIFICATION_DATE = LocalDate.of(2026, 11, 21)
+    static final LocalDate GENEVA_VERIFICATION_DATE = LocalDate.of(2026, 12, 17)
     static final int TEST_COMMUNE = 9999
 
     @Autowired
@@ -74,11 +75,43 @@ class ParameterRepositoryTest extends Specification {
 
     def "returns only national parameters for a canton without data"() {
         when:
-        List<Parameter> parameters = parameterRepository.findApplicable("GE", null, VERIFICATION_DATE)
+        List<Parameter> parameters = parameterRepository.findApplicable("JU", null, VERIFICATION_DATE)
 
         then:
         parameters.size() == 14
         parameters.every { it.cantonCode() == null }
+    }
+
+    def "returns the Geneva purchase costs without a communal transfer tax"() {
+        when:
+        Map<String, BigDecimal> valuesByCode = parameterRepository.findApplicable("GE", null, GENEVA_VERIFICATION_DATE)
+                .collectEntries { [it.code(), it.value()] }
+
+        then:
+        valuesByCode["TRANSFER_TAX_CANTONAL_RATE"] == 0.03
+        valuesByCode["LAND_REGISTRY_FEE_RATE"] == 0.0021
+        valuesByCode["MORTGAGE_NOTE_FEE_RATE"] == 0.00085
+        valuesByCode["MORTGAGE_REGISTRATION_TAX_RATE"] == 0.01365
+        valuesByCode["PRIMARY_RESIDENCE_MAX_PRICE"] == 1_394_928
+        valuesByCode["PRIMARY_RESIDENCE_TRANSFER_TAX_REDUCTION"] == 20_924
+        valuesByCode["PRIMARY_RESIDENCE_MORTGAGE_TAX_REDUCTION_RATE"] == 0.5
+        !valuesByCode.containsKey("TRANSFER_TAX_COMMUNAL_RATE")
+    }
+
+    def "commune #commune uses rent #rent and price #price per m2"() {
+        when:
+        Map<String, BigDecimal> valuesByCode = parameterRepository.findApplicable("GE", commune, GENEVA_VERIFICATION_DATE)
+                .collectEntries { [it.code(), it.value()] }
+
+        then:
+        valuesByCode["MARKET_RENT_PER_M2_MONTHLY"] == rent
+        valuesByCode["MARKET_PRICE_PER_M2"] == price
+
+        where:
+        commune || rent  | price
+        null    || 25.40 | 14_734
+        6621    || 26.96 | 16_666
+        6601    || 25.40 | 14_734
     }
 
     def "returns the comparison assumptions with their source kind"() {
