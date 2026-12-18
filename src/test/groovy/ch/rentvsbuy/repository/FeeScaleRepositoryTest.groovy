@@ -14,6 +14,7 @@ import java.time.LocalDate
 class FeeScaleRepositoryTest extends Specification {
 
     static final LocalDate VERIFICATION_DATE = LocalDate.of(2026, 11, 29)
+    static final LocalDate SEEDING_DATE = LocalDate.of(2026, 12, 17)
 
     @Autowired
     FeeScaleRepository feeScaleRepository
@@ -43,9 +44,47 @@ class FeeScaleRepositoryTest extends Specification {
         25_000_000 || 31_450
     }
 
+    def "#cantonCode #scaleCode for #price is #expectedFee"() {
+        expect:
+        feeScaleRepository.findApplicable(scaleCode, cantonCode, SEEDING_DATE).orElseThrow().feeFor(price) == expectedFee
+
+        where:
+        cantonCode | scaleCode                          | price      || expectedFee
+        "FR"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 2_455
+        "FR"       | "NOTARY_SALE_FEE"                  | 20_000_000 || 10_000
+        "NE"       | "NOTARY_SALE_FEE"                  | 100_000    || 800
+        "NE"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 2_950
+        "NE"       | "NOTARY_SALE_FEE"                  | 1_000_001  || 3_100
+        "NE"       | "NOTARY_SALE_FEE"                  | 3_200_000  || 6_000
+        "NE"       | "NOTARY_SALE_FEE"                  | 9_000_000  || 10_000
+        "VS"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 3_875
+        "JU"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 3_525
+        "JU"       | "NOTARY_SALE_FEE"                  | 20_000_000 || 15_000
+        "VS"       | "TRANSFER_TAX_CANTONAL"            | 50_000     || 20
+        "VS"       | "TRANSFER_TAX_CANTONAL"            | 500_000    || 5_000
+        "VS"       | "TRANSFER_TAX_CANTONAL"            | 1_000_000  || 13_000
+        "VS"       | "TRANSFER_TAX_CANTONAL"            | 1_200_000  || 18_000
+        "JU"       | "TRANSFER_TAX_CANTONAL"            | 1_000_000  || 25_000
+        "JU"       | "TRANSFER_TAX_CANTONAL"            | 1_500_000  || 41_000
+        "FR"       | "LAND_REGISTRY_FEE"                | 1_000_000  || 220
+        "NE"       | "LAND_REGISTRY_FEE"                | 1_000_000  || 1_360
+        "VS"       | "LAND_REGISTRY_FEE"                | 1_000_000  || 2_000
+        "VS"       | "LAND_REGISTRY_FEE"                | 3_000_000  || 5_000
+        "FR"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 400_000    || 400_000
+        "FR"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_000_000  || 500_000
+        "FR"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_000_001  || 250_000
+        "FR"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_500_001  || 0
+    }
+
+    def "lists the scales in force of a canton"() {
+        expect:
+        feeScaleRepository.findAllApplicable("VS", SEEDING_DATE)*.code() ==
+                ["LAND_REGISTRY_FEE", "NOTARY_SALE_FEE", "TRANSFER_TAX_CANTONAL"]
+    }
+
     def "returns nothing for a canton without scale"() {
         expect:
-        feeScaleRepository.findApplicable("NOTARY_SALE_FEE", "JU", VERIFICATION_DATE).isEmpty()
+        feeScaleRepository.findApplicable("NOTARY_SALE_FEE", "ZH", VERIFICATION_DATE).isEmpty()
     }
 
     def "returns nothing before the scale took effect"() {

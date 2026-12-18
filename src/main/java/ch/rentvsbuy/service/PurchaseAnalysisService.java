@@ -7,6 +7,7 @@ import ch.rentvsbuy.dto.purchase.CostLineResponse;
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisRequest;
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisResponse;
 import ch.rentvsbuy.exception.CantonNotFoundException;
+import ch.rentvsbuy.model.FeeScale;
 import ch.rentvsbuy.model.NotaryFee;
 import ch.rentvsbuy.model.PrimaryResidenceRelief;
 import ch.rentvsbuy.repository.CantonRepository;
@@ -23,18 +24,26 @@ import java.util.stream.IntStream;
 @Service
 public class PurchaseAnalysisService {
 
-	private static final String TRANSFER_TAX_CODE = "TRANSFER_TAX_CANTONAL_RATE";
+	private static final String TRANSFER_TAX_COMMUNAL_SHARE_CODE = "TRANSFER_TAX_COMMUNAL_SHARE";
+	private static final Set<String> CANTONAL_TRANSFER_TAX_CODES =
+			Set.of("TRANSFER_TAX_CANTONAL_RATE", CostFactorRequest.TRANSFER_TAX_SCALE_CODE);
+	private static final Set<String> COMMUNAL_TRANSFER_TAX_CODES =
+			Set.of("TRANSFER_TAX_COMMUNAL_RATE", TRANSFER_TAX_COMMUNAL_SHARE_CODE);
+	private static final Set<String> SCALE_CODES =
+			Set.of(CostFactorRequest.TRANSFER_TAX_SCALE_CODE, CostFactorRequest.LAND_REGISTRY_SCALE_CODE);
 	private static final String MORTGAGE_TAX_CODE = "MORTGAGE_REGISTRATION_TAX_RATE";
 	private static final Set<String> MORTGAGE_BASED_COST_CODES = Set.of("MORTGAGE_NOTE_FEE_RATE", MORTGAGE_TAX_CODE);
 	private static final int RATIO_SCALE = 4;
-	private static final int MORTGAGE_SCALE = 10;
+	private static final int AMOUNT_SCALE = 10;
 
+	private final FeeScaleService feeScaleService;
 	private final NotaryFeeService notaryFeeService;
 	private final PrimaryResidenceReliefService primaryResidenceReliefService;
 	private final CantonRepository cantonRepository;
 
-	public PurchaseAnalysisService(NotaryFeeService notaryFeeService,
+	public PurchaseAnalysisService(FeeScaleService feeScaleService, NotaryFeeService notaryFeeService,
 			PrimaryResidenceReliefService primaryResidenceReliefService, CantonRepository cantonRepository) {
+		this.feeScaleService = feeScaleService;
 		this.notaryFeeService = notaryFeeService;
 		this.primaryResidenceReliefService = primaryResidenceReliefService;
 		this.cantonRepository = cantonRepository;
@@ -105,23 +114,27 @@ public class PurchaseAnalysisService {
 		if (request.costFactors().stream().noneMatch(PurchaseAnalysisService::isRelief)) {
 			return ReliefReduction.NONE;
 		}
-		PrimaryResidenceRelief relief = primaryResidenceReliefService.findRelief(cantonCode);
-		if (!relief.appliesTo(request.price())) {
-			return ReliefReduction.NONE;
-		}
-		BigDecimal transferTax = priceBasedLines.stream()
-				.filter(Objects::nonNull)
-				.filter(costLine -> TRANSFER_TAX_CODE.equals(costLine.code()))
-				.map(CostLineResponse::amount)
-				.reduce(BigDecimal.ZERO, BigDecimal::add);
+		PrimaryResidenceRelief relief = primaryResidenceReliefService.findRelief(cantonCode, request.price());
+		BigDecimal cantonalTax = sumOf(priceBasedLines, CANTONAL_TRANSFER_TAX_CODES);
+		BigDecimal communalTax = sumOf(priceBasedLines, COMMUNAL_TRANSFER_TAX_CODES);
+		BigDecimal baseReductionTax = cantonalTax.add(communalTax).multiply(relief.taxableBaseReduction())
+				.divide(request.price(), AMOUNT_SCALE, RoundingMode.HALF_UP);
 		BigDecimal mortgageTaxRate = request.costFactors().stream()
 				.filter(PurchaseAnalysisService::isMortgageBased)
 				.filter(costFactor -> MORTGAGE_TAX_CODE.equals(costFactor.code()))
 				.map(CostFactorRequest::rate)
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 		return new ReliefReduction(
-				relief.transferTaxReduction().min(transferTax),
+				relief.transferTaxReduction().min(cantonalTax).add(baseReductionTax),
 				mortgageTaxRate.multiply(relief.mortgageTaxReductionRate()));
+	}
+
+	private static BigDecimal sumOf(List<CostLineResponse> costLines, Set<String> codes) {
+		return costLines.stream()
+				.filter(Objects::nonNull)
+				.filter(costLine -> codes.contains(costLine.code()))
+				.map(CostLineResponse::amount)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 
 	// Own funds pay the purchase costs first, so the mortgage also finances what they no longer cover.
@@ -129,7 +142,7 @@ public class PurchaseAnalysisService {
 	private static BigDecimal mortgageAmount(BigDecimal price, BigDecimal ownFunds, BigDecimal priceBasedCosts,
 			BigDecimal mortgageBasedRate) {
 		BigDecimal amountToFinance = price.subtract(ownFunds).add(priceBasedCosts).max(BigDecimal.ZERO);
-		return amountToFinance.divide(BigDecimal.ONE.subtract(mortgageBasedRate), MORTGAGE_SCALE, RoundingMode.HALF_UP);
+		return amountToFinance.divide(BigDecimal.ONE.subtract(mortgageBasedRate), AMOUNT_SCALE, RoundingMode.HALF_UP);
 	}
 
 	private CostLineResponse priceBasedLine(CostFactorRequest costFactor, String cantonCode, BigDecimal price) {
@@ -142,6 +155,15 @@ public class PurchaseAnalysisService {
 		if (CostFactorRequest.NOTARY_FEE_CODE.equals(costFactor.code())) {
 			NotaryFee notaryFee = notaryFeeService.saleFee(cantonCode, price);
 			return new CostLineResponse(costFactor.code(), notaryFee.amount(), notaryFee.sourceUrl());
+		}
+		if (SCALE_CODES.contains(costFactor.code())) {
+			FeeScale feeScale = feeScaleService.findScale(costFactor.code(), cantonCode);
+			return new CostLineResponse(costFactor.code(), toFrancs(feeScale.feeFor(price)), feeScale.sourceUrl());
+		}
+		if (TRANSFER_TAX_COMMUNAL_SHARE_CODE.equals(costFactor.code())) {
+			BigDecimal cantonalTax = feeScaleService.findScale(CostFactorRequest.TRANSFER_TAX_SCALE_CODE, cantonCode)
+					.feeFor(price);
+			return new CostLineResponse(costFactor.code(), toFrancs(cantonalTax.multiply(costFactor.rate())), null);
 		}
 		return new CostLineResponse(costFactor.code(), toFrancs(price.multiply(costFactor.rate())), null);
 	}

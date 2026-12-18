@@ -16,7 +16,7 @@ public class CantonService {
 	}
 
 	public List<Canton> findSupported() {
-		return cantonRepository.findWithCommunes();
+		return cantonRepository.findWithNotaryScale();
 	}
 
 }

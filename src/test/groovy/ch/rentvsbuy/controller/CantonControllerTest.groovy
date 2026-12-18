@@ -29,7 +29,8 @@ class CantonControllerTest extends Specification {
         then:
         response.status == 200
         new JsonSlurper().parseText(response.getContentAsString(StandardCharsets.UTF_8)) == [
-                [code: "GE", name: "Genève"], [code: "VD", name: "Vaud"]]
+                [code: "FR", name: "Fribourg"], [code: "GE", name: "Genève"], [code: "JU", name: "Jura"],
+                [code: "NE", name: "Neuchâtel"], [code: "VS", name: "Valais"], [code: "VD", name: "Vaud"]]
     }
 
 }

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 public record CostFactorRequest(
 		@NotBlank String code,
@@ -15,11 +16,15 @@ public record CostFactorRequest(
 
 	public static final String NOTARY_FEE_CODE = "NOTARY_FEE";
 	public static final String PRIMARY_RESIDENCE_RELIEF_CODE = "PRIMARY_RESIDENCE_RELIEF";
+	public static final String TRANSFER_TAX_SCALE_CODE = "TRANSFER_TAX_CANTONAL";
+	public static final String LAND_REGISTRY_SCALE_CODE = "LAND_REGISTRY_FEE";
+
+	private static final Set<String> COMPUTED_CODES = Set.of(
+			NOTARY_FEE_CODE, PRIMARY_RESIDENCE_RELIEF_CODE, TRANSFER_TAX_SCALE_CODE, LAND_REGISTRY_SCALE_CODE);
 
 	@AssertTrue
 	public boolean isRateProvidedWhenEnabled() {
-		return !enabled || rate != null || amount != null || NOTARY_FEE_CODE.equals(code)
-				|| PRIMARY_RESIDENCE_RELIEF_CODE.equals(code);
+		return !enabled || rate != null || amount != null || COMPUTED_CODES.contains(code);
 	}
 
 }

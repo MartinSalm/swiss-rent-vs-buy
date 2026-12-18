@@ -14,9 +14,11 @@ class CantonRepositoryTest extends Specification {
     @Autowired
     CantonRepository cantonRepository
 
-    def "lists only the cantons that have communes"() {
+    def "lists only the cantons that have purchase costs"() {
         expect:
-        cantonRepository.findWithCommunes() == [new Canton("GE", "Genève"), new Canton("VD", "Vaud")]
+        cantonRepository.findWithNotaryScale() == [
+                new Canton("FR", "Fribourg"), new Canton("GE", "Genève"), new Canton("JU", "Jura"),
+                new Canton("NE", "Neuchâtel"), new Canton("VS", "Valais"), new Canton("VD", "Vaud")]
     }
 
     def "canton #cantonCode exists: #exists"() {

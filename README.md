@@ -125,6 +125,7 @@ Recommending financial products can raise regulatory questions in Switzerland. H
 - [ ] Check historical data sources and their licensing (SNB, Federal Statistical Office)
 - [x] Verify own funds, pillar 2 limit, notional rate and Vaud purchase fees (sources in `V3__seed_vaud_and_national_parameters.sql`)
 - [x] Verify Genève purchase fees, Casatax and notary tariff (sources in `V14__seed_geneva_purchase_costs.sql`)
+- [x] Verify Fribourg, Jura, Neuchâtel and Valais purchase fees and notary tariffs (sources in `V19__seed_fribourg_jura_neuchatel_valais_purchase_costs.sql`)
 - [ ] Verify the 2029 reform figures
 - [ ] Define the calculation model (inputs, outputs, formulas)
 - [ ] Set up the project skeleton (Spring Boot, Postgres, Docker Compose)

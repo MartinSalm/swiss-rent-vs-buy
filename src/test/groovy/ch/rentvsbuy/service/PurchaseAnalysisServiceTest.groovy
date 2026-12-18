@@ -7,11 +7,15 @@ import ch.rentvsbuy.dto.purchase.CostLineResponse
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisRequest
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisResponse
 import ch.rentvsbuy.exception.CantonNotFoundException
+import ch.rentvsbuy.model.FeeScale
+import ch.rentvsbuy.model.FeeScaleBand
 import ch.rentvsbuy.model.NotaryFee
 import ch.rentvsbuy.model.PrimaryResidenceRelief
 import ch.rentvsbuy.repository.CantonRepository
 
 import spock.lang.Specification
+
+import java.time.LocalDate
 
 class PurchaseAnalysisServiceTest extends Specification {
 
@@ -19,17 +23,27 @@ class PurchaseAnalysisServiceTest extends Specification {
             0.20, 0.10, 0.666667, 15, 0.05, 0.008, 0.33)
 
     static final String NOTARY_SOURCE = "https://notary.test"
+    static final String SCALE_SOURCE = "https://scale.test"
 
     NotaryFeeService notaryFeeService = Mock()
+    FeeScaleService feeScaleService = Stub() {
+        findScale("TRANSFER_TAX_CANTONAL", "VS") >> scale([new FeeScaleBand(0, 0, 0.013)])
+        findScale("LAND_REGISTRY_FEE", "VS") >> scale([new FeeScaleBand(0, 0, 0.002)])
+    }
     CantonRepository cantonRepository = Stub() {
         existsByCode("VD") >> true
         existsByCode("GE") >> true
+        existsByCode("FR") >> true
+        existsByCode("VS") >> true
     }
     PrimaryResidenceReliefService primaryResidenceReliefService = Stub() {
-        findRelief("GE") >> new PrimaryResidenceRelief(1_394_928, 20_924, 0.5)
+        findRelief("GE", _) >> { String cantonCode, BigDecimal price ->
+            price <= 1_394_928 ? new PrimaryResidenceRelief(20_924, 0, 0.5) : PrimaryResidenceRelief.NONE
+        }
+        findRelief("FR", _) >> new PrimaryResidenceRelief(0, 500_000, 0)
     }
     PurchaseAnalysisService purchaseAnalysisService = new PurchaseAnalysisService(
-            notaryFeeService, primaryResidenceReliefService, cantonRepository)
+            feeScaleService, notaryFeeService, primaryResidenceReliefService, cantonRepository)
 
     def "computes costs, mortgage and checks for a typical Vaud purchase"() {
         when:
@@ -143,6 +157,45 @@ class PurchaseAnalysisServiceTest extends Specification {
         purchaseAnalysisService.analyse(genevaRequest(500_000, costFactors)).costLines()[4].amount() == -15_000
     }
 
+    def "scale-based costs are computed by the backend, the communal tax as a share of the cantonal tax"() {
+        given:
+        List<CostFactorRequest> costFactors = [
+                new CostFactorRequest("TRANSFER_TAX_CANTONAL", cantonalEnabled, null, null),
+                new CostFactorRequest("TRANSFER_TAX_COMMUNAL_SHARE", true, 0.5, null),
+                new CostFactorRequest("LAND_REGISTRY_FEE", true, null, null)]
+
+        when:
+        PurchaseAnalysisResponse analysis = purchaseAnalysisService.analyse(
+                new PurchaseAnalysisRequest("VS", 1_000_000, 250_000, 0, 200_000, costFactors, DEFAULT_BANK_RULES))
+
+        then:
+        analysis.costLines()*.amount() == amounts
+        analysis.costLines()[2].sourceUrl() == SCALE_SOURCE
+
+        where:
+        cantonalEnabled || amounts
+        true            || [13_000, 6_500, 2_000]
+        false           || [0, 6_500, 2_000]
+    }
+
+    def "an exempt part of the price reduces the cantonal and communal transfer tax"() {
+        given:
+        List<CostFactorRequest> costFactors = [
+                new CostFactorRequest("TRANSFER_TAX_CANTONAL_RATE", true, 0.015, null),
+                new CostFactorRequest("TRANSFER_TAX_COMMUNAL_RATE", communalEnabled, 0.015, null),
+                new CostFactorRequest("PRIMARY_RESIDENCE_RELIEF", true, null, null)]
+
+        expect:
+        purchaseAnalysisService.analyse(
+                new PurchaseAnalysisRequest("FR", 1_000_000, 250_000, 0, 200_000, costFactors, DEFAULT_BANK_RULES))
+                .costLines()[2].amount() == reduction
+
+        where:
+        communalEnabled || reduction
+        true            || -15_000
+        false           || -7_500
+    }
+
     def "rejects an unknown canton"() {
         given:
         PurchaseAnalysisRequest request = new PurchaseAnalysisRequest("XX", 1_000_000, 250_000, 0, 200_000, defaultCostFactors(), DEFAULT_BANK_RULES)
@@ -152,6 +205,10 @@ class PurchaseAnalysisServiceTest extends Specification {
 
         then:
         thrown(CantonNotFoundException)
+    }
+
+    private static FeeScale scale(List<FeeScaleBand> bands) {
+        new FeeScale("TEST", "VS", 0, LocalDate.of(2026, 1, 1), SCALE_SOURCE, bands)
     }
 
     private static List<CostFactorRequest> costFactorsWithNotary(boolean enabled, BigDecimal quote) {

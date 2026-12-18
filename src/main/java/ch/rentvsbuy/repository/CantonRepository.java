@@ -15,10 +15,11 @@ public class CantonRepository {
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
-	public List<Canton> findWithCommunes() {
+	public List<Canton> findWithNotaryScale() {
 		return jdbcTemplate.query("""
 				SELECT code, name FROM canton
-				WHERE EXISTS (SELECT 1 FROM commune WHERE commune.canton_code = canton.code)
+				WHERE EXISTS (SELECT 1 FROM fee_scale
+				              WHERE fee_scale.canton_code = canton.code AND fee_scale.code = 'NOTARY_SALE_FEE')
 				ORDER BY name
 				""",
 				(row, rowNumber) -> new Canton(row.getString("code"), row.getString("name")));

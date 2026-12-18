@@ -3,12 +3,11 @@ package ch.rentvsbuy.model;
 import java.math.BigDecimal;
 
 public record PrimaryResidenceRelief(
-		BigDecimal maximumPrice,
 		BigDecimal transferTaxReduction,
+		BigDecimal taxableBaseReduction,
 		BigDecimal mortgageTaxReductionRate) {
 
-	public boolean appliesTo(BigDecimal price) {
-		return price.compareTo(maximumPrice) <= 0;
-	}
+	public static final PrimaryResidenceRelief NONE =
+			new PrimaryResidenceRelief(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
 
 }

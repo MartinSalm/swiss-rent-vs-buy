@@ -17,8 +17,7 @@ import java.time.LocalDate
 class ParameterRepositoryTest extends Specification {
 
     static final LocalDate VERIFICATION_DATE = LocalDate.of(2026, 11, 21)
-    static final LocalDate GENEVA_VERIFICATION_DATE = LocalDate.of(2026, 12, 17)
-    static final int TEST_COMMUNE = 9999
+    static final LocalDate SEEDING_DATE = LocalDate.of(2026, 12, 17)
 
     @Autowired
     ParameterRepository parameterRepository
@@ -28,7 +27,7 @@ class ParameterRepositoryTest extends Specification {
 
     def "returns national and Vaud parameters in force"() {
         when:
-        List<Parameter> parameters = parameterRepository.findApplicable("VD", null, VERIFICATION_DATE)
+        List<Parameter> parameters = parameterRepository.findApplicable("VD", VERIFICATION_DATE)
         Map<String, BigDecimal> valuesByCode = parameters.collectEntries { [it.code(), it.value()] }
 
         then:
@@ -46,7 +45,7 @@ class ParameterRepositoryTest extends Specification {
 
     def "returns nothing before any effective date"() {
         expect:
-        parameterRepository.findApplicable("VD", null, LocalDate.of(2012, 1, 1)).isEmpty()
+        parameterRepository.findApplicable("VD", LocalDate.of(2012, 1, 1)).isEmpty()
     }
 
     def "picks the latest version in force"() {
@@ -70,12 +69,12 @@ class ParameterRepositoryTest extends Specification {
                 """)
 
         expect:
-        parameterRepository.findApplicable("VD", null, VERIFICATION_DATE).find { it.code() == "TEST_RATE" }.value() == 0.2
+        parameterRepository.findApplicable("VD", VERIFICATION_DATE).find { it.code() == "TEST_RATE" }.value() == 0.2
     }
 
     def "returns only national parameters for a canton without data"() {
         when:
-        List<Parameter> parameters = parameterRepository.findApplicable("JU", null, VERIFICATION_DATE)
+        List<Parameter> parameters = parameterRepository.findApplicable("ZH", VERIFICATION_DATE)
 
         then:
         parameters.size() == 14
@@ -84,7 +83,7 @@ class ParameterRepositoryTest extends Specification {
 
     def "returns the Geneva purchase costs without a communal transfer tax"() {
         when:
-        Map<String, BigDecimal> valuesByCode = parameterRepository.findApplicable("GE", null, GENEVA_VERIFICATION_DATE)
+        Map<String, BigDecimal> valuesByCode = parameterRepository.findApplicable("GE", SEEDING_DATE)
                 .collectEntries { [it.code(), it.value()] }
 
         then:
@@ -98,9 +97,9 @@ class ParameterRepositoryTest extends Specification {
         !valuesByCode.containsKey("TRANSFER_TAX_COMMUNAL_RATE")
     }
 
-    def "commune #commune uses rent #rent and price #price per m2"() {
+    def "#cantonCode uses rent #rent and price #price per m2"() {
         when:
-        Map<String, BigDecimal> valuesByCode = parameterRepository.findApplicable("GE", commune, GENEVA_VERIFICATION_DATE)
+        Map<String, BigDecimal> valuesByCode = parameterRepository.findApplicable(cantonCode, SEEDING_DATE)
                 .collectEntries { [it.code(), it.value()] }
 
         then:
@@ -108,15 +107,18 @@ class ParameterRepositoryTest extends Specification {
         valuesByCode["MARKET_PRICE_PER_M2"] == price
 
         where:
-        commune || rent  | price
-        null    || 25.40 | 14_734
-        6621    || 26.96 | 16_666
-        6601    || 25.40 | 14_734
+        cantonCode || rent  | price
+        "GE"       || 25.40 | 14_734
+        "VD"       || 20.09 | 10_569
+        "FR"       || 15.04 | 7_376
+        "JU"       || 12.95 | 5_225
+        "NE"       || 14.12 | 6_933
+        "VS"       || 13.76 | 6_572
     }
 
     def "returns the comparison assumptions with their source kind"() {
         when:
-        Map<String, Parameter> parametersByCode = parameterRepository.findApplicable("VD", null, LocalDate.of(2026, 11, 29))
+        Map<String, Parameter> parametersByCode = parameterRepository.findApplicable("VD", LocalDate.of(2026, 11, 29))
                 .collectEntries { [it.code(), it] }
 
         then:
@@ -142,101 +144,19 @@ class ParameterRepositoryTest extends Specification {
     }
 
     private Map<String, BigDecimal> growthRatesOn(LocalDate date) {
-        parameterRepository.findApplicable("VD", null, date)
+        parameterRepository.findApplicable("VD", date)
                 .findAll { it.code() in ["HOME_PRICE_GROWTH_RATE", "RENT_GROWTH_RATE"] }
                 .collectEntries { [it.code(), it.value()] }
     }
 
-    def "market rent and price for #description"() {
-        when:
-        Map<String, Parameter> parametersByCode = parameterRepository.findApplicable("VD", communeBfsNumber, LocalDate.of(2026, 12, 4))
-                .collectEntries { [it.code(), it] }
-
-        then:
-        parametersByCode["MARKET_RENT_PER_M2_MONTHLY"].value() == rentPerM2
-        parametersByCode["MARKET_RENT_PER_M2_MONTHLY"].sourceKind() == "OFFICIAL"
-        parametersByCode["MARKET_PRICE_PER_M2"].value() == pricePerM2
-        parametersByCode["MARKET_RENT_PER_M2_MONTHLY"].communeBfsNumber() == communeRow
-
-        where:
-        description                       | communeBfsNumber || rentPerM2 | pricePerM2 | communeRow
-        "the canton"                      | null             || 20.09     | 10569      | null
-        "Nyon"                            | 5724             || 22.55     | 13962      | 5724
-        "Oron"                            | 5805             || 19.30     | 7884       | 5805
-        "Saint-Prex, without commune data" | 5646             || 20.09     | 10569      | null
-    }
-
     def "raises the pillar 2 interest rate from 2027"() {
         expect:
-        parameterRepository.findApplicable("VD", null, LocalDate.of(2027, 1, 1))
+        parameterRepository.findApplicable("VD", LocalDate.of(2027, 1, 1))
                 .find { it.code() == "PILLAR2_INTEREST_RATE" }.value() == 0.02
     }
 
-    def "uses the commune row over the canton row"() {
-        given:
-        insertTestCommune()
-        insertCommunalRate(0.007, "2026-01-01")
-
-        expect:
-        communalRate(TEST_COMMUNE, VERIFICATION_DATE) == 0.007
-    }
-
-    def "keeps the commune row when the canton row is newer"() {
-        given:
-        insertTestCommune()
-        insertCommunalRate(0.007, "2025-01-01")
-
-        expect:
-        communalRate(TEST_COMMUNE, VERIFICATION_DATE) == 0.007
-    }
-
-    def "falls back to the canton row without commune"() {
-        given:
-        insertTestCommune()
-        insertCommunalRate(0.007, "2026-01-01")
-
-        expect:
-        communalRate(null, VERIFICATION_DATE) == 0.011
-    }
-
-    def "uses the latest commune version in force"() {
-        given:
-        insertTestCommune()
-        insertCommunalRate(0.007, "2026-01-01")
-        insertCommunalRate(0.008, "2027-01-01")
-
-        expect:
-        communalRate(TEST_COMMUNE, VERIFICATION_DATE) == 0.007
-        communalRate(TEST_COMMUNE, LocalDate.of(2027, 1, 1)) == 0.008
-    }
-
-    def "returns the commune of a commune-level row"() {
-        given:
-        insertTestCommune()
-        insertCommunalRate(0.007, "2026-01-01")
-
-        expect:
-        parameterRepository.findApplicable("VD", TEST_COMMUNE, VERIFICATION_DATE)
-                .find { it.code() == "TRANSFER_TAX_COMMUNAL_RATE" }.communeBfsNumber() == TEST_COMMUNE
-    }
-
-    private void insertTestCommune() {
-        jdbcTemplate.update("INSERT INTO commune (bfs_number, canton_code, name) VALUES (?, 'VD', 'Testcommune')", TEST_COMMUNE)
-    }
-
-    private void insertCommunalRate(BigDecimal rate, String effectiveFrom) {
-        jdbcTemplate.update("""
-                INSERT INTO parameter (code, canton_code, commune_bfs_number, value, unit, effective_from, source_url)
-                VALUES ('TRANSFER_TAX_COMMUNAL_RATE', 'VD', ?, ?, 'RATE', CAST(? AS DATE), 'https://example.test')
-                """, TEST_COMMUNE, rate, effectiveFrom)
-    }
-
-    private BigDecimal communalRate(Integer communeBfsNumber, LocalDate date) {
-        parameterRepository.findApplicable("VD", communeBfsNumber, date).find { it.code() == "TRANSFER_TAX_COMMUNAL_RATE" }.value()
-    }
-
     private BigDecimal notionalRateOn(LocalDate date) {
-        parameterRepository.findApplicable("VD", null, date).find { it.code() == "NOTIONAL_INTEREST_RATE" }.value()
+        parameterRepository.findApplicable("VD", date).find { it.code() == "NOTIONAL_INTEREST_RATE" }.value()
     }
 
 
