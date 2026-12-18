@@ -57,12 +57,20 @@ export const fr = {
       "Ce que votre ménage peut consacrer chaque mois au logement et à l'épargne, après impôts et dépenses courantes. Le même budget sert aux deux scénarios : ce qui reste après le loyer ou les frais de propriétaire est placé.",
   },
   cantons: {
+    aargau: 'Argovie',
+    baselLandschaft: 'Bâle-Campagne',
+    baselStadt: 'Bâle-Ville',
+    bern: 'Berne',
     fribourg: 'Fribourg',
     geneva: 'Genève',
     jura: 'Jura',
+    lucerne: 'Lucerne',
     neuchatel: 'Neuchâtel',
+    stGallen: 'Saint-Gall',
+    ticino: 'Tessin',
     valais: 'Valais',
     vaud: 'Vaud',
+    zurich: 'Zurich',
   },
   home: {
     title: 'Le logement',
@@ -102,7 +110,7 @@ export const fr = {
       "Part du même impôt qui revient à la commune. Chaque commune fixe son taux : celui affiché est le maximum autorisé par la loi cantonale. Certaines communes demandent moins, voire rien : décochez si c'est votre cas.",
     landRegistryLabel: 'Inscription comme propriétaire',
     landRegistryHint:
-      'Frais officiels pour inscrire votre nom au registre foncier, le registre public qui indique à qui appartient chaque bien.',
+      "Frais officiels pour inscrire votre nom au registre foncier, le registre public qui indique à qui appartient chaque bien. À Zurich et à Bâle-Ville, seule votre moitié est comptée, car l'acheteur et le vendeur y partagent normalement ces frais.",
     mortgageNoteLabel: 'Garantie pour la banque',
     mortgageNoteHint:
       'Frais pour créer la « cédule hypothécaire », le document qui donne le logement en garantie à la banque. Souvent inutile si vous reprenez celle du vendeur : décochez alors.',
@@ -116,9 +124,15 @@ export const fr = {
       "Neuchâtel applique un taux réduit si vous habitez durablement le logement. Décochez si ce n'est pas votre résidence principale.",
     primaryResidenceHintGeneva:
       "Casatax : Genève réduit l'impôt sur l'achat et divise par deux l'impôt sur l'hypothèque si le prix ne dépasse pas le plafond et si vous habitez le logement au moins 3 ans. Décochez si ce n'est pas votre résidence principale.",
+    primaryResidenceHintBern:
+      "Berne ne taxe pas les 800 000 premiers francs du prix si le logement devient votre résidence principale et que vous l'habitez au moins 2 ans sans interruption. Il faut en faire la demande. Décochez si ce n'est pas votre résidence principale.",
+    primaryResidenceHintBaselLandschaft:
+      "Bâle-Campagne ne fait pas payer cet impôt à l'acheteur qui habite durablement le logement. Décochez si ce n'est pas votre résidence principale.",
+    primaryResidenceHintBaselStadt:
+      "Bâle-Ville divise l'impôt par deux si vous habitez vous-même le logement pendant au moins 6 ans. Décochez si ce n'est pas votre cas.",
     notaryLabel: 'Notaire',
     notaryHint:
-      "Le notaire rédige et fait signer l'acte de vente. Montant calculé selon le tarif officiel des notaires du canton (TVA comprise), pour une vente simple. L'acte de garantie pour la banque, les débours et le travail de préparation ne sont pas inclus : demandez un devis.",
+      "Le notaire rédige et fait signer l'acte de vente. Montant calculé selon le tarif officiel des notaires du canton (TVA comprise), pour une vente simple. L'acte de garantie pour la banque, les débours et le travail de préparation ne sont pas inclus : demandez un devis. À Zurich, Bâle-Ville et Bâle-Campagne, seule votre moitié est comptée, car l'acheteur et le vendeur y partagent normalement ces frais.",
   },
   assumptions: {
     title: 'Hypothèses',

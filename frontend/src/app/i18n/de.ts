@@ -59,12 +59,20 @@ export const de: Translations = {
       'Was Ihr Haushalt jeden Monat nach Steuern und laufenden Ausgaben für Wohnen und Sparen ausgeben kann. Beide Szenarien nutzen dasselbe Budget: Was nach der Miete oder den Eigentümerkosten übrig bleibt, wird angelegt.',
   },
   cantons: {
+    aargau: 'Aargau',
+    baselLandschaft: 'Basel-Landschaft',
+    baselStadt: 'Basel-Stadt',
+    bern: 'Bern',
     fribourg: 'Freiburg',
     geneva: 'Genf',
     jura: 'Jura',
+    lucerne: 'Luzern',
     neuchatel: 'Neuenburg',
+    stGallen: 'St. Gallen',
+    ticino: 'Tessin',
     valais: 'Wallis',
     vaud: 'Waadt',
+    zurich: 'Zürich',
   },
   home: {
     title: 'Die Immobilie',
@@ -104,7 +112,7 @@ export const de: Translations = {
       'Anteil derselben Steuer, der an die Gemeinde geht. Jede Gemeinde legt ihren Satz fest: Angezeigt wird das im kantonalen Gesetz erlaubte Maximum. Manche Gemeinden verlangen weniger oder gar nichts: dann deaktivieren.',
     landRegistryLabel: 'Eintragung als Eigentümer',
     landRegistryHint:
-      'Amtliche Gebühren für die Eintragung Ihres Namens im Grundbuch, dem öffentlichen Register, das zeigt, wem welche Liegenschaft gehört.',
+      'Amtliche Gebühren für die Eintragung Ihres Namens im Grundbuch, dem öffentlichen Register, das zeigt, wem welche Liegenschaft gehört. In Zürich und Basel-Stadt wird nur Ihre Hälfte gezählt, weil Käufer und Verkäufer diese Kosten dort normalerweise teilen.',
     mortgageNoteLabel: 'Sicherheit für die Bank',
     mortgageNoteHint:
       'Kosten für die Errichtung des Schuldbriefs, des Dokuments, mit dem die Immobilie der Bank als Sicherheit dient. Oft unnötig, wenn Sie den Schuldbrief des Verkäufers übernehmen: dann deaktivieren.',
@@ -118,9 +126,15 @@ export const de: Translations = {
       'Neuenburg wendet einen reduzierten Satz an, wenn Sie dauerhaft in der Immobilie wohnen. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
     primaryResidenceHintGeneva:
       'Casatax: Genf senkt die Steuer auf den Kauf und halbiert die Steuer auf die Hypothek, wenn der Preis die Obergrenze nicht übersteigt und Sie mindestens 3 Jahre in der Immobilie wohnen. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
+    primaryResidenceHintBern:
+      'Bern besteuert die ersten 800 000 Franken des Preises nicht, wenn die Immobilie Ihr Hauptwohnsitz wird und Sie mindestens 2 Jahre ununterbrochen darin wohnen. Sie müssen ein Gesuch stellen. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
+    primaryResidenceHintBaselLandschaft:
+      'Basel-Landschaft erhebt diese Steuer beim Käufer nicht, wenn er dauernd selbst in der Immobilie wohnt. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
+    primaryResidenceHintBaselStadt:
+      'Basel-Stadt halbiert die Steuer, wenn Sie mindestens 6 Jahre selbst in der Immobilie wohnen. Deaktivieren, wenn das nicht auf Sie zutrifft.',
     notaryLabel: 'Notar',
     notaryHint:
-      'Der Notar verfasst den Kaufvertrag und lässt ihn unterzeichnen. Betrag gemäss offiziellem Notariatstarif des Kantons (inkl. MWST) für einen einfachen Kauf. Die Urkunde für die Sicherheit der Bank, Auslagen und Vorbereitungsarbeiten sind nicht enthalten: Verlangen Sie eine Offerte.',
+      'Der Notar verfasst den Kaufvertrag und lässt ihn unterzeichnen. Betrag gemäss offiziellem Notariatstarif des Kantons (inkl. MWST) für einen einfachen Kauf. Die Urkunde für die Sicherheit der Bank, Auslagen und Vorbereitungsarbeiten sind nicht enthalten: Verlangen Sie eine Offerte. In Zürich, Basel-Stadt und Basel-Landschaft wird nur Ihre Hälfte gezählt, weil Käufer und Verkäufer diese Kosten dort normalerweise teilen.',
   },
   assumptions: {
     title: 'Annahmen',

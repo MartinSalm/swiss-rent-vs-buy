@@ -17,7 +17,7 @@ import java.time.LocalDate
 class ParameterRepositoryTest extends Specification {
 
     static final LocalDate VERIFICATION_DATE = LocalDate.of(2026, 11, 21)
-    static final LocalDate SEEDING_DATE = LocalDate.of(2026, 12, 17)
+    static final LocalDate SEEDING_DATE = LocalDate.of(2026, 12, 18)
 
     @Autowired
     ParameterRepository parameterRepository
@@ -74,7 +74,7 @@ class ParameterRepositoryTest extends Specification {
 
     def "returns only national parameters for a canton without data"() {
         when:
-        List<Parameter> parameters = parameterRepository.findApplicable("ZH", VERIFICATION_DATE)
+        List<Parameter> parameters = parameterRepository.findApplicable("ZG", VERIFICATION_DATE)
 
         then:
         parameters.size() == 14
@@ -114,6 +114,14 @@ class ParameterRepositoryTest extends Specification {
         "JU"       || 12.95 | 5_225
         "NE"       || 14.12 | 6_933
         "VS"       || 13.76 | 6_572
+        "AG"       || 16.30 | 8_417
+        "BE"       || 15.86 | 7_431
+        "BL"       || 18.34 | 10_161
+        "BS"       || 19.23 | 11_778
+        "LU"       || 16.34 | 8_888
+        "SG"       || 15.09 | 7_766
+        "TI"       || 14.15 | 7_412
+        "ZH"       || 20.44 | 12_659
     }
 
     def "returns the comparison assumptions with their source kind"() {

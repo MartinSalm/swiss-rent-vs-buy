@@ -4,18 +4,29 @@ import { AffordabilityCheck } from './purchase-api';
 export const DEFAULT_CANTON_CODE = 'VD';
 
 export const CANTON_LABELS: Record<string, TranslationKey> = {
+  AG: 'cantons.aargau',
+  BE: 'cantons.bern',
+  BL: 'cantons.baselLandschaft',
+  BS: 'cantons.baselStadt',
   FR: 'cantons.fribourg',
   GE: 'cantons.geneva',
   JU: 'cantons.jura',
+  LU: 'cantons.lucerne',
   NE: 'cantons.neuchatel',
+  SG: 'cantons.stGallen',
+  TI: 'cantons.ticino',
   VD: 'cantons.vaud',
   VS: 'cantons.valais',
+  ZH: 'cantons.zurich',
 };
 
 export const NOTARY_FEE_CODE = 'NOTARY_FEE';
 export const PRIMARY_RESIDENCE_RELIEF_CODE = 'PRIMARY_RESIDENCE_RELIEF';
 
 export const PRIMARY_RESIDENCE_RELIEF_HINTS: Record<string, TranslationKey> = {
+  BE: 'costs.primaryResidenceHintBern',
+  BL: 'costs.primaryResidenceHintBaselLandschaft',
+  BS: 'costs.primaryResidenceHintBaselStadt',
   FR: 'costs.primaryResidenceHintFribourg',
   GE: 'costs.primaryResidenceHintGeneva',
   NE: 'costs.primaryResidenceHintNeuchatel',
