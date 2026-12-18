@@ -5,18 +5,30 @@ export const DEFAULT_CANTON_CODE = 'VD';
 
 export const CANTON_LABELS: Record<string, TranslationKey> = {
   AG: 'cantons.aargau',
+  AI: 'cantons.appenzellInnerrhoden',
+  AR: 'cantons.appenzellAusserrhoden',
   BE: 'cantons.bern',
   BL: 'cantons.baselLandschaft',
   BS: 'cantons.baselStadt',
   FR: 'cantons.fribourg',
   GE: 'cantons.geneva',
+  GL: 'cantons.glarus',
+  GR: 'cantons.graubuenden',
   JU: 'cantons.jura',
   LU: 'cantons.lucerne',
   NE: 'cantons.neuchatel',
+  NW: 'cantons.nidwalden',
+  OW: 'cantons.obwalden',
   SG: 'cantons.stGallen',
+  SH: 'cantons.schaffhausen',
+  SO: 'cantons.solothurn',
+  SZ: 'cantons.schwyz',
+  TG: 'cantons.thurgau',
   TI: 'cantons.ticino',
+  UR: 'cantons.uri',
   VD: 'cantons.vaud',
   VS: 'cantons.valais',
+  ZG: 'cantons.zug',
   ZH: 'cantons.zurich',
 };
 
@@ -30,6 +42,13 @@ export const PRIMARY_RESIDENCE_RELIEF_HINTS: Record<string, TranslationKey> = {
   FR: 'costs.primaryResidenceHintFribourg',
   GE: 'costs.primaryResidenceHintGeneva',
   NE: 'costs.primaryResidenceHintNeuchatel',
+  SO: 'costs.primaryResidenceHintSolothurn',
+};
+
+export const ESTIMATED_FEE_CODES: Record<string, string[]> = {
+  SZ: ['LAND_REGISTRY_FEE'],
+  UR: [NOTARY_FEE_CODE],
+  ZG: ['LAND_REGISTRY_FEE', NOTARY_FEE_CODE],
 };
 
 export interface CostFactorDefinition {
