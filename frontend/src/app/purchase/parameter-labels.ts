@@ -4,12 +4,22 @@ import { AffordabilityCheck } from './purchase-api';
 export const DEFAULT_CANTON_CODE = 'VD';
 
 export const CANTON_LABELS: Record<string, TranslationKey> = {
+  FR: 'cantons.fribourg',
   GE: 'cantons.geneva',
+  JU: 'cantons.jura',
+  NE: 'cantons.neuchatel',
   VD: 'cantons.vaud',
+  VS: 'cantons.valais',
 };
 
 export const NOTARY_FEE_CODE = 'NOTARY_FEE';
 export const PRIMARY_RESIDENCE_RELIEF_CODE = 'PRIMARY_RESIDENCE_RELIEF';
+
+export const PRIMARY_RESIDENCE_RELIEF_HINTS: Record<string, TranslationKey> = {
+  FR: 'costs.primaryResidenceHintFribourg',
+  GE: 'costs.primaryResidenceHintGeneva',
+  NE: 'costs.primaryResidenceHintNeuchatel',
+};
 
 export interface CostFactorDefinition {
   code: string;
@@ -26,16 +36,34 @@ export const COST_FACTOR_DEFINITIONS: CostFactorDefinition[] = [
     basis: 'costs.basisPrice',
   },
   {
+    code: 'TRANSFER_TAX_CANTONAL',
+    label: 'costs.transferTaxCantonalLabel',
+    hint: 'costs.transferTaxCantonalHint',
+    basis: 'costs.basisOfficialTariff',
+  },
+  {
     code: 'TRANSFER_TAX_COMMUNAL_RATE',
     label: 'costs.transferTaxCommunalLabel',
     hint: 'costs.transferTaxCommunalHint',
     basis: 'costs.basisPrice',
   },
   {
+    code: 'TRANSFER_TAX_COMMUNAL_SHARE',
+    label: 'costs.transferTaxCommunalLabel',
+    hint: 'costs.transferTaxCommunalHint',
+    basis: 'costs.basisCantonalTax',
+  },
+  {
     code: 'LAND_REGISTRY_FEE_RATE',
     label: 'costs.landRegistryLabel',
     hint: 'costs.landRegistryHint',
     basis: 'costs.basisPrice',
+  },
+  {
+    code: 'LAND_REGISTRY_FEE',
+    label: 'costs.landRegistryLabel',
+    hint: 'costs.landRegistryHint',
+    basis: 'costs.basisOfficialTariff',
   },
   {
     code: 'MORTGAGE_NOTE_FEE_RATE',
@@ -52,14 +80,14 @@ export const COST_FACTOR_DEFINITIONS: CostFactorDefinition[] = [
   {
     code: PRIMARY_RESIDENCE_RELIEF_CODE,
     label: 'costs.primaryResidenceLabel',
-    hint: 'costs.primaryResidenceHint',
-    basis: 'costs.basisPrimaryResidence',
+    hint: 'costs.primaryResidenceHintGeneva',
+    basis: 'costs.basisCantonRules',
   },
   {
     code: NOTARY_FEE_CODE,
     label: 'costs.notaryLabel',
     hint: 'costs.notaryHint',
-    basis: 'costs.basisNotaryTariff',
+    basis: 'costs.basisOfficialTariff',
   },
 ];
 

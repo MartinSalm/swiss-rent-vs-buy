@@ -127,7 +127,7 @@ export class InvestmentPage implements OnInit {
         this.projection.set(projection.years);
       });
 
-    this.purchaseApi.loadParameters(DEFAULT_CANTON_CODE, null).subscribe({
+    this.purchaseApi.loadParameters(DEFAULT_CANTON_CODE).subscribe({
       next: (parameters) => {
         this.parameters.set(parameters);
         this.applyIndexRate();

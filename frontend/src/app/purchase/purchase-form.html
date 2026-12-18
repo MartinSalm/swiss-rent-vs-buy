@@ -68,25 +68,6 @@
           }
         </select>
       </label>
-      <label class="select-field" for="commune">
-        <span>
-          {{ 'home.communeLabel' | translate }}
-          <app-info-tip [text]="'home.communeHint' | translate" />
-        </span>
-        <select id="commune" (change)="selectCommune($any($event.target).value)">
-          <option value="" [selected]="communeBfsNumber() === null">
-            {{ 'home.cantonAverage' | translate: { canton: cantonName(cantonCode()) } }}
-          </option>
-          @for (commune of communes(); track commune.bfsNumber) {
-            <option
-              [value]="commune.bfsNumber"
-              [selected]="commune.bfsNumber === communeBfsNumber()"
-            >
-              {{ commune.name }}
-            </option>
-          }
-        </select>
-      </label>
       <app-amount-slider
         id="price"
         [label]="'home.priceLabel' | translate"
@@ -216,12 +197,17 @@
                       {{ 'costs.haveQuote' | translate }}
                     </button>
                   }
-                } @else if (factor.code === primaryResidenceReliefCode) {
+                } @else if (
+                  factor.code === primaryResidenceReliefCode && primaryResidenceMaxPrice()
+                ) {
                   <span class="unit">{{
-                    factor.basis | translate: { maxPrice: primaryResidenceMaxPrice() }
+                    'costs.basisPrimaryResidence'
+                      | translate: { maxPrice: primaryResidenceMaxPrice() }
                   }}</span>
                 } @else {
-                  <span>{{ formatRate(factor.percent) }} %</span>
+                  @if (factor.percent !== null) {
+                    <span>{{ formatRate(factor.percent) }} %</span>
+                  }
                   <span class="unit">{{ factor.basis | translate }}</span>
                 }
               </span>
