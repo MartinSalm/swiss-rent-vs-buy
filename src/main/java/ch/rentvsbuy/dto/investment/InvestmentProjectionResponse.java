@@ -1,6 +1,6 @@
 package ch.rentvsbuy.dto.investment;
 
-import ch.rentvsbuy.model.InvestmentYear;
+import ch.rentvsbuy.model.investment.InvestmentYear;
 
 import java.util.List;
 

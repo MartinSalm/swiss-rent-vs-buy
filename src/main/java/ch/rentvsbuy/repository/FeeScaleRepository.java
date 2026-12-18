@@ -1,7 +1,7 @@
 package ch.rentvsbuy.repository;
 
-import ch.rentvsbuy.model.FeeScale;
-import ch.rentvsbuy.model.FeeScaleBand;
+import ch.rentvsbuy.model.purchase.FeeScale;
+import ch.rentvsbuy.model.purchase.FeeScaleBand;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 

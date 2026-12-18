@@ -2,7 +2,7 @@ package ch.rentvsbuy.controller;
 
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisRequest;
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisResponse;
-import ch.rentvsbuy.service.PurchaseAnalysisService;
+import ch.rentvsbuy.service.purchase.PurchaseAnalysisService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

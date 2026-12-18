@@ -1,7 +1,7 @@
 package ch.rentvsbuy.controller;
 
-import ch.rentvsbuy.model.FeeScale;
-import ch.rentvsbuy.service.FeeScaleService;
+import ch.rentvsbuy.model.purchase.FeeScale;
+import ch.rentvsbuy.service.purchase.FeeScaleService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

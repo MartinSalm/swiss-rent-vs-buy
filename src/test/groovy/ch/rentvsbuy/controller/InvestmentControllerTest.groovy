@@ -1,7 +1,7 @@
 package ch.rentvsbuy.controller
 
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisRequest
-import ch.rentvsbuy.service.InvestmentCalculator
+import ch.rentvsbuy.service.investment.InvestmentCalculator
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.springframework.beans.factory.annotation.Autowired

@@ -2,7 +2,7 @@ package ch.rentvsbuy.controller;
 
 import ch.rentvsbuy.dto.comparison.ComparisonRequest;
 import ch.rentvsbuy.dto.comparison.ComparisonResponse;
-import ch.rentvsbuy.service.ComparisonService;
+import ch.rentvsbuy.service.comparison.ComparisonService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

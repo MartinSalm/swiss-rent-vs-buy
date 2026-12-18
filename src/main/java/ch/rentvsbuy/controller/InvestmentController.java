@@ -2,8 +2,8 @@ package ch.rentvsbuy.controller;
 
 import ch.rentvsbuy.dto.investment.InvestmentProjectionRequest;
 import ch.rentvsbuy.dto.investment.InvestmentProjectionResponse;
-import ch.rentvsbuy.model.InvestmentProjectionInput;
-import ch.rentvsbuy.service.InvestmentCalculator;
+import ch.rentvsbuy.model.investment.InvestmentProjectionInput;
+import ch.rentvsbuy.service.investment.InvestmentCalculator;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

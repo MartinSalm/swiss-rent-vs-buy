@@ -1,7 +1,7 @@
 package ch.rentvsbuy.controller;
 
-import ch.rentvsbuy.model.Parameter;
-import ch.rentvsbuy.service.ParameterService;
+import ch.rentvsbuy.model.reference.Parameter;
+import ch.rentvsbuy.service.reference.ParameterService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

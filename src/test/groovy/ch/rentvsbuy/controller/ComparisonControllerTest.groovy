@@ -1,12 +1,12 @@
 package ch.rentvsbuy.controller
 
 import ch.rentvsbuy.repository.CantonRepository
-import ch.rentvsbuy.service.ComparisonCalculator
-import ch.rentvsbuy.service.ComparisonService
-import ch.rentvsbuy.service.FeeScaleService
-import ch.rentvsbuy.service.NotaryFeeService
-import ch.rentvsbuy.service.PrimaryResidenceReliefService
-import ch.rentvsbuy.service.PurchaseAnalysisService
+import ch.rentvsbuy.service.comparison.ComparisonCalculator
+import ch.rentvsbuy.service.comparison.ComparisonService
+import ch.rentvsbuy.service.purchase.FeeScaleService
+import ch.rentvsbuy.service.purchase.NotaryFeeService
+import ch.rentvsbuy.service.purchase.PrimaryResidenceReliefService
+import ch.rentvsbuy.service.purchase.PurchaseAnalysisService
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.spockframework.spring.SpringBean

@@ -1,7 +1,7 @@
 package ch.rentvsbuy.repository
 
 import ch.rentvsbuy.TestcontainersConfiguration
-import ch.rentvsbuy.model.Canton
+import ch.rentvsbuy.model.reference.Canton
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import

@@ -1,7 +1,7 @@
 package ch.rentvsbuy.controller;
 
-import ch.rentvsbuy.importer.DataFreshness;
-import ch.rentvsbuy.importer.DataFreshnessService;
+import ch.rentvsbuy.importer.freshness.DataFreshness;
+import ch.rentvsbuy.importer.freshness.DataFreshnessService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

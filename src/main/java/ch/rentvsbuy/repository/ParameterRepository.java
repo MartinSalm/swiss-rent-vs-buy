@@ -1,6 +1,6 @@
 package ch.rentvsbuy.repository;
 
-import ch.rentvsbuy.model.Parameter;
+import ch.rentvsbuy.model.reference.Parameter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
