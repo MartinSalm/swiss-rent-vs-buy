@@ -28,6 +28,7 @@ import {
   AssumptionDefinition,
   CHECK_LABELS,
   COST_FACTOR_DEFINITIONS,
+  ESTIMATED_FEE_CODES,
   CostFactorDefinition,
   CANTON_LABELS,
   DEFAULT_CANTON_CODE,
@@ -499,11 +500,13 @@ export class PurchaseForm implements OnInit {
         if (!source && definition.code !== NOTARY_FEE_CODE) {
           return [];
         }
+        const isEstimate = ESTIMATED_FEE_CODES[this.cantonCode()]?.includes(definition.code);
         const previousFactor = previousFactors.find((factor) => factor.code === definition.code);
         return [
           {
             ...definition,
             hint: isRelief ? PRIMARY_RESIDENCE_RELIEF_HINTS[this.cantonCode()] : definition.hint,
+            basis: isEstimate ? 'costs.basisEstimate' : definition.basis,
             enabled: previousFactor?.enabled ?? true,
             percent: parameter ? toPercent(parameter.value) : null,
             sourceUrl: source?.sourceUrl ?? null,

@@ -72,9 +72,9 @@ class ParameterRepositoryTest extends Specification {
         parameterRepository.findApplicable("VD", VERIFICATION_DATE).find { it.code() == "TEST_RATE" }.value() == 0.2
     }
 
-    def "returns only national parameters for a canton without data"() {
+    def "returns only national parameters for an unknown canton"() {
         when:
-        List<Parameter> parameters = parameterRepository.findApplicable("ZG", VERIFICATION_DATE)
+        List<Parameter> parameters = parameterRepository.findApplicable("XX", VERIFICATION_DATE)
 
         then:
         parameters.size() == 14
@@ -122,6 +122,18 @@ class ParameterRepositoryTest extends Specification {
         "SG"       || 15.09 | 7_766
         "TI"       || 14.15 | 7_412
         "ZH"       || 20.44 | 12_659
+        "AI"       || 16.91 | 9_137
+        "AR"       || 15.10 | 7_954
+        "GL"       || 16.22 | 7_899
+        "GR"       || 15.75 | 9_000
+        "NW"       || 17.45 | 13_461
+        "OW"       || 15.91 | 10_904
+        "SH"       || 13.98 | 8_176
+        "SO"       || 14.70 | 6_800
+        "SZ"       || 17.43 | 12_898
+        "TG"       || 14.24 | 7_744
+        "UR"       || 14.03 | 8_589
+        "ZG"       || 21.19 | 18_795
     }
 
     def "returns the comparison assumptions with their source kind"() {

@@ -127,6 +127,7 @@ Recommending financial products can raise regulatory questions in Switzerland. H
 - [x] Verify Genève purchase fees, Casatax and notary tariff (sources in `V14__seed_geneva_purchase_costs.sql`)
 - [x] Verify Fribourg, Jura, Neuchâtel and Valais purchase fees and notary tariffs (sources in `V19__seed_fribourg_jura_neuchatel_valais_purchase_costs.sql`)
 - [x] Verify Aargau, Basel-Landschaft, Basel-Stadt, Bern, Luzern, St. Gallen, Ticino and Zürich purchase fees and notary tariffs (sources in `V20__seed_eight_german_and_italian_speaking_cantons_purchase_costs.sql`)
+- [x] Verify the purchase fees and notary tariffs of the last 12 cantons, with estimates for Uri, Zug and Schwyz where no official amount exists (sources in `V22__seed_last_twelve_cantons_purchase_costs.sql`)
 - [ ] Verify the 2029 reform figures
 - [ ] Define the calculation model (inputs, outputs, formulas)
 - [ ] Set up the project skeleton (Spring Boot, Postgres, Docker Compose)
