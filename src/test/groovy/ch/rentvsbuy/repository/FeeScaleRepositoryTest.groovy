@@ -74,6 +74,29 @@ class FeeScaleRepositoryTest extends Specification {
         "FR"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_000_000  || 500_000
         "FR"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_000_001  || 250_000
         "FR"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_500_001  || 0
+        "ZH"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 500
+        "BE"       | "NOTARY_SALE_FEE"                  | 80_000     || 820
+        "BE"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 3_745
+        "BE"       | "NOTARY_SALE_FEE"                  | 3_000_000  || 7_695
+        "BE"       | "NOTARY_SALE_FEE"                  | 10_000_000 || 16_845
+        "BE"       | "NOTARY_SALE_FEE"                  | 25_000_000 || 24_845
+        "LU"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 2_750
+        "LU"       | "NOTARY_SALE_FEE"                  | 12_000_000 || 15_750
+        "BS"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 1_250
+        "BL"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 650
+        "SG"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 2_000
+        "SG"       | "NOTARY_SALE_FEE"                  | 20_000_000 || 10_000
+        "AG"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 3_200
+        "AG"       | "NOTARY_SALE_FEE"                  | 20_000_000 || 20_000
+        "TI"       | "NOTARY_SALE_FEE"                  | 1_000_000  || 3_875
+        "BE"       | "LAND_REGISTRY_FEE"                | 1_000_000  || 320
+        "BL"       | "LAND_REGISTRY_FEE"                | 1_000_000  || 600
+        "SG"       | "LAND_REGISTRY_FEE"                | 3_000_000  || 4_500
+        "TI"       | "LAND_REGISTRY_FEE"                | 1_000_000  || 11_000
+        "TI"       | "LAND_REGISTRY_FEE"                | 3_000_000  || 39_000
+        "BE"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_000_000  || 800_000
+        "BS"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_000_000  || 500_000
+        "BL"       | "PRIMARY_RESIDENCE_BASE_REDUCTION" | 1_000_000  || 1_000_000
     }
 
     def "lists the scales in force of a canton"() {
@@ -84,7 +107,7 @@ class FeeScaleRepositoryTest extends Specification {
 
     def "returns nothing for a canton without scale"() {
         expect:
-        feeScaleRepository.findApplicable("NOTARY_SALE_FEE", "ZH", VERIFICATION_DATE).isEmpty()
+        feeScaleRepository.findApplicable("NOTARY_SALE_FEE", "ZG", VERIFICATION_DATE).isEmpty()
     }
 
     def "returns nothing before the scale took effect"() {

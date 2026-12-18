@@ -59,12 +59,20 @@ export const it: Translations = {
       "Quanto la vostra economia domestica può destinare ogni mese all'alloggio e al risparmio, dopo imposte e spese correnti. Entrambi gli scenari usano lo stesso budget: ciò che resta dopo l'affitto o i costi del proprietario viene investito.",
   },
   cantons: {
+    aargau: 'Argovia',
+    baselLandschaft: 'Basilea Campagna',
+    baselStadt: 'Basilea Città',
+    bern: 'Berna',
     fribourg: 'Friburgo',
     geneva: 'Ginevra',
     jura: 'Giura',
+    lucerne: 'Lucerna',
     neuchatel: 'Neuchâtel',
+    stGallen: 'San Gallo',
+    ticino: 'Ticino',
     valais: 'Vallese',
     vaud: 'Vaud',
+    zurich: 'Zurigo',
   },
   home: {
     title: "L'abitazione",
@@ -104,7 +112,7 @@ export const it: Translations = {
       'Quota della stessa imposta che spetta al comune. Ogni comune fissa il proprio tasso: quello indicato è il massimo consentito dalla legge cantonale. Alcuni comuni chiedono meno, o nulla: in tal caso deselezionate.',
     landRegistryLabel: 'Iscrizione come proprietario',
     landRegistryHint:
-      'Tasse ufficiali per iscrivere il vostro nome nel registro fondiario, il registro pubblico che indica a chi appartiene ogni immobile.',
+      'Tasse ufficiali per iscrivere il vostro nome nel registro fondiario, il registro pubblico che indica a chi appartiene ogni immobile. A Zurigo e Basilea Città è contata solo la vostra metà, perché acquirente e venditore vi dividono di norma questi costi.',
     mortgageNoteLabel: 'Garanzia per la banca',
     mortgageNoteHint:
       "Costi per costituire la cartella ipotecaria, il documento che dà l'abitazione in garanzia alla banca. Spesso inutile se riprendete quella del venditore: in tal caso deselezionate.",
@@ -118,9 +126,15 @@ export const it: Translations = {
       "Neuchâtel applica un'aliquota ridotta se abitate stabilmente nell'immobile. Deselezionate se non è la vostra residenza principale.",
     primaryResidenceHintGeneva:
       "Casatax: Ginevra riduce l'imposta sull'acquisto e dimezza l'imposta sull'ipoteca se il prezzo non supera il limite massimo e abitate nell'immobile per almeno 3 anni. Deselezionate se non è la vostra residenza principale.",
+    primaryResidenceHintBern:
+      "Berna non tassa i primi 800 000 franchi del prezzo se l'abitazione diventa la vostra residenza principale e vi abitate per almeno 2 anni senza interruzioni. Occorre farne richiesta. Deselezionate se non è la vostra residenza principale.",
+    primaryResidenceHintBaselLandschaft:
+      "Basilea Campagna non fa pagare questa imposta all'acquirente che abita stabilmente nell'immobile. Deselezionate se non è la vostra residenza principale.",
+    primaryResidenceHintBaselStadt:
+      "Basilea Città dimezza l'imposta se abitate personalmente nell'immobile per almeno 6 anni. Deselezionate se non è il vostro caso.",
     notaryLabel: 'Notaio',
     notaryHint:
-      "Il notaio redige l'atto di vendita e lo fa firmare. Importo calcolato secondo la tariffa ufficiale dei notai del cantone (IVA inclusa), per una vendita semplice. L'atto di garanzia per la banca, le spese e il lavoro preparatorio non sono inclusi: chiedete un preventivo.",
+      "Il notaio redige l'atto di vendita e lo fa firmare. Importo calcolato secondo la tariffa ufficiale dei notai del cantone (IVA inclusa), per una vendita semplice. L'atto di garanzia per la banca, le spese e il lavoro preparatorio non sono inclusi: chiedete un preventivo. A Zurigo, Basilea Città e Basilea Campagna è contata solo la vostra metà, perché acquirente e venditore vi dividono di norma questi costi.",
   },
   assumptions: {
     title: 'Ipotesi',

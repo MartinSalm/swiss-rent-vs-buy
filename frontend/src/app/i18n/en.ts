@@ -59,12 +59,20 @@ export const en: Translations = {
       'What your household can spend each month on housing and savings, after taxes and everyday expenses. Both scenarios use the same budget: what is left after the rent or the owner costs is invested.',
   },
   cantons: {
+    aargau: 'Aargau',
+    baselLandschaft: 'Basel-Landschaft',
+    baselStadt: 'Basel-Stadt',
+    bern: 'Bern',
     fribourg: 'Fribourg',
     geneva: 'Geneva',
     jura: 'Jura',
+    lucerne: 'Lucerne',
     neuchatel: 'Neuchâtel',
+    stGallen: 'St. Gallen',
+    ticino: 'Ticino',
     valais: 'Valais',
     vaud: 'Vaud',
+    zurich: 'Zurich',
   },
   home: {
     title: 'The home',
@@ -104,7 +112,7 @@ export const en: Translations = {
       "The municipality's share of the same tax. Each municipality sets its own rate: the one shown is the maximum allowed by cantonal law. Some municipalities charge less, or nothing at all: untick it if that is your case.",
     landRegistryLabel: 'Registration as owner',
     landRegistryHint:
-      'Official fees to register your name in the land register, the public record of who owns each property.',
+      'Official fees to register your name in the land register, the public record of who owns each property. In Zurich and Basel-Stadt, only your half is counted, as buyer and seller normally share this cost there.',
     mortgageNoteLabel: 'Security for the bank',
     mortgageNoteHint:
       "Fees to create the mortgage note, the document that pledges the home to the bank as security. Often unnecessary if you take over the seller's: untick it then.",
@@ -118,9 +126,15 @@ export const en: Translations = {
       'Neuchâtel applies a reduced rate if you live in the home on a lasting basis. Untick it if this is not your main home.',
     primaryResidenceHintGeneva:
       'Casatax: Geneva reduces the purchase tax and halves the mortgage tax if the price does not exceed the ceiling and you live in the home for at least 3 years. Untick it if this is not your main home.',
+    primaryResidenceHintBern:
+      'Bern does not tax the first CHF 800,000 of the price if the home becomes your main residence and you live in it for at least 2 years without a break. You must apply for it. Untick it if this is not your main home.',
+    primaryResidenceHintBaselLandschaft:
+      'Basel-Landschaft does not charge the buyer this tax on a home they live in permanently. Untick it if this is not your main home.',
+    primaryResidenceHintBaselStadt:
+      'Basel-Stadt halves the tax if you live in the home yourself for at least 6 years. Untick it if that is not your case.',
     notaryLabel: 'Notary',
     notaryHint:
-      'The notary drafts the deed of sale and has it signed. Amount based on the official notary tariff of the canton (VAT included), for a simple sale. The deed securing the mortgage, expenses and preparation work are not included: ask for a quote.',
+      'The notary drafts the deed of sale and has it signed. Amount based on the official notary tariff of the canton (VAT included), for a simple sale. The deed securing the mortgage, expenses and preparation work are not included: ask for a quote. In Zurich, Basel-Stadt and Basel-Landschaft, only your half is counted, as buyer and seller normally share this cost there.',
   },
   assumptions: {
     title: 'Assumptions',

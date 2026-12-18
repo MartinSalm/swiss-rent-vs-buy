@@ -17,8 +17,11 @@ class CantonRepositoryTest extends Specification {
     def "lists only the cantons that have purchase costs"() {
         expect:
         cantonRepository.findWithNotaryScale() == [
-                new Canton("FR", "Fribourg"), new Canton("GE", "Genève"), new Canton("JU", "Jura"),
-                new Canton("NE", "Neuchâtel"), new Canton("VS", "Valais"), new Canton("VD", "Vaud")]
+                new Canton("AG", "Aargau"), new Canton("BL", "Basel-Landschaft"), new Canton("BS", "Basel-Stadt"),
+                new Canton("BE", "Bern"), new Canton("FR", "Fribourg"), new Canton("GE", "Genève"),
+                new Canton("JU", "Jura"), new Canton("LU", "Luzern"), new Canton("NE", "Neuchâtel"),
+                new Canton("SG", "St. Gallen"), new Canton("TI", "Ticino"), new Canton("VS", "Valais"),
+                new Canton("VD", "Vaud"), new Canton("ZH", "Zürich")]
     }
 
     def "canton #cantonCode exists: #exists"() {
