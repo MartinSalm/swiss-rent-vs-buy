@@ -1,7 +1,7 @@
 package ch.rentvsbuy.dto.comparison;
 
 import ch.rentvsbuy.dto.purchase.PurchaseAnalysisResponse;
-import ch.rentvsbuy.model.ComparisonYear;
+import ch.rentvsbuy.model.comparison.ComparisonYear;
 
 import java.util.List;
 

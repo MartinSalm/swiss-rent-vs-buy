@@ -1,7 +1,7 @@
 package ch.rentvsbuy.controller
 
-import ch.rentvsbuy.importer.DataFreshness
-import ch.rentvsbuy.importer.DataFreshnessService
+import ch.rentvsbuy.importer.freshness.DataFreshness
+import ch.rentvsbuy.importer.freshness.DataFreshnessService
 import groovy.json.JsonSlurper
 import org.spockframework.spring.SpringBean
 import org.springframework.beans.factory.annotation.Autowired

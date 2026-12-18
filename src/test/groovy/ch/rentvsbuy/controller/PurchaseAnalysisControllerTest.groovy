@@ -1,20 +1,19 @@
 package ch.rentvsbuy.controller
 
 import ch.rentvsbuy.repository.CantonRepository
-import ch.rentvsbuy.service.FeeScaleService
-import ch.rentvsbuy.service.NotaryFeeService
-import ch.rentvsbuy.service.PrimaryResidenceReliefService
-import ch.rentvsbuy.service.PurchaseAnalysisService
-
+import ch.rentvsbuy.service.purchase.FeeScaleService
+import ch.rentvsbuy.service.purchase.NotaryFeeService
+import ch.rentvsbuy.service.purchase.PrimaryResidenceReliefService
+import ch.rentvsbuy.service.purchase.PurchaseAnalysisService
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
+import org.spockframework.spring.SpringBean
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.test.web.servlet.MockMvc
-import org.spockframework.spring.SpringBean
 import spock.lang.Specification
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post

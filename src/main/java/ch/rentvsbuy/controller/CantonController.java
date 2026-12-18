@@ -1,7 +1,7 @@
 package ch.rentvsbuy.controller;
 
-import ch.rentvsbuy.model.Canton;
-import ch.rentvsbuy.service.CantonService;
+import ch.rentvsbuy.model.reference.Canton;
+import ch.rentvsbuy.service.reference.CantonService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

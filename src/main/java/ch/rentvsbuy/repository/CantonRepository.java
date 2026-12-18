@@ -1,6 +1,6 @@
 package ch.rentvsbuy.repository;
 
-import ch.rentvsbuy.model.Canton;
+import ch.rentvsbuy.model.reference.Canton;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
