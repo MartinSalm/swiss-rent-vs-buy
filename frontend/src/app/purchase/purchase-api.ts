@@ -1,23 +1,22 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Parameter {
   code: string;
   value: number;
-  communeBfsNumber: number | null;
   unit: 'RATE' | 'YEARS' | 'CHF';
   sourceUrl: string;
   sourceKind: 'OFFICIAL' | 'PRIVATE';
 }
 
-export interface Canton {
+export interface FeeScale {
   code: string;
-  name: string;
+  sourceUrl: string;
 }
 
-export interface Commune {
-  bfsNumber: number;
+export interface Canton {
+  code: string;
   name: string;
 }
 
@@ -114,16 +113,12 @@ export class PurchaseApi {
     return this.http.get<Canton[]>('/api/cantons');
   }
 
-  loadCommunes(cantonCode: string): Observable<Commune[]> {
-    return this.http.get<Commune[]>('/api/communes', { params: { canton: cantonCode } });
+  loadParameters(cantonCode: string): Observable<Parameter[]> {
+    return this.http.get<Parameter[]>('/api/parameters', { params: { canton: cantonCode } });
   }
 
-  loadParameters(cantonCode: string, communeBfsNumber: number | null): Observable<Parameter[]> {
-    let params = new HttpParams().set('canton', cantonCode);
-    if (communeBfsNumber !== null) {
-      params = params.set('commune', communeBfsNumber);
-    }
-    return this.http.get<Parameter[]>('/api/parameters', { params });
+  loadFeeScales(cantonCode: string): Observable<FeeScale[]> {
+    return this.http.get<FeeScale[]>('/api/fee-scales', { params: { canton: cantonCode } });
   }
 
   compare(input: ComparisonInput): Observable<ComparisonResponse> {

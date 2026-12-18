@@ -5,7 +5,7 @@ export const de: Translations = {
     title: 'Mieten oder kaufen? – Schweiz',
   },
   header: {
-    eyebrow: 'Schweiz · Kantone Waadt und Genf',
+    eyebrow: 'Westschweiz',
     title: 'Mieten oder kaufen?',
     lead: 'Vergleichen Sie, was aus Ihrem Geld wird, wenn Sie Mieter bleiben und Ihr Erspartes anlegen, oder wenn Sie Wohneigentum kaufen. Kaufnebenkosten und Regeln der Schweizer Banken inbegriffen.',
   },
@@ -59,15 +59,16 @@ export const de: Translations = {
       'Was Ihr Haushalt jeden Monat nach Steuern und laufenden Ausgaben für Wohnen und Sparen ausgeben kann. Beide Szenarien nutzen dasselbe Budget: Was nach der Miete oder den Eigentümerkosten übrig bleibt, wird angelegt.',
   },
   cantons: {
+    fribourg: 'Freiburg',
     geneva: 'Genf',
+    jura: 'Jura',
+    neuchatel: 'Neuenburg',
+    valais: 'Wallis',
     vaud: 'Waadt',
   },
   home: {
     title: 'Die Immobilie',
     cantonLabel: 'Kanton',
-    communeLabel: 'Gemeinde',
-    communeHint:
-      'Miete und Preis pro m² stammen aus der Gemeinde, wenn Daten vorliegen (vor allem grössere Gemeinden), sonst aus dem Kantonsdurchschnitt. Auch die Steuer auf den Kauf richtet sich nach Kanton und Gemeinde.',
     cantonAverage: 'Kantonsdurchschnitt ({canton})',
     priceLabel: 'Kaufpreis',
     surfaceLabel: 'Wohnfläche',
@@ -78,7 +79,7 @@ export const de: Translations = {
     priceSource: 'Quelle Preis',
     rentSource: 'Quelle Miete',
     rentEstimateNote:
-      'Aus dem Preis geschätzt, für {place}: amtliche Miete eines neuen Mietvertrags ({rentPerM2} pro m² und Monat) bei {pricePerM2} pro m² beim Kauf (Inserate). Amtliche Mieten sind eher tief: Ändern Sie sie, wenn Sie die Marktmiete kennen. Dieser Betrag wiegt am stärksten auf dem Ergebnis.',
+      'Aus dem Preis geschätzt, für {place}: amtliche Miete eines neuen Mietvertrags ({rentPerM2} pro m² und Monat) bei {pricePerM2} pro m² beim Kauf (Inserate). Das ist ein Kantonsdurchschnitt, und die Mieten unterscheiden sich stark von Ort zu Ort: Passen Sie den Wert an Ihre Region an. Dieser Betrag wiegt am stärksten auf dem Ergebnis.',
     openSurfaceHelper: 'Ich kenne den Preis nicht: anhand der Wohnfläche schätzen',
   },
   costs: {
@@ -91,14 +92,16 @@ export const de: Translations = {
     haveQuote: 'Ich habe eine Offerte',
     basisPrice: 'des Preises',
     basisMortgage: 'des geliehenen Betrags',
-    basisNotaryTariff: 'offizieller kantonaler Tarif',
+    basisCantonalTax: 'der kantonalen Steuer',
+    basisCantonRules: 'gemäss den Regeln des Kantons',
+    basisOfficialTariff: 'offizieller kantonaler Tarif',
     basisPrimaryResidence: 'wenn Preis ≤ {maxPrice}',
     transferTaxCantonalLabel: 'Steuer auf den Kauf – Kanton',
     transferTaxCantonalHint:
       'Einmalige Steuer an den Kanton, wenn eine Liegenschaft den Eigentümer wechselt (Handänderungssteuer).',
     transferTaxCommunalLabel: 'Steuer auf den Kauf – Gemeinde',
     transferTaxCommunalHint:
-      'Anteil derselben Steuer, der an die Gemeinde geht. Jede Gemeinde legt ihren Satz fest, höchstens die Hälfte der kantonalen Steuer. Der angezeigte Satz ist dieses Maximum, das fast alle Waadtländer Gemeinden anwenden.',
+      'Anteil derselben Steuer, der an die Gemeinde geht. Jede Gemeinde legt ihren Satz fest: Angezeigt wird das im kantonalen Gesetz erlaubte Maximum. Manche Gemeinden verlangen weniger oder gar nichts: dann deaktivieren.',
     landRegistryLabel: 'Eintragung als Eigentümer',
     landRegistryHint:
       'Amtliche Gebühren für die Eintragung Ihres Namens im Grundbuch, dem öffentlichen Register, das zeigt, wem welche Liegenschaft gehört.',
@@ -108,9 +111,13 @@ export const de: Translations = {
     mortgageTaxLabel: 'Steuer auf die Hypothek',
     mortgageTaxHint:
       'Einmalige Steuer an den Kanton, wenn eine neue Sicherheit für die Bank errichtet wird (Registrierungsabgabe). Oft vermeidbar, wenn Sie den Schuldbrief des Verkäufers übernehmen: dann deaktivieren.',
-    primaryResidenceLabel: 'Ermässigung Hauptwohnsitz (Casatax)',
-    primaryResidenceHint:
-      'Genf senkt die Steuer auf den Kauf und halbiert die Steuer auf die Hypothek, wenn der Preis die Obergrenze nicht übersteigt und Sie mindestens 3 Jahre in der Immobilie wohnen. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
+    primaryResidenceLabel: 'Ermässigung Hauptwohnsitz',
+    primaryResidenceHintFribourg:
+      'Freiburg befreit einen Teil des Preises, wenn es Ihr erstes Eigenheim ist, Sie mindestens 2 Jahre darin wohnen und der Preis eine Obergrenze nicht übersteigt. Die Ermässigung sinkt stufenweise und entfällt dann ganz. Deaktivieren, wenn Sie schon Wohneigentum besassen oder es nicht Ihr Hauptwohnsitz ist.',
+    primaryResidenceHintNeuchatel:
+      'Neuenburg wendet einen reduzierten Satz an, wenn Sie dauerhaft in der Immobilie wohnen. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
+    primaryResidenceHintGeneva:
+      'Casatax: Genf senkt die Steuer auf den Kauf und halbiert die Steuer auf die Hypothek, wenn der Preis die Obergrenze nicht übersteigt und Sie mindestens 3 Jahre in der Immobilie wohnen. Deaktivieren, wenn es nicht Ihr Hauptwohnsitz ist.',
     notaryLabel: 'Notar',
     notaryHint:
       'Der Notar verfasst den Kaufvertrag und lässt ihn unterzeichnen. Betrag gemäss offiziellem Notariatstarif des Kantons (inkl. MWST) für einen einfachen Kauf. Die Urkunde für die Sicherheit der Bank, Auslagen und Vorbereitungsarbeiten sind nicht enthalten: Verlangen Sie eine Offerte.',

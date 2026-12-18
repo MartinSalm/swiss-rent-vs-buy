@@ -40,11 +40,6 @@ class ParameterControllerTest extends Specification {
         mockMvc.perform(get("/api/parameters?canton=XX")).andReturn().response.status == 404
     }
 
-    def "returns 404 for a commune outside the canton"() {
-        expect:
-        mockMvc.perform(get("/api/parameters?canton=VD&commune=999999")).andReturn().response.status == 404
-    }
-
     def "defaults to today when no date is given"() {
         expect:
         mockMvc.perform(get("/api/parameters?canton=VD")).andReturn().response.status == 200

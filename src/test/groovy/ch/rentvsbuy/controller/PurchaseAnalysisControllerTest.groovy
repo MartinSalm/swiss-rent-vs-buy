@@ -1,6 +1,7 @@
 package ch.rentvsbuy.controller
 
 import ch.rentvsbuy.repository.CantonRepository
+import ch.rentvsbuy.service.FeeScaleService
 import ch.rentvsbuy.service.NotaryFeeService
 import ch.rentvsbuy.service.PrimaryResidenceReliefService
 import ch.rentvsbuy.service.PurchaseAnalysisService
@@ -24,6 +25,9 @@ class PurchaseAnalysisControllerTest extends Specification {
 
     @Autowired
     MockMvc mockMvc
+
+    @SpringBean
+    FeeScaleService feeScaleService = Stub()
 
     @SpringBean
     NotaryFeeService notaryFeeService = Stub()

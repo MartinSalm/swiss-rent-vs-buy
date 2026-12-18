@@ -11,14 +11,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, EMPTY, forkJoin, of, Subject, switchMap } from 'rxjs';
+import { catchError, debounceTime, EMPTY, forkJoin, Subject, switchMap } from 'rxjs';
 import {
   BankRules,
   Canton,
-  Commune,
   ComparisonAssumptions,
   ComparisonInput,
   ComparisonResponse,
+  FeeScale,
   Parameter,
   PurchaseApi,
   PurchaseInput,
@@ -34,6 +34,7 @@ import {
   ETF_INDEX_OPTIONS,
   NOTARY_FEE_CODE,
   PRIMARY_RESIDENCE_RELIEF_CODE,
+  PRIMARY_RESIDENCE_RELIEF_HINTS,
 } from './parameter-labels';
 import { ComparisonChart } from './comparison-chart';
 import { AmountSlider } from './amount-slider';
@@ -53,11 +54,6 @@ interface CostFactorState extends CostFactorDefinition {
   enabled: boolean;
   percent: number | null;
   sourceUrl: string | null;
-}
-
-interface HomeLocation {
-  cantonCode: string;
-  communeBfsNumber: number | null;
 }
 
 interface AssumptionState extends AssumptionDefinition {
@@ -91,7 +87,7 @@ export class PurchaseForm implements OnInit {
   private readonly translation = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly inputChanges = new Subject<ComparisonInput>();
-  private readonly locationChanges = new Subject<HomeLocation>();
+  private readonly cantonChanges = new Subject<string>();
   private readonly parametersByCode = signal(new Map<string, Parameter>());
 
   protected readonly checkLabels = CHECK_LABELS;
@@ -101,8 +97,6 @@ export class PurchaseForm implements OnInit {
   protected readonly showNotaryQuote = signal(false);
   protected readonly cantons = signal<Canton[]>([]);
   protected readonly cantonCode = signal(DEFAULT_CANTON_CODE);
-  protected readonly communes = signal<Commune[]>([]);
-  protected readonly communeBfsNumber = signal<number | null>(null);
   protected readonly price = signal(1_000_000);
   protected readonly ownFunds = signal(250_000);
   protected readonly usesPillar2 = signal(false);
@@ -184,17 +178,11 @@ export class PurchaseForm implements OnInit {
     });
   });
 
-  protected readonly marketPlace = computed(() => {
-    const rentPerM2 = this.surfaceEstimate()?.rentPerM2;
-    const commune = this.communes().find(
-      (candidate) => candidate.bfsNumber === rentPerM2?.communeBfsNumber,
-    );
-    return commune
-      ? commune.name
-      : this.translation.translate('home.cantonAverage', {
-          canton: this.cantonName(this.cantonCode()),
-        });
-  });
+  protected readonly marketPlace = computed(() =>
+    this.translation.translate('home.cantonAverage', {
+      canton: this.cantonName(this.cantonCode()),
+    }),
+  );
 
   protected readonly primaryResidenceMaxPrice = computed(() => {
     const maxPrice = this.parametersByCode().get('PRIMARY_RESIDENCE_MAX_PRICE');
@@ -322,29 +310,25 @@ export class PurchaseForm implements OnInit {
         this.comparison.set(comparison);
       });
 
-    this.locationChanges
+    this.cantonChanges
       .pipe(
-        switchMap(({ cantonCode, communeBfsNumber }) => {
-          const knownCommunes = this.communes();
-          return forkJoin({
-            communes:
-              knownCommunes.length > 0
-                ? of(knownCommunes)
-                : this.purchaseApi.loadCommunes(cantonCode),
-            parameters: this.purchaseApi.loadParameters(cantonCode, communeBfsNumber),
+        switchMap((cantonCode) =>
+          forkJoin({
+            parameters: this.purchaseApi.loadParameters(cantonCode),
+            feeScales: this.purchaseApi.loadFeeScales(cantonCode),
           }).pipe(
             catchError(() => {
               this.comparison.set(null);
               this.errorMessage.set('comparison.parametersError');
               return EMPTY;
             }),
-          );
-        }),
+          ),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ communes, parameters }) => {
-        this.communes.set(communes);
+      .subscribe(({ parameters, feeScales }) => {
         this.applyParameters(parameters);
+        this.applyCostFactors(feeScales);
         this.loaded.set(true);
       });
 
@@ -356,15 +340,12 @@ export class PurchaseForm implements OnInit {
     this.selectCanton(DEFAULT_CANTON_CODE);
   }
 
+  // Inputs stay frozen until the new rates arrive, so a canton is never combined with the rates of another one.
   protected selectCanton(cantonCode: string): void {
     this.cantonCode.set(cantonCode);
-    this.communes.set([]);
     this.useOfficialNotaryTariff();
-    this.selectLocation(null);
-  }
-
-  protected selectCommune(rawValue: string): void {
-    this.selectLocation(rawValue === '' ? null : Number(rawValue));
+    this.loaded.set(false);
+    this.cantonChanges.next(cantonCode);
   }
 
   protected cantonName(cantonCode: string): string {
@@ -494,13 +475,6 @@ export class PurchaseForm implements OnInit {
     );
   }
 
-  // Inputs stay frozen until the new rates arrive, so a canton is never combined with the rates of another one.
-  private selectLocation(communeBfsNumber: number | null): void {
-    this.communeBfsNumber.set(communeBfsNumber);
-    this.loaded.set(false);
-    this.locationChanges.next({ cantonCode: this.cantonCode(), communeBfsNumber });
-  }
-
   private applyParameters(parameters: Parameter[]): void {
     const parametersByCode = new Map(parameters.map((parameter) => [parameter.code, parameter]));
     this.parametersByCode.set(parametersByCode);
@@ -508,23 +482,31 @@ export class PurchaseForm implements OnInit {
       this.assumptions().map((assumption) => [assumption.field, assumption.defaultPercent]),
     );
     this.assumptionPercents.update((percents) => ({ ...defaultPercents, ...percents }));
+  }
+
+  private applyCostFactors(feeScales: FeeScale[]): void {
+    const parametersByCode = this.parametersByCode();
+    const scalesByCode = new Map(feeScales.map((feeScale) => [feeScale.code, feeScale]));
+    const reliefSource =
+      parametersByCode.get('PRIMARY_RESIDENCE_TRANSFER_TAX_REDUCTION') ??
+      scalesByCode.get('PRIMARY_RESIDENCE_BASE_REDUCTION');
     const previousFactors = this.costFactors();
     this.costFactors.set(
       COST_FACTOR_DEFINITIONS.flatMap((definition) => {
         const isRelief = definition.code === PRIMARY_RESIDENCE_RELIEF_CODE;
-        const parameter = parametersByCode.get(
-          isRelief ? 'PRIMARY_RESIDENCE_TRANSFER_TAX_REDUCTION' : definition.code,
-        );
-        if (!parameter && definition.code !== NOTARY_FEE_CODE) {
+        const parameter = parametersByCode.get(definition.code);
+        const source = isRelief ? reliefSource : (parameter ?? scalesByCode.get(definition.code));
+        if (!source && definition.code !== NOTARY_FEE_CODE) {
           return [];
         }
         const previousFactor = previousFactors.find((factor) => factor.code === definition.code);
         return [
           {
             ...definition,
+            hint: isRelief ? PRIMARY_RESIDENCE_RELIEF_HINTS[this.cantonCode()] : definition.hint,
             enabled: previousFactor?.enabled ?? true,
-            percent: parameter && !isRelief ? toPercent(parameter.value) : null,
-            sourceUrl: parameter?.sourceUrl ?? null,
+            percent: parameter ? toPercent(parameter.value) : null,
+            sourceUrl: source?.sourceUrl ?? null,
           },
         ];
       }),

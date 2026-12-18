@@ -25,7 +25,7 @@ public record FeeScale(
 					: amount;
 			BigDecimal taxablePart = amount.min(bandUpperBound).subtract(band.lowerBound());
 			if (taxablePart.signum() > 0) {
-				bandedFee = bandedFee.add(taxablePart.multiply(band.rate()));
+				bandedFee = bandedFee.add(band.fixedAmount()).add(taxablePart.multiply(band.rate()));
 			}
 		}
 		return bandedFee.max(minimumFee);
