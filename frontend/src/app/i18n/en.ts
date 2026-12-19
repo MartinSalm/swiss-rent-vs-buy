@@ -2,10 +2,19 @@ import { Translations } from './translations';
 
 export const en: Translations = {
   meta: {
-    title: 'Rent or buy? – Switzerland',
+    calculator: {
+      title: 'Rent or buy in Switzerland? Free calculator',
+      description:
+        'Should you rent or buy a home in Switzerland? Compare over time: purchase costs in all 26 cantons, mortgage, bank rules and investing in ETFs.',
+    },
+    invest: {
+      title: 'Why invest, whether you rent or buy?',
+      description:
+        'Renting or owning in Switzerland, what you do with your savings matters as much as your home. Simulate the effect of compound growth.',
+    },
   },
   header: {
-    eyebrow: 'French-speaking Switzerland',
+    eyebrow: 'Switzerland',
     title: 'Rent or buy?',
     lead: 'Compare what happens to your money if you keep renting and invest your savings, or if you buy a home. Purchase costs and Swiss bank rules included.',
   },

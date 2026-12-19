@@ -37,6 +37,7 @@ export class InvestmentPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly inputChanges = new Subject<InvestmentProjectionInput>();
 
+  protected readonly language = this.translation.language;
   protected readonly maxInitialAmount = MAX_INITIAL_AMOUNT;
   protected readonly maxMonthlyContribution = MAX_MONTHLY_CONTRIBUTION;
   protected readonly maxHorizonYears = MAX_HORIZON_YEARS;

@@ -1,3 +1,7 @@
 {$SITE_ADDRESS} {
 	reverse_proxy frontend:80
 }
+
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}

@@ -34,3 +34,5 @@ set_env_value SITE_ADDRESS "$site_address"
 docker compose pull
 docker compose up -d --wait --remove-orphans
 docker image prune --all --force
+# Compose does not restart Caddy when only the mounted Caddyfile changes.
+docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile

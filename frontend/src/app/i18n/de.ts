@@ -2,10 +2,19 @@ import { Translations } from './translations';
 
 export const de: Translations = {
   meta: {
-    title: 'Mieten oder kaufen? – Schweiz',
+    calculator: {
+      title: 'Mieten oder kaufen in der Schweiz? Gratis-Rechner',
+      description:
+        'Wohnung oder Haus in der Schweiz mieten oder kaufen? Vergleichen Sie langfristig: Kaufnebenkosten aller 26 Kantone, Hypothek, Bankregeln und ETF-Anlage.',
+    },
+    invest: {
+      title: 'Warum investieren, ob Mieter oder Eigentümer?',
+      description:
+        'Ob Miete oder Eigentum in der Schweiz: Was Sie mit Ihrem Ersparten machen, zählt so viel wie das Zuhause. Simulieren Sie den Zinseszinseffekt.',
+    },
   },
   header: {
-    eyebrow: 'Westschweiz',
+    eyebrow: 'Schweiz',
     title: 'Mieten oder kaufen?',
     lead: 'Vergleichen Sie, was aus Ihrem Geld wird, wenn Sie Mieter bleiben und Ihr Erspartes anlegen, oder wenn Sie Wohneigentum kaufen. Kaufnebenkosten und Regeln der Schweizer Banken inbegriffen.',
   },

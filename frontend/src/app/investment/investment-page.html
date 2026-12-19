@@ -14,7 +14,7 @@
       <h3>{{ 'invest.rentOrBuyTitle' | translate }}</h3>
       <p>{{ 'invest.rentOrBuyBody' | translate }}</p>
     </article>
-    <a class="cta" routerLink="/">{{ 'invest.backToCalculator' | translate }}</a>
+    <a class="cta" [routerLink]="['/', language()]">{{ 'invest.backToCalculator' | translate }}</a>
   </section>
 
   <section class="card simulator">

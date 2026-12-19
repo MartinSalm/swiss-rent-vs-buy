@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslatePipe } from './translate.pipe';
-import { LANGUAGES, TranslationService } from './translation.service';
+import { Language, LANGUAGES, TranslationService } from './translation.service';
 
 @Component({
   selector: 'app-language-select',
@@ -9,7 +10,7 @@ import { LANGUAGES, TranslationService } from './translation.service';
     <select
       [attr.aria-label]="'language.label' | translate"
       [value]="translation.language()"
-      (change)="translation.setLanguage($any($event.target).value)"
+      (change)="selectLanguage($any($event.target).value)"
     >
       @for (language of languages; track language.code) {
         <option [value]="language.code" [selected]="language.code === translation.language()">
@@ -73,4 +74,10 @@ import { LANGUAGES, TranslationService } from './translation.service';
 export class LanguageSelect {
   protected readonly translation = inject(TranslationService);
   protected readonly languages = LANGUAGES;
+  private readonly router = inject(Router);
+
+  protected selectLanguage(language: Language): void {
+    this.translation.rememberLanguage(language);
+    this.router.navigateByUrl(this.router.url.replace(/^\/\w+/, `/${language}`));
+  }
 }
