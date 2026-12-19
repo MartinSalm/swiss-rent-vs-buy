@@ -1,9 +1,18 @@
 export const fr = {
   meta: {
-    title: 'Louer ou acheter ? – Suisse',
+    calculator: {
+      title: 'Louer ou acheter en Suisse ? Calculateur gratuit',
+      description:
+        "Faut-il louer ou acheter son logement en Suisse ? Comparez sur la durée : frais d'achat des 26 cantons, hypothèque, règles des banques et placement en ETF.",
+    },
+    invest: {
+      title: 'Pourquoi investir, locataire ou propriétaire ?',
+      description:
+        "Locataire ou propriétaire en Suisse, ce que vous faites de votre épargne compte autant que le logement. Simulez l'effet des intérêts composés.",
+    },
   },
   header: {
-    eyebrow: 'Suisse romande',
+    eyebrow: 'Suisse',
     title: 'Louer ou acheter ?',
     lead: "Comparez ce que devient votre argent si vous restez locataire et placez votre épargne, ou si vous achetez un logement. Frais d'achat et règles des banques suisses inclus.",
   },

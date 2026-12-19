@@ -2,10 +2,29 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Louer ou acheter ? – Suisse</title>
+  <title>Louer ou acheter en Suisse ? Calculateur gratuit</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Faut-il louer ou acheter son logement en Suisse ? Comparez sur la durée : frais d'achat des 26 cantons, hypothèque, règles des banques et placement en ETF.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rent-or-buy.ch">
+  <meta property="og:title" content="Louer ou acheter en Suisse ? Calculateur gratuit">
+  <meta property="og:description" content="Faut-il louer ou acheter son logement en Suisse ? Comparez sur la durée : frais d'achat des 26 cantons, hypothèque, règles des banques et placement en ETF.">
+  <meta property="og:url" content="https://rent-or-buy.ch/">
+  <meta property="og:image" content="https://rent-or-buy.ch/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // Applied before the first paint, so the prerendered page never flashes in the wrong theme.
+    try {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'light' || storedTheme === 'dark') {
+        document.documentElement.dataset.theme = storedTheme;
+      }
+    } catch {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

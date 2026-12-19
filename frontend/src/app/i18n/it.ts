@@ -2,10 +2,19 @@ import { Translations } from './translations';
 
 export const it: Translations = {
   meta: {
-    title: 'Affittare o comprare? – Svizzera',
+    calculator: {
+      title: 'Affittare o comprare in Svizzera? Calcolatore gratuito',
+      description:
+        "Meglio affittare o comprare casa in Svizzera? Confrontate nel tempo: costi d'acquisto dei 26 cantoni, ipoteca, regole delle banche e investimento in ETF.",
+    },
+    invest: {
+      title: 'Perché investire, da inquilini o proprietari?',
+      description:
+        "Inquilini o proprietari in Svizzera: ciò che fate dei risparmi conta quanto la casa. Simulate l'effetto dell'interesse composto.",
+    },
   },
   header: {
-    eyebrow: 'Svizzera romanda',
+    eyebrow: 'Svizzera',
     title: 'Affittare o comprare?',
     lead: "Confrontate cosa succede al vostro denaro se restate in affitto e investite i risparmi, oppure se acquistate un'abitazione. Costi d'acquisto e regole delle banche svizzere inclusi.",
   },

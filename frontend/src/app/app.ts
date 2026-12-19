@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ThemeToggle } from './theme-toggle';
 import { TranslationKey } from './i18n/translations';
 import { LanguageSelect } from './i18n/language-select';
+import { TranslationService } from './i18n/translation.service';
 import { TranslatePipe } from './i18n/translate.pipe';
 
 type BackendStatus = 'checking' | 'up' | 'down';
@@ -17,6 +18,7 @@ type BackendStatus = 'checking' | 'up' | 'down';
 export class App implements OnInit {
   private readonly http = inject(HttpClient);
 
+  protected readonly language = inject(TranslationService).language;
   protected readonly showBackendStatus = isDevMode();
   protected readonly backendStatus = signal<BackendStatus>('checking');
   protected readonly statusLabels: Record<BackendStatus, TranslationKey> = {

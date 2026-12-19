@@ -1,4 +1,5 @@
-import { Component, effect, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { afterRenderEffect, Component, inject, PLATFORM_ID, signal } from '@angular/core';
 import { TranslatePipe } from './i18n/translate.pipe';
 
 type Theme = 'light' | 'dark';
@@ -35,10 +36,12 @@ const STORAGE_KEY = 'theme';
   `,
 })
 export class ThemeToggle {
-  protected readonly theme = signal<Theme>(initialTheme());
+  protected readonly theme = signal<Theme>(
+    isPlatformBrowser(inject(PLATFORM_ID)) ? initialTheme() : 'light',
+  );
 
   constructor() {
-    effect(() => {
+    afterRenderEffect(() => {
       document.documentElement.dataset['theme'] = this.theme();
     });
   }

@@ -1,4 +1,4 @@
-import { computed, effect, Injectable, signal } from '@angular/core';
+import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { de } from './de';
 import { en } from './en';
 import { fr } from './fr';
@@ -20,22 +20,14 @@ const STORAGE_KEY = 'language';
 
 @Injectable({ providedIn: 'root' })
 export class TranslationService {
-  readonly language = signal<Language>(initialLanguage());
+  readonly language = signal<Language>(initialLanguage(inject(DOCUMENT).location.pathname));
   readonly locale = computed(() => `${this.language()}-CH`);
 
-  constructor() {
-    effect(() => {
-      document.documentElement.lang = this.language();
-      document.title = this.translate('meta.title');
-    });
-  }
-
-  setLanguage(language: Language): void {
-    this.language.set(language);
+  rememberLanguage(language: Language): void {
     try {
       localStorage.setItem(STORAGE_KEY, language);
     } catch {
-      // Storage can be unavailable (private mode); the choice then lasts for the session only.
+      // Storage can be unavailable (private mode); the language then only comes from the URL.
     }
   }
 
@@ -52,7 +44,12 @@ export class TranslationService {
   }
 }
 
-function initialLanguage(): Language {
+function initialLanguage(pathname: string): Language {
+  const pathLanguage = pathname.split('/')[1];
+  return isLanguage(pathLanguage) ? pathLanguage : preferredLanguage();
+}
+
+export function preferredLanguage(): Language {
   try {
     const storedLanguage = localStorage.getItem(STORAGE_KEY);
     if (isLanguage(storedLanguage)) {
@@ -65,6 +62,6 @@ function initialLanguage(): Language {
   return isLanguage(browserLanguage) ? browserLanguage : DEFAULT_LANGUAGE;
 }
 
-function isLanguage(value: string | null): value is Language {
+export function isLanguage(value: string | null): value is Language {
   return LANGUAGES.some((language) => language.code === value);
 }

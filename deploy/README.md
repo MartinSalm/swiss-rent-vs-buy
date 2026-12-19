@@ -82,6 +82,8 @@ Merge a PR into `main` (or re-run the latest `main` workflow). The server pulls 
 2. Set the `SITE_ADDRESS` variable to the domain.
 3. Re-run the latest deploy. Caddy gets a certificate for the new name.
 
+Also create an `A` record for `www`: Caddy redirects `www.<domain>` to the domain. The public address is also written in `frontend/src/app/page-metadata.strategy.ts`, `frontend/src/index.html`, `frontend/public/robots.txt` and `frontend/public/sitemap.xml`, because search engines need absolute URLs.
+
 ## Imported data
 
 The backend imports the SNB average rate for new 10-year fixed mortgages (cube `zikrepro`) into the `parameter` table. It checks the SNB every day at 06:00 (Europe/Zurich) and once at startup, and downloads only when the SNB has published a new edition. Every run is logged in the `import_run` table. The import is enabled with `SNB_IMPORT_ENABLED=true` (set in `compose.prod.yaml`).
