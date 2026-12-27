@@ -6,6 +6,7 @@ spec:
   parentRefs:
     - name: portfolio
       namespace: gateway
+      sectionName: https-rent-or-buy
   hostnames:
     - rent-or-buy.ch
   rules:
@@ -13,19 +14,26 @@ spec:
         - name: frontend
           port: 80
 ---
+# Everything else goes to https://rent-or-buy.ch: plain HTTP, and www on both.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: www-redirect
+  name: redirect-to-https
 spec:
   parentRefs:
     - name: portfolio
       namespace: gateway
+      sectionName: http
+    - name: portfolio
+      namespace: gateway
+      sectionName: https-www-rent-or-buy
   hostnames:
+    - rent-or-buy.ch
     - www.rent-or-buy.ch
   rules:
     - filters:
         - type: RequestRedirect
           requestRedirect:
+            scheme: https
             hostname: rent-or-buy.ch
             statusCode: 301
