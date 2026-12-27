@@ -1,7 +1,6 @@
-# Runs on the shared portfolio cluster (MartinSalm/portfolio-infra). Deploy: kubectl apply -k k8s
+# Runs on the shared portfolio cluster (MartinSalm/portfolio-infra), which creates the namespace. Deploy: kubectl apply -k k8s
 namespace: rent-vs-buy
 resources:
-  - namespace.yaml
   - config.yaml
   - postgres.yaml
   - backend.yaml

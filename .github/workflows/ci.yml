@@ -101,7 +101,14 @@ jobs:
       SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
     steps:
       - uses: actions/checkout@v7
-      - name: Configure SSH
+      - name: Install kubectl
+        env:
+          KUBECTL_VERSION: v1.37.4
+        run: |
+          curl -fsSLo kubectl "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
+          echo "$(curl -fsSL "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl.sha256")  kubectl" | sha256sum --check
+          sudo install -m 755 kubectl /usr/local/bin/kubectl
+      - name: Open a tunnel to the Kubernetes API
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -110,13 +117,22 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - name: Copy server files
+          ssh -f -N -o ExitOnForwardFailure=yes -L 6443:127.0.0.1:6443 "tunnel@$DEPLOY_HOST"
+      - name: Configure kubectl
+        env:
+          KUBE_CA_CERT: ${{ secrets.KUBE_CA_CERT }}
+          KUBE_TOKEN: ${{ secrets.KUBE_TOKEN }}
         run: |
-          scp deploy/compose.prod.yaml "deploy@$DEPLOY_HOST:app/compose.yaml"
-          scp deploy/Caddyfile deploy/remote-deploy.sh "deploy@$DEPLOY_HOST:app/"
+          printf '%s\n' "$KUBE_CA_CERT" > "$RUNNER_TEMP/ca.crt"
+          kubectl config set-cluster portfolio --server=https://127.0.0.1:6443 --certificate-authority="$RUNNER_TEMP/ca.crt" --embed-certs
+          kubectl config set-credentials deployer --token="$KUBE_TOKEN"
+          kubectl config set-context portfolio --cluster=portfolio --user=deployer --namespace=rent-vs-buy
+          kubectl config use-context portfolio
       - name: Deploy
         run: |
-          # shellcheck disable=SC2029
-          ssh "deploy@$DEPLOY_HOST" "cd app && ./remote-deploy.sh '$GITHUB_SHA' '$SITE_ADDRESS'"
+          sed -i "s/newTag: .*/newTag: $GITHUB_SHA/" k8s/kustomization.yaml
+          kubectl apply -k k8s
+          kubectl rollout status deployment/backend --timeout=5m
+          kubectl rollout status deployment/frontend --timeout=2m
       - name: Check health over HTTPS
         run: curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --retry 10 --retry-delay 6 --retry-all-errors "https://$SITE_ADDRESS/actuator/health"
