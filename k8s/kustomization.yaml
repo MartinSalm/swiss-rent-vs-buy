@@ -1,0 +1,14 @@
+# Runs on the shared portfolio cluster (MartinSalm/portfolio-infra). Deploy: kubectl apply -k k8s
+namespace: rent-vs-buy
+resources:
+  - namespace.yaml
+  - config.yaml
+  - postgres.yaml
+  - backend.yaml
+  - frontend.yaml
+  - route.yaml
+images:
+  - name: ghcr.io/martinsalm/swiss-rent-vs-buy-backend
+    newTag: 575ac8cf08bbcb20b166102f42bf384c977e3bbc
+  - name: ghcr.io/martinsalm/swiss-rent-vs-buy-frontend
+    newTag: 575ac8cf08bbcb20b166102f42bf384c977e3bbc
