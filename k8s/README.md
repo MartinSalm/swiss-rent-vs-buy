@@ -31,7 +31,7 @@ The database password, created by command and never written in a file:
 kubectl --context portfolio -n rent-vs-buy create secret generic postgres --from-literal=password="$(openssl rand -base64 24)"
 ```
 
-GitHub secrets (Settings → Secrets and variables → Actions):
+GitHub secrets, in the environment `production` (Settings → Environments → production), not at the repository level: only the deploy job can read them.
 
 | Secret | Value |
 |---|---|
@@ -49,3 +49,4 @@ The variable `SITE_ADDRESS` (environment `production`) is the domain, `rent-or-b
 - **The database password can't be changed by changing the Secret alone.** PostgreSQL stores the password at its first start; change it in the database too.
 - **Removing a manifest doesn't delete the object.** `kubectl apply` only creates and updates. Delete it by hand.
 - **One backend replica.** The SNB import is scheduled inside the app; two copies would both import.
+- **Environment secrets win over repository secrets with the same name.** The deploy job runs in the environment `production`: a stale secret there hides the one in the repository, and the job silently uses the old value.
