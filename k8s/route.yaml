@@ -1,0 +1,31 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: rent-or-buy
+spec:
+  parentRefs:
+    - name: portfolio
+      namespace: gateway
+  hostnames:
+    - rent-or-buy.ch
+  rules:
+    - backendRefs:
+        - name: frontend
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: www-redirect
+spec:
+  parentRefs:
+    - name: portfolio
+      namespace: gateway
+  hostnames:
+    - www.rent-or-buy.ch
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            hostname: rent-or-buy.ch
+            statusCode: 301
